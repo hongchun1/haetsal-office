@@ -348,7 +348,8 @@
     .t-name { font-size: 11.5px; font-weight: 700; color: var(--ink); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .t-code { font-size: 10px; font-weight: 500; color: var(--muted); }
     .t-price { font-size: 14px; font-weight: 800; letter-spacing: -0.3px; }
-    .t-diff { font-size: 10.5px; font-weight: 700; margin-top: 2px; }
+    .t-diff { font-size: 10.5px; font-weight: 700; margin-top: 2px; line-height: 1.3; white-space: nowrap; }
+    .t-diff .t-pct { display: block; font-size: 9.5px; font-weight: 600; opacity: 0.85; }
     .t-diff.up { color: #d63b3b; }
     .t-diff.down { color: #2b6fd6; }
     .t-diff.flat { color: var(--muted); }
@@ -514,7 +515,7 @@
         <div class="award-row"><span class="a-name">클립뷰</span><span class="a-state zero">당첨 0 · 대기 3</span></div>
         <div class="award-row"><span class="a-name">포포몬 <small>오늘 마감</small></span><span class="a-state zero">당첨 0 · 대기 1</span></div>
         <div class="award-row"><span class="a-name">리뷰플레이스</span><span class="a-state ended">대기 0 · 미선정 1</span></div>
-        <div class="award-foot">결과 대기 <b>28건</b> · 오늘(11/30) 발표 예정 1건 — 클라우드리뷰 참기름 100ml (아직 미통보)</div>
+        <div class="award-foot">결과 대기 <b>28건</b> · 오늘(11/30) 발표 1건 — 클라우드리뷰 참기름 100ml</div>
         <button class="btn btn-mint" onclick="openModal('trial')"><span>상세 보기</span><span>→</span></button>
       </div>
 
@@ -530,17 +531,17 @@
         <div class="ticker">
           <div class="t-name">삼성전자 <span class="t-code">005930</span></div>
           <div class="t-price" id="px-005930">187,900원</div>
-          <div class="t-diff up" id="dx-005930">▲ 8,800 (+4.91%)</div>
+          <div class="t-diff up" id="dx-005930">▲ 8,800<span class="t-pct">+4.91%</span></div>
         </div>
         <div class="ticker">
           <div class="t-name">SK하이닉스 <span class="t-code">000660</span></div>
           <div class="t-price" id="px-000660">1,203,000원</div>
-          <div class="t-diff up" id="dx-000660">▲ 93,000 (+8.38%)</div>
+          <div class="t-diff up" id="dx-000660">▲ 93,000<span class="t-pct">+8.38%</span></div>
         </div>
         <div class="ticker">
           <div class="t-name">NAVER <span class="t-code">035420</span></div>
           <div class="t-price" id="px-035420">163,400원</div>
-          <div class="t-diff flat" id="dx-035420">보합 (0.00%)</div>
+          <div class="t-diff flat" id="dx-035420">보합<span class="t-pct">0.00%</span></div>
         </div>
         </div>
       </div>
@@ -701,16 +702,16 @@
           const pc = (d.compareToPreviousPrice || {}).code || "3";
           const r = parseFloat(String(d.fluctuationsRatio).replace(/[^0-9.\-]/g, ""));
           const ratio = isNaN(r) ? 0 : r;
-          let cls = "flat", txt = "보합 (0.00%)";
+          let cls = "flat", txt = "보합<span class='t-pct'>0.00%</span>";
           if (ratio > 0 || pc === "1" || pc === "2") {
             cls = "up";
-            txt = "▲ " + (d.compareToPreviousClosePrice || Math.abs(ratio) + "%") + " (+" + ratio.toFixed(2) + "%)";
+            txt = "▲ " + (d.compareToPreviousClosePrice || "") + "<span class='t-pct'>+" + ratio.toFixed(2) + "%</span>";
           } else if (ratio < 0 || pc === "4" || pc === "5") {
             cls = "down";
-            txt = "▼ " + (d.compareToPreviousClosePrice || Math.abs(ratio) + "%") + " (" + ratio.toFixed(2) + "%)";
+            txt = "▼ " + (d.compareToPreviousClosePrice || "") + "<span class='t-pct'>" + ratio.toFixed(2) + "%</span>";
           }
           de.className = "t-diff " + cls;
-          de.textContent = txt;
+          de.innerHTML = txt;
         }
       });
       if (hit) setTimeLabel(kstTime(ts) + (live ? " 실시간" : " 기준"), live);
