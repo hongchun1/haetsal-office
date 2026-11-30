@@ -502,12 +502,12 @@
           <div>
             <div class="card-head">
               <div class="card-title">📈 주식·코인·경매</div>
-              <span class="badge b-sand">15시 완료</span>
+              <span class="badge b-sand">15:00</span>
             </div>
             <div class="card-body" id="scanBody">
               복기 주식 15 <strong style="color:#d63b3b">+2.71%</strong> <span class="pct-sub">13승 2패</span><br/>
               복기 코인 5 <strong style="color:#2b6fd6">-0.89%</strong> <span class="pct-sub">2승 3패</span><br/>
-              오늘 스캔 신규 <strong>5종목</strong><br/>
+              종가베팅 완료 · 신규 <strong>5종목</strong><br/>
               상도역 실거주 <strong>1건</strong><br/>
               <span class="upd-row"><span class="upd" id="scanTime">불러오는 중…</span><button class="t-refresh" id="scanRefresh" type="button" aria-label="시세 새로고침" title="시세 새로고침">⟳</button></span>
             </div>
@@ -902,7 +902,7 @@
         " <span class='pct-sub'>" + ss.win + "승 " + ss.lose + "패</span><br/>" +
         "복기 코인 " + RECAP_COINS.length + " <strong style='color:" + pctColor(cs.avg) + "'>" + (pct(cs.avg) || "—") + "</strong>" +
         " <span class='pct-sub'>" + cs.win + "승 " + cs.lose + "패</span><br/>" +
-        "오늘 스캔 신규 <strong>" + TODAY_SCAN.stocks.length + "종목</strong><br/>" +
+        "종가베팅 완료 · 신규 <strong>" + TODAY_SCAN.stocks.length + "종목</strong><br/>" +
         "상도역 실거주 <strong>1건</strong><br/>" +
         "<span class='upd-row'><span class='upd' id='scanTime'>" + timeLabel() + "</span>" +
         "<button class='t-refresh' id='scanRefresh' type='button' aria-label='시세 새로고침' title='시세 새로고침'>⟳</button></span>";
