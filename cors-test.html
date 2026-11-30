@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8" /><title>CORS test</title></head>
+<body>
+<pre id="out">running...</pre>
+<script>
+const API = 'https://polling.finance.naver.com/api/realtime/domestic/stock/005930';
+const tests = [
+  ['github-api', 'https://api.github.com/rate_limit'],
+  ['allorigins-raw', 'https://api.allorigins.win/raw?url=' + encodeURIComponent(API)],
+  ['jina', 'https://r.jina.ai/' + API],
+  ['jina-plain', 'https://r.jina.ai/http://polling.finance.naver.com/api/realtime/domestic/stock/005930'],
+  ['codetabs', 'https://api.codetabs.com/v1/proxy?quest=' + API],
+  ['corslol', 'https://api.cors.lol/?url=' + encodeURIComponent(API)],
+  ['whateverorigin', 'https://whateverorigin.org/get?url=' + encodeURIComponent(API)]
+];
+const out = document.getElementById('out');
+const lines = [];
+function log(s) { lines.push(s); out.textContent = lines.join('\n'); }
+async function probe(name, url) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), 6000);
+  const t0 = Date.now();
+  try {
+    const r = await fetch(url, { cache: 'no-store', signal: c.signal });
+    const txt = await r.text();
+    log(name + ' | status=' + r.status + ' | ms=' + (Date.now() - t0) + ' | len=' + txt.length + ' | head=' + txt.slice(0, 70).replace(/\s+/g, ' '));
+  } catch (e) {
+    log(name + ' | ERROR=' + (e && e.name) + ':' + String(e && e.message) + ' | ms=' + (Date.now() - t0));
+  } finally { clearTimeout(t); }
+}
+(async () => {
+  for (const [n, u] of tests) { await probe(n, u); }
+  log('done');
+})();
+</script>
+</body>
+</html>
