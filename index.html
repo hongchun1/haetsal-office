@@ -372,6 +372,13 @@
     .t-refresh:active { background: #f2ece0; }
     .t-refresh.spin { animation: tspin 0.8s linear infinite; }
     @keyframes tspin { to { transform: rotate(360deg); } }
+    .upd { font-size: 10px; font-weight: 600; color: var(--muted); }
+    .upd.live { color: #1f9d5c; font-weight: 800; }
+    .upd-row { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
+    .upd-row .t-refresh { width: 18px; height: 18px; font-size: 11px; border-radius: 6px; }
+    .pct-sub { font-size: 9.5px; font-weight: 600; color: var(--muted); }
+    .modal .upd { font-size: 10.5px; }
+    .modal .dim { font-size: 11.5px; color: var(--muted); }
     .award-wrap {
       margin-top: 12px;
       background: #fff;
@@ -492,13 +499,14 @@
           <div>
             <div class="card-head">
               <div class="card-title">📈 주식·코인·경매</div>
-              <span class="badge b-sand">15시 예정</span>
+              <span class="badge b-sand">15:00 완료</span>
             </div>
-            <div class="card-body">
-              복기 주식 12 <strong style="color:#d63b3b">+2.7%</strong><br/>
-              복기 코인 5 <strong style="color:#2b6fd6">-0.6%</strong><br/>
-              종가베팅 15:00 예정<br/>
-              상도역 실거주 <strong>1건</strong>
+            <div class="card-body" id="scanBody">
+              복기 주식 15 <strong style="color:#d63b3b">+2.71%</strong> <span class="pct-sub">13승 2패</span><br/>
+              복기 코인 5 <strong style="color:#2b6fd6">-0.89%</strong> <span class="pct-sub">2승 3패</span><br/>
+              종가베팅 11-30 완료 · 신규 <strong>5종목</strong><br/>
+              상도역 실거주 <strong>1건</strong><br/>
+              <span class="upd-row"><span class="upd" id="scanTime">불러오는 중…</span><button class="t-refresh" id="scanRefresh" type="button" aria-label="시세 새로고침" title="시세 새로고침">⟳</button></span>
             </div>
           </div>
           <button class="btn btn-sand" onclick="openModal('scan')"><span>상세 보기</span><span>→</span></button>
@@ -554,7 +562,7 @@
         <div class="row"><span class="time">09:23</span><span class="desc">아침 브리핑 (날씨·체험단)</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">10:00</span><span class="desc">상도동 법원경매 주간 체크 (월)</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">11:30</span><span class="desc">공공기관 기프티콘 설문 (11건)</span><span class="status-tag">완료</span></div>
-        <div class="row"><span class="time">15:00</span><span class="desc">평일 종가베팅 스캔 + 12종목 복기</span><span class="status-tag wait">예정</span></div>
+        <div class="row"><span class="time">15:00</span><span class="desc">종가베팅 스캔(신규 5) + 15종목 복기</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">16:00</span><span class="desc">주식 블로그 홈판 글 임시저장</span><span class="status-tag wait">예정</span></div>
         <div class="row"><span class="time">매시 52분</span><span class="desc">쿠팡체험단 초대 수시 확인</span><span class="status-tag">가동중</span></div>
       </div>
@@ -624,39 +632,24 @@
           "참고: 클라우드리뷰 '저온압착 참기름 100ml' 오늘 발표 예정"
         ]
       },
-      scan: {
-        "title": "📈 주식·코인·경매 (복기 수익률)",
-        "items": [
-                "<b>📈 복기 중 주식 12종목</b> (평균 <b style='color:#d63b3b'>+2.70%</b> · 9승 3패)",
-                "한국가스공사(036460): 35,384 → 35,600원 (<b style='color:#d63b3b'>+0.61%</b>)",
-                "코리안리(003690): 11,566 → 11,830원 (<b style='color:#d63b3b'>+2.28%</b>)",
-                "현대엘리베이터(017800): 60,059 → 64,650원 (<b style='color:#d63b3b'>+7.64%</b>)",
-                "두산밥캣(241560): 46,202 → 49,400원 (<b style='color:#d63b3b'>+6.92%</b>)",
-                "기업은행(024110): 18,032 → 18,850원 (<b style='color:#d63b3b'>+4.54%</b>)",
-                "금호석유화학(011780): 92,616 → 95,300원 (<b style='color:#d63b3b'>+2.90%</b>)",
-                "휴젤(145020): 205,000 → 204,500원 (<b style='color:#2b6fd6'>-0.24%</b>)",
-                "셀트리온제약(068760): 41,150 → 43,450원 (<b style='color:#d63b3b'>+5.59%</b>)",
-                "현대제철(004020): 26,050 → 27,200원 (<b style='color:#d63b3b'>+4.41%</b>)",
-                "CJ제일제당(097950): 189,000 → 185,400원 (<b style='color:#2b6fd6'>-1.90%</b>)",
-                "강원랜드(035250): 14,050 → 13,810원 (<b style='color:#2b6fd6'>-1.71%</b>)",
-                "삼성에피스홀딩스(0126Z0): 380,000 → 385,000원 (<b style='color:#d63b3b'>+1.32%</b>)",
-                "<b>🪙 복기 중 코인 5종목</b> (평균 <b style='color:#2b6fd6'>-0.65%</b> · 2승 3패)",
-                "센티언트: 33.9원 → 33.3원 (<b style='color:#2b6fd6'>-1.77%</b>)",
-                "라그랑주: 56.5원 → 52.3원 (<b style='color:#2b6fd6'>-7.43%</b>)",
-                "보라: 25.7원 → 25.5원 (<b style='color:#2b6fd6'>-0.78%</b>)",
-                "커널다오: 53.6원 → 55.3원 (<b style='color:#d63b3b'>+3.17%</b>)",
-                "메타디움: 8.4원 → 8.7원 (<b style='color:#d63b3b'>+3.57%</b>)",
-                "<b>🏛️ 상도동 경매</b>: 실거주(방3 또는 방2+복층)·상도역 부근 기준, '상도1동 483-2 202호'(도보 15분) 12/8 명세서 확인 예정"
-        ]
-}
+      scan: {   /* 실시간 렌더링(buildScanItems) — 아래 RECAP_* 데이터 블록에서 생성 */
+        title: "📈 주식·코인·경매 (복기 수익률)",
+        items: []
+      }
     };
     function openModal(key) {
       const d = DATA[key];
+      modalKey = key;
       document.getElementById("modalTitle").textContent = d.title;
-      document.getElementById("modalList").innerHTML = d.items.map(i => `<li>${i}</li>`).join("");
+      document.getElementById("modalList").innerHTML =
+        (key === "scan" ? buildScanItems() : d.items).map(i => `<li>${i}</li>`).join("");
       document.getElementById("modalBg").classList.add("open");
+      if (key === "scan") loadPrices(true);
     }
-    function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
+    function closeModal() {
+      modalKey = null;
+      document.getElementById("modalBg").classList.remove("open");
+    }
     function switchTab(name, btn) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -664,16 +657,98 @@
       btn.classList.add("active");
     }
 
-    /* ── 실시간 3종목 시세 (네이버 금융 polling API → CORS 프록시 경유) ── */
-    const STOCK_API = "https://polling.finance.naver.com/api/realtime/domestic/stock/005930,000660,035420";
-    const STOCK_CODES = ["005930", "000660", "035420"];
-    const PROXIES = [
-      u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
-      u => "https://r.jina.ai/" + u,
-      u => "https://api.codetabs.com/v1/proxy?quest=" + u
-    ];
-    let proxyIdx = 0, lastOk = null, lastOkAt = 0, fetching = false;
+    /* ══════════════════════════════════════════════════════════════════════
+       복기 추적 목록 — 스캔 노트와 동기화되는 데이터 블록 (여기만 고치면 됨)
+         · 주식: scheduled-actions/📈-오후-3시-종가베팅-스캔/notes.md → 상태 '대기'
+         · 코인: scheduled-actions/🪙-아침-9시-업비트-스캔/notes.md → 상태 '대기'
+       새 종목이 나오면 배열에 한 줄 추가 / 복기 끝난 종목은 삭제 후 커밋·푸시.
+       ══════════════════════════════════════════════════════════════════════ */
 
+    /* RECAP_STOCKS-START · 대기 주식 (매수가=진입가) */
+    const RECAP_STOCKS = [
+      { name: "현대엘리베이터", code: "017800", entry: 60059,  picked: "11-24", due: "12-01", pattern: "Butterfly" },
+      { name: "두산밥캣",       code: "241560", entry: 46202,  picked: "11-24", due: "12-01", pattern: "Butterfly" },
+      { name: "기업은행",       code: "024110", entry: 18032,  picked: "11-24", due: "12-01", pattern: "Butterfly" },
+      { name: "금호석유화학",   code: "011780", entry: 92616,  picked: "11-24", due: "12-01", pattern: "Butterfly" },
+      { name: "휴젤",           code: "145020", entry: 205000, picked: "11-25", due: "12-02", pattern: "Wyckoff D/E" },
+      { name: "셀트리온제약",   code: "068760", entry: 41150,  picked: "11-25", due: "12-02", pattern: "Spring+Test" },
+      { name: "현대제철",       code: "004020", entry: 26050,  picked: "11-25", due: "12-02", pattern: "Gartley+Spring" },
+      { name: "CJ제일제당",     code: "097950", entry: 189000, picked: "11-26", due: "12-03", pattern: "Phase D" },
+      { name: "강원랜드",       code: "035250", entry: 14050,  picked: "11-26", due: "12-03", pattern: "Spring+Test" },
+      { name: "삼성에피스홀딩스", code: "0126Z0", entry: 380000, picked: "11-27", due: "12-04", pattern: "Phase D" },
+      { name: "LG유플러스",     code: "032640", entry: 14360,  picked: "11-30", due: "12-07", pattern: "Gartley" },
+      { name: "카카오뱅크",     code: "323410", entry: 22700,  picked: "11-30", due: "12-07", pattern: "Phase D" },
+      { name: "코스맥스",       code: "192820", entry: 310500, picked: "11-30", due: "12-07", pattern: "Phase D/E" },
+      { name: "한국항공우주",   code: "047810", entry: 103000, picked: "11-30", due: "12-07", pattern: "Spring+Test" },
+      { name: "삼성카드",       code: "029780", entry: 43300,  picked: "11-30", due: "12-07", pattern: "Phase D" }
+    ];
+    /* RECAP_STOCKS-END */
+
+    /* RECAP_COINS-START · 대기 코인 (업비트 KRW 마켓) */
+    const RECAP_COINS = [
+      { name: "센티언트", market: "KRW-SENT",   entry: 33.9, picked: "11-29", due: "12-06", pattern: "Spring→SOS" },
+      { name: "라그랑주", market: "KRW-LA",     entry: 56.5, picked: "11-29", due: "12-06", pattern: "Butterfly" },
+      { name: "보라",     market: "KRW-BORA",   entry: 25.7, picked: "11-29", due: "12-06", pattern: "Butterfly" },
+      { name: "커널다오", market: "KRW-KERNEL", entry: 53.6, picked: "11-30", due: "12-07", pattern: "Spring+Test" },
+      { name: "메타디움", market: "KRW-META",   entry: 8.40, picked: "11-30", due: "12-07", pattern: "Butterfly" }
+    ];
+    /* RECAP_COINS-END */
+
+    /* TODAY_SCAN-START · 당일 종가베팅 스캔 신규 제시 (스캔이 돌 때마다 교체) */
+    const TODAY_SCAN = {
+      date: "11-30",
+      regime: "KOSPI 5,163.03(+5.03%)·KOSDAQ 734.79(+3.64%) 급반등, 지수는 60일선 −13.8% 아래",
+      stocks: [
+        { name: "LG유플러스",   code: "032640", entry: 14360,  stop: 13504, tp1: 15377,  grade: "1순위" },
+        { name: "카카오뱅크",   code: "323410", entry: 22700,  stop: 21661, tp1: 24200,  grade: "2순위" },
+        { name: "코스맥스",     code: "192820", entry: 310500, stop: 287600, tp1: 343500, grade: "3순위" },
+        { name: "한국항공우주", code: "047810", entry: 103000, stop: 97700, tp1: 114780, grade: "4순위" },
+        { name: "삼성카드",     code: "029780", entry: 43300,  stop: 41589, tp1: 45000,  grade: "차순위" }
+      ]
+    };
+    /* TODAY_SCAN-END */
+
+    /* ── 실시간 시세 엔진 (네이버금융 polling + 업비트 ticker) ── */
+    const WATCH = [
+      { name: "삼성전자", code: "005930" },
+      { name: "SK하이닉스", code: "000660" },
+      { name: "NAVER", code: "035420" }
+    ];
+    const STOCK_CODES = WATCH.map(function (w) { return w.code; })
+      .concat(RECAP_STOCKS.map(function (s) { return s.code; }));
+    const STOCK_API = "https://polling.finance.naver.com/api/realtime/domestic/stock/" + STOCK_CODES.join(",");
+    const COIN_API = "https://api.upbit.com/v1/ticker?markets=" + RECAP_COINS.map(function (c) { return c.market; }).join(",");
+    /* 프록시 체인: 마지막으로 성공한 곳부터 시작(proxyIdx). 실패하면 다음 후보로. */
+    const PROXIES = [
+      { ms: 3000, make: function (u) { return "https://api.allorigins.win/raw?url=" + encodeURIComponent(u); } },
+      { ms: 6500, make: function (u) { return "https://r.jina.ai/" + u; } },
+      { ms: 9000, make: function (u) { return "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u); } }
+    ];
+    const PX = {};   /* 종목코드 → { price, ratio, prev, sign } */
+    const CPX = {};  /* 마켓 → { price, ratio } */
+    let proxyIdx = 0, fetching = false, modalKey = null;
+    const LIVE = { stamp: 0, live: false, closed: false, tried: false };
+
+    function num(v) {
+      if (v === null || v === undefined) return null;
+      const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ""));
+      return isNaN(n) ? null : n;
+    }
+    function fmtWon(n) {
+      if (n === null || n === undefined) return "—";
+      return Math.round(n).toLocaleString("ko-KR") + "원";
+    }
+    function fmtCoin(n) {
+      if (n === null || n === undefined) return "—";
+      const d = n < 1 ? 4 : (n < 100 ? 2 : 0);
+      return n.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d }) + "원";
+    }
+    function pct(n) { return n === null || n === undefined ? null : (n > 0 ? "+" : "") + n.toFixed(2) + "%"; }
+    function pctColor(n) { return n === null || n === undefined ? "#6f7685" : (n > 0 ? "#d63b3b" : (n < 0 ? "#2b6fd6" : "#6f7685")); }
+    function pctHtml(n, bold) {
+      const s = pct(n) === null ? "—" : pct(n);
+      return (bold === false ? "" : "<b style='color:" + pctColor(n) + "'>") + s + (bold === false ? "" : "</b>");
+    }
     function kstTime(ts) {
       try {
         return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ts));
@@ -682,46 +757,18 @@
         return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
       }
     }
-    function setTimeLabel(text, live) {
-      const el = document.getElementById("tTime");
+    function timeLabel() {
+      if (!LIVE.tried) return "불러오는 중…";
+      if (!LIVE.stamp) return "시세 연결 실패 · ⟳ 재시도";
+      return kstTime(LIVE.stamp) + (LIVE.live ? (LIVE.closed ? " 종가" : " 실시간") : " 기준(지연)");
+    }
+    function setTimeLabel(id) {
+      const el = document.getElementById(id);
       if (!el) return;
-      el.textContent = text;
-      el.classList.toggle("live", !!live);
+      el.textContent = timeLabel();
+      el.classList.toggle("live", !!LIVE.stamp && LIVE.live);
     }
-    function renderPrices(json, ts, live) {
-      const datas = (json && json.datas) || [];
-      let hit = 0;
-      STOCK_CODES.forEach(function (code) {
-        const d = datas.find(function (x) { return x.itemCode === code; });
-        if (!d) return;
-        hit++;
-        const pe = document.getElementById("px-" + code);
-        const de = document.getElementById("dx-" + code);
-        if (pe && d.closePrice) pe.textContent = d.closePrice + "원";
-        if (de) {
-          const pc = (d.compareToPreviousPrice || {}).code || "3";
-          const r = parseFloat(String(d.fluctuationsRatio).replace(/[^0-9.\-]/g, ""));
-          const ratio = isNaN(r) ? 0 : r;
-          let cls = "flat", txt = "보합<span class='t-pct'>0.00%</span>";
-          if (ratio > 0 || pc === "1" || pc === "2") {
-            cls = "up";
-            txt = "▲ " + (d.compareToPreviousClosePrice || "") + "<span class='t-pct'>+" + ratio.toFixed(2) + "%</span>";
-          } else if (ratio < 0 || pc === "4" || pc === "5") {
-            cls = "down";
-            txt = "▼ " + (d.compareToPreviousClosePrice || "") + "<span class='t-pct'>" + ratio.toFixed(2) + "%</span>";
-          }
-          de.className = "t-diff " + cls;
-          de.innerHTML = txt;
-        }
-      });
-      if (hit) setTimeLabel(kstTime(ts) + (live ? " 실시간" : " 기준"), live);
-      return hit;
-    }
-    function extractJson(text) {
-      const s = text.indexOf("{"), e = text.lastIndexOf("}");
-      if (s < 0 || e <= s) throw new Error("no json");
-      return JSON.parse(text.slice(s, e + 1));
-    }
+
     async function withTimeout(url, ms) {
       const c = new AbortController();
       const t = setTimeout(function () { c.abort(); }, ms);
@@ -731,40 +778,219 @@
         clearTimeout(t);
       }
     }
-    async function loadTicker(manual) {
+    async function viaProxy(url) {
+      for (let i = 0; i < PROXIES.length; i++) {
+        const idx = (proxyIdx + i) % PROXIES.length;
+        try {
+          const res = await withTimeout(PROXIES[idx].make(url), PROXIES[idx].ms);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const text = await res.text();
+          if (!text || text.length < 20) throw new Error("empty");
+          proxyIdx = idx;
+          return text;
+        } catch (e) { /* 다음 프록시로 */ }
+      }
+      throw new Error("all proxies failed");
+    }
+    function extractJson(text) {
+      const s = text.indexOf("{"), e = text.lastIndexOf("}");
+      if (s < 0 || e <= s) throw new Error("no json");
+      return JSON.parse(text.slice(s, e + 1));
+    }
+    function extractArray(text) {
+      const s = text.indexOf("["), e = text.lastIndexOf("]");
+      if (s < 0 || e <= s) throw new Error("no array");
+      return JSON.parse(text.slice(s, e + 1));
+    }
+
+    async function loadStocks() {
+      const text = await viaProxy(STOCK_API);
+      const json = extractJson(text);
+      const datas = (json && json.datas) || [];
+      if (!datas.length) throw new Error("bad payload");
+      let hit = 0;
+      datas.forEach(function (d) {
+        const close = num(d.closePrice);
+        if (close === null) return;
+        PX[d.itemCode] = {
+          price: close,
+          ratio: num(d.fluctuationsRatio) || 0,
+          prev: num(d.compareToPreviousClosePrice) || 0,
+          sign: ((d.compareToPreviousPrice || {}).code) || "3"
+        };
+        if (d.marketStatus && d.marketStatus !== "OPEN") LIVE.closed = true;
+        hit++;
+      });
+      if (!hit) throw new Error("no prices");
+    }
+    async function loadCoins() {
+      let text = null;
+      try {
+        const res = await withTimeout(COIN_API, 5000);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        text = await res.text();
+      } catch (e) {
+        text = await viaProxy(COIN_API);   /* CORS·차단 시 프록시 폴백 */
+      }
+      const arr = extractArray(text);
+      if (!arr.length) throw new Error("bad payload");
+      arr.forEach(function (x) {
+        const p = num(x.trade_price);
+        if (p === null) return;
+        CPX[x.market] = { price: p, ratio: (num(x.signed_change_rate) || 0) * 100 };
+      });
+    }
+
+    function stockRows() {
+      return RECAP_STOCKS.map(function (s) {
+        const q = PX[s.code];
+        const cur = q ? q.price : null;
+        return { s: s, cur: cur, pct: (cur !== null && s.entry) ? (cur - s.entry) / s.entry * 100 : null };
+      });
+    }
+    function coinRows() {
+      return RECAP_COINS.map(function (c) {
+        const q = CPX[c.market];
+        const cur = q ? q.price : null;
+        return { c: c, cur: cur, pct: (cur !== null && c.entry) ? (cur - c.entry) / c.entry * 100 : null };
+      });
+    }
+    function summarize(rows) {
+      let win = 0, lose = 0, sum = 0, n = 0;
+      rows.forEach(function (r) {
+        if (r.pct === null) return;
+        n++; sum += r.pct;
+        if (r.pct > 0.0001) win++; else if (r.pct < -0.0001) lose++;
+      });
+      return { win: win, lose: lose, flat: n - win - lose, n: n, avg: n ? sum / n : null };
+    }
+
+    /* 상단 관심 3종목 */
+    function renderTicker() {
+      WATCH.forEach(function (w) {
+        const q = PX[w.code];
+        if (!q) return;
+        const pe = document.getElementById("px-" + w.code);
+        const de = document.getElementById("dx-" + w.code);
+        if (pe) pe.textContent = fmtWon(q.price);
+        if (de) {
+          let cls = "flat", txt = "보합<span class='t-pct'>0.00%</span>";
+          if (q.ratio > 0 || q.sign === "1" || q.sign === "2") {
+            cls = "up";
+            txt = "▲ " + q.prev.toLocaleString("ko-KR") + "<span class='t-pct'>+" + q.ratio.toFixed(2) + "%</span>";
+          } else if (q.ratio < 0 || q.sign === "4" || q.sign === "5") {
+            cls = "down";
+            txt = "▼ " + q.prev.toLocaleString("ko-KR") + "<span class='t-pct'>" + q.ratio.toFixed(2) + "%</span>";
+          }
+          de.className = "t-diff " + cls;
+          de.innerHTML = txt;
+        }
+      });
+    }
+
+    /* 주식·코인·경매 카드 요약 */
+    function renderScanCard() {
+      const body = document.getElementById("scanBody");
+      if (!body) return;
+      const ss = summarize(stockRows());
+      const cs = summarize(coinRows());
+      body.innerHTML =
+        "복기 주식 " + RECAP_STOCKS.length + " <strong style='color:" + pctColor(ss.avg) + "'>" + (pct(ss.avg) || "—") + "</strong>" +
+        " <span class='pct-sub'>" + ss.win + "승 " + ss.lose + "패</span><br/>" +
+        "복기 코인 " + RECAP_COINS.length + " <strong style='color:" + pctColor(cs.avg) + "'>" + (pct(cs.avg) || "—") + "</strong>" +
+        " <span class='pct-sub'>" + cs.win + "승 " + cs.lose + "패</span><br/>" +
+        "종가베팅 " + TODAY_SCAN.date + " 완료 · 신규 <strong>" + TODAY_SCAN.stocks.length + "종목</strong><br/>" +
+        "상도역 실거주 <strong>1건</strong><br/>" +
+        "<span class='upd-row'><span class='upd' id='scanTime'>" + timeLabel() + "</span>" +
+        "<button class='t-refresh' id='scanRefresh' type='button' aria-label='시세 새로고침' title='시세 새로고침'>⟳</button></span>";
+      setTimeLabel("scanTime");
+      const rb = document.getElementById("scanRefresh");
+      if (rb) rb.addEventListener("click", function () { loadPrices(true); });
+    }
+
+    /* 상세 모달 (실시간 재계산) */
+    function buildScanItems() {
+      const out = [];
+      const ss = summarize(stockRows());
+      const cs = summarize(coinRows());
+      out.push("<b>📈 복기 중 주식 " + RECAP_STOCKS.length + "종목</b> — 평균 " + pctHtml(ss.avg) +
+        " · " + ss.win + "승 " + ss.lose + "패" + (ss.flat ? " " + ss.flat + "보합" : "") +
+        " · <span class='upd live'>" + timeLabel() + "</span>");
+      stockRows().forEach(function (r) {
+        out.push(r.s.name + "(" + r.s.code + "): " + fmtWon(r.s.entry) + " → " + (r.cur !== null ? fmtWon(r.cur) : "—") +
+          " (" + pctHtml(r.pct) + ") · <span class='dim'>" + r.s.picked + " 제시 · " + r.s.due + " 복기</span>");
+      });
+      out.push("<b>🪙 복기 중 코인 " + RECAP_COINS.length + "종목</b> — 평균 " + pctHtml(cs.avg) +
+        " · " + cs.win + "승 " + cs.lose + "패");
+      coinRows().forEach(function (r) {
+        out.push(r.c.name + "(" + r.c.market.replace("KRW-", "") + "): " + fmtCoin(r.c.entry) + " → " + (r.cur !== null ? fmtCoin(r.cur) : "—") +
+          " (" + pctHtml(r.pct) + ") · <span class='dim'>" + r.c.picked + " 제시 · " + r.c.due + " 복기</span>");
+      });
+      out.push("<b>🔎 " + TODAY_SCAN.date + " 15:00 종가베팅 스캔 신규 " + TODAY_SCAN.stocks.length + "종목</b>");
+      out.push("<span class='dim'>" + TODAY_SCAN.regime + "</span>");
+      TODAY_SCAN.stocks.forEach(function (s, i) {
+        const q = PX[s.code];
+        const live = q ? " · 현재 " + fmtWon(q.price) + " (" + pctHtml((q.price - s.entry) / s.entry * 100) + ")" : "";
+        out.push((i + 1) + ". " + s.name + "(" + s.code + ") <b>" + s.grade + "</b> — 매수 " + fmtWon(s.entry) +
+          " / 손절 " + fmtWon(s.stop) + " / 1차 " + fmtWon(s.tp1) + live);
+      });
+      out.push("<b>🏛️ 상도동 경매</b>: 실거주(방3 또는 방2+복층)·상도역 부근 기준, '상도1동 483-2 202호'(도보 15분) 12/8 명세서 확인 예정");
+      out.push("<span class='dim'>시세는 네이버금융·업비트에서 15초마다 자동 갱신. 최종 매수·매도 판단은 직접 확인하세요.</span>");
+      return out;
+    }
+
+    function refreshModal() {
+      if (modalKey !== "scan") return;
+      const d = DATA.scan;
+      document.getElementById("modalTitle").textContent = d.title;
+      document.getElementById("modalList").innerHTML = buildScanItems().map(function (i) { return "<li>" + i + "</li>"; }).join("");
+    }
+    function renderAll() {
+      renderTicker();
+      renderScanCard();
+      setTimeLabel("tTime");
+      refreshModal();
+    }
+
+    function spin(on) {
+      ["tRefresh", "scanRefresh"].forEach(function (id) {
+        const b = document.getElementById(id);
+        if (b) b.classList.toggle("spin", !!on);
+      });
+    }
+
+    async function loadPrices(manual) {
       if (fetching) return;
       fetching = true;
-      const btn = document.getElementById("tRefresh");
-      if (btn) btn.classList.add("spin");
-      if (manual) setTimeLabel("불러오는 중…", false);
-      try {
-        for (let i = 0; i < PROXIES.length; i++) {
-          const idx = (proxyIdx + i) % PROXIES.length;
-          try {
-            const res = await withTimeout(PROXIES[idx](STOCK_API), idx === 0 ? 3500 : 6000);
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            const json = extractJson(await res.text());
-            if (!json || !Array.isArray(json.datas) || !json.datas.length) throw new Error("bad payload");
-            proxyIdx = idx;
-            lastOk = json;
-            lastOkAt = Date.now();
-            renderPrices(json, lastOkAt, true);
-            return;
-          } catch (e) { /* 다음 프록시로 */ }
-        }
-        if (lastOk) renderPrices(lastOk, lastOkAt, false);
-        else setTimeLabel("13:38 기준", false);
-        setTimeout(function () { loadTicker(false); }, 6000);
-      } finally {
-        fetching = false;
-        if (btn) btn.classList.remove("spin");
+      spin(true);
+      if (manual) {
+        LIVE.tried = true;
+        LIVE.stamp = LIVE.stamp || 0;
       }
+      let ok = false;
+      LIVE.closed = false;
+      const stockTask = loadStocks().then(function () { ok = true; }).catch(function (e) { console.warn("주식 시세 실패", e); });
+      const coinTask = loadCoins().then(function () { ok = true; }).catch(function (e) { console.warn("코인 시세 실패", e); });
+      await Promise.all([stockTask, coinTask]);
+      LIVE.tried = true;
+      if (ok) {
+        LIVE.stamp = Date.now();
+        LIVE.live = true;
+      } else {
+        LIVE.live = false;
+      }
+      renderAll();
+      spin(false);
+      fetching = false;
+      if (!ok) setTimeout(function () { loadPrices(false); }, 7000);   /* 실패 시 7초 뒤 재시도 */
     }
+
     const tRefreshBtn = document.getElementById("tRefresh");
-    if (tRefreshBtn) tRefreshBtn.addEventListener("click", function () { loadTicker(true); });
-    loadTicker(false);
-    setInterval(function () { if (!document.hidden) loadTicker(false); }, 15000);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) loadTicker(false); });
+    if (tRefreshBtn) tRefreshBtn.addEventListener("click", function () { loadPrices(true); });
+    renderScanCard();
+    loadPrices(false);
+    setInterval(function () { if (!document.hidden) loadPrices(false); }, 15000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) loadPrices(false); });
   </script>
 </body>
 </html>
