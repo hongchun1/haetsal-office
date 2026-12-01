@@ -681,10 +681,6 @@
 
     /* RECAP_STOCKS-START · 대기 주식 (매수가=진입가) */
     const RECAP_STOCKS = [
-      { name: "현대엘리베이터", code: "017800", entry: 60059,  picked: "11-24", due: "12-01", pattern: "Butterfly" },
-      { name: "두산밥캣",       code: "241560", entry: 46202,  picked: "11-24", due: "12-01", pattern: "Butterfly" },
-      { name: "기업은행",       code: "024110", entry: 18032,  picked: "11-24", due: "12-01", pattern: "Butterfly" },
-      { name: "금호석유화학",   code: "011780", entry: 92616,  picked: "11-24", due: "12-01", pattern: "Butterfly" },
       { name: "휴젤",           code: "145020", entry: 205000, picked: "11-25", due: "12-02", pattern: "Wyckoff D/E" },
       { name: "셀트리온제약",   code: "068760", entry: 41150,  picked: "11-25", due: "12-02", pattern: "Spring+Test" },
       { name: "현대제철",       code: "004020", entry: 26050,  picked: "11-25", due: "12-02", pattern: "Gartley+Spring" },
@@ -695,7 +691,12 @@
       { name: "카카오뱅크",     code: "323410", entry: 22700,  picked: "11-30", due: "12-07", pattern: "Phase D" },
       { name: "코스맥스",       code: "192820", entry: 310500, picked: "11-30", due: "12-07", pattern: "Phase D/E" },
       { name: "한국항공우주",   code: "047810", entry: 103000, picked: "11-30", due: "12-07", pattern: "Spring+Test" },
-      { name: "삼성카드",       code: "029780", entry: 43300,  picked: "11-30", due: "12-07", pattern: "Phase D" }
+      { name: "삼성카드",       code: "029780", entry: 43300,  picked: "11-30", due: "12-07", pattern: "Phase D" },
+      { name: "NH투자증권",     code: "005940", entry: 25050,  picked: "12-01", due: "12-08", pattern: "Phase D/E" },
+      { name: "효성",           code: "004800", entry: 131500, picked: "12-01", due: "12-08", pattern: "Phase D/E" },
+      { name: "HK이노엔",       code: "195940", entry: 40500,  picked: "12-01", due: "12-08", pattern: "Phase D/E" },
+      { name: "SFA",            code: "056190", entry: 28000,  picked: "12-01", due: "12-08", pattern: "Phase D/E" },
+      { name: "신성델타테크",   code: "065350", entry: 32000,  picked: "12-01", due: "12-08", pattern: "Phase D/E" }
     ];
     /* RECAP_STOCKS-END */
 
@@ -712,14 +713,14 @@
 
     /* TODAY_SCAN-START · 당일 종가베팅 스캔 신규 제시 (스캔이 돌 때마다 교체) */
     const TODAY_SCAN = {
-      date: "11-30",
-      regime: "KOSPI 5,163.03(+5.03%)·KOSDAQ 734.79(+3.64%) 급반등, 지수는 60일선 −13.8% 아래",
+      date: "12-01",
+      regime: "KOSPI 5,321.84(+1.93%)·KOSDAQ 741.34(+0.65%), 20일선 위 79%·60일선 위 37.6%로 개선, 지수는 60일선 −10.8% 아래",
       stocks: [
-        { name: "LG유플러스",   code: "032640", entry: 14360,  stop: 13504, tp1: 15377,  grade: "1순위" },
-        { name: "카카오뱅크",   code: "323410", entry: 22700,  stop: 21661, tp1: 24200,  grade: "2순위" },
-        { name: "코스맥스",     code: "192820", entry: 310500, stop: 287600, tp1: 343500, grade: "3순위" },
-        { name: "한국항공우주", code: "047810", entry: 103000, stop: 97700, tp1: 114780, grade: "4순위" },
-        { name: "삼성카드",     code: "029780", entry: 43300,  stop: 41589, tp1: 45000,  grade: "차순위" }
+        { name: "NH투자증권",   code: "005940", entry: 25050,  stop: 24074, tp1: 26548,  grade: "1순위" },
+        { name: "효성",         code: "004800", entry: 131500, stop: 127000, tp1: 141826, grade: "2순위" },
+        { name: "HK이노엔",     code: "195940", entry: 40500,  stop: 38540, tp1: 43373,  grade: "3순위" },
+        { name: "SFA",          code: "056190", entry: 28000,  stop: 26000, tp1: 30891,  grade: "4순위" },
+        { name: "신성델타테크", code: "065350", entry: 32000,  stop: 29550, tp1: 34572,  grade: "차순위" }
       ]
     };
     /* TODAY_SCAN-END */
