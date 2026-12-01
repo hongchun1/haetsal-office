@@ -501,14 +501,14 @@
         <div class="card sand">
           <div>
             <div class="card-head">
-              <div class="card-title">📈 주식·코인·경매</div>
+              <div class="card-title">📈 주식·코인·상도역 빌라</div>
               <span class="badge b-sand">15:00</span>
             </div>
             <div class="card-body" id="scanBody">
               복기 주식 15 <strong style="color:#d63b3b">+2.71%</strong> <span class="pct-sub">13승 2패</span><br/>
               복기 코인 5 <strong style="color:#2b6fd6">-0.89%</strong> <span class="pct-sub">2승 3패</span><br/>
               종가베팅 완료 · 신규 <strong>5종목</strong><br/>
-              상도역 실거주 <strong>1건</strong><br/>
+              상도역 빌라 <strong>7건</strong> · 디딤돌 <strong>2.85~4.15%</strong><br/>
               <span class="upd-row"><span class="upd" id="scanTime">불러오는 중…</span><button class="t-refresh" id="scanRefresh" type="button" aria-label="시세 새로고침" title="시세 새로고침">⟳</button></span>
             </div>
           </div>
@@ -563,7 +563,7 @@
         <div class="row"><span class="time">08:00</span><span class="desc">폴리마켓 스캔 + 증시 요점</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">09:00</span><span class="desc">업비트 코인 와이코프·하모닉</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">09:23</span><span class="desc">아침 브리핑 (날씨·체험단)</span><span class="status-tag">완료</span></div>
-        <div class="row"><span class="time">10:00</span><span class="desc">상도동 법원경매 주간 체크 (월)</span><span class="status-tag">완료</span></div>
+        <div class="row"><span class="time">10:00</span><span class="desc">상도역 빌라 매물 주간 체크 (월)</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">11:30</span><span class="desc">공공기관 기프티콘 설문 (9건)</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">15:00</span><span class="desc">종가베팅 스캔(신규 5) + 15종목 복기</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">16:00</span><span class="desc">주식 블로그 홈판 글 임시저장 (16:21 저장)</span><span class="status-tag">완료</span></div>
@@ -648,7 +648,7 @@
         ]
       },
       scan: {   /* 실시간 렌더링(buildScanItems) — 아래 RECAP_* 데이터 블록에서 생성 */
-        title: "📈 주식·코인·경매 (복기 수익률)",
+        title: "📈 주식·코인·상도역 빌라 (복기 수익률)",
         items: []
       }
     };
@@ -904,7 +904,7 @@
       });
     }
 
-    /* 주식·코인·경매 카드 요약 */
+    /* 주식·코인·상도역 빌라 카드 요약 */
     function renderScanCard() {
       const body = document.getElementById("scanBody");
       if (!body) return;
@@ -916,7 +916,7 @@
         "복기 코인 " + RECAP_COINS.length + " <strong style='color:" + pctColor(cs.avg) + "'>" + (pct(cs.avg) || "—") + "</strong>" +
         " <span class='pct-sub'>" + cs.win + "승 " + cs.lose + "패</span><br/>" +
         "종가베팅 완료 · 신규 <strong>" + TODAY_SCAN.stocks.length + "종목</strong><br/>" +
-        "상도역 실거주 <strong>1건</strong><br/>" +
+        "상도역 빌라 <strong>7건</strong> · 디딤돌 <strong>2.85~4.15%</strong><br/>" +
         "<span class='upd-row'><span class='upd' id='scanTime'>" + timeLabel() + "</span>" +
         "<button class='t-refresh' id='scanRefresh' type='button' aria-label='시세 새로고침' title='시세 새로고침'>⟳</button></span>";
       setTimeLabel("scanTime");
@@ -950,7 +950,9 @@
         out.push((i + 1) + ". " + s.name + "(" + s.code + ") <b>" + s.grade + "</b> — 매수 " + fmtWon(s.entry) +
           " / 손절 " + fmtWon(s.stop) + " / 1차 " + fmtWon(s.tp1) + live);
       });
-      out.push("<b>🏛️ 상도동 경매</b>: 실거주(방3 또는 방2+복층)·상도역 부근 기준, '상도1동 483-2 202호'(도보 15분) 12/8 명세서 확인 예정");
+      out.push("<b>🏠 상도역 빌라 후보 7건</b> (상도역 도보 9~12분 · 매매 2억 8천~3억 5천): 방3은 <b>상원빌라 가동 3억</b>(40.86㎡·1988)·<b>다세대 483-2 3억</b>(41.81㎡·1986) / 신축급은 <b>필하우스2차 3억 2,000</b>(전용 29.56㎡·2020·엘베·주차) / 실입주 무난한 <b>강남빌라 2억 8,000</b>(40.86㎡·대지지분 30.08)");
+      out.push("<b>💡 자금 계산</b>: 디딤돌 2026.12 고시 연 2.85~4.15% · 일반 한도 2억·LTV 70%. <b>3억 이하</b>면 HF 구입자금보증으로 방공제 5,500만 원 면제 → 3억 매물 기준 대출 약 1억 8,900만·필요현금 약 1억 1,700만. 3억을 넘으면 방공제가 붙어 오히려 한도가 줄어듭니다");
+      out.push("<span class='dim'>⚠️ 주의: 상도1동 510 빌라(3억)는 전세 2억 3,000만 임차인(만기 2027.08), 상원빌라 560-1(2억 8,000)은 월세 세입자 있음 — 실거주는 퇴거 협의 필수. 다세대 812-2(3억 5,000)는 반지하.</span>");
       out.push("<span class='dim'>시세는 네이버금융·업비트에서 15초마다 자동 갱신. 최종 매수·매도 판단은 직접 확인하세요.</span>");
       return out;
     }
