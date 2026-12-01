@@ -628,7 +628,7 @@
     </nav>
   </div>
 
-  <div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()" onpointerdown="modalTouch = Date.now()">
     <div class="modal">
       <h3 id="modalTitle">상세</h3>
       <ul id="modalList"></ul>
@@ -705,7 +705,8 @@
     }
     function toggleClosed() {
       closedOpen = !closedOpen;
-      refreshModal();
+      modalTouch = Date.now();
+      refreshModal(true);
     }
     function switchTab(name, btn) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
@@ -796,7 +797,7 @@
     ];
     const PX = {};   /* 종목코드 → { price, ratio, prev, sign } */
     const CPX = {};  /* 마켓 → { price, ratio } */
-    let proxyIdx = 0, fetching = false, modalKey = null, closedOpen = false;
+    let proxyIdx = 0, fetching = false, modalKey = null, closedOpen = false, modalTouch = 0;
     const LIVE = { stamp: 0, live: false, closed: false, tried: false };
 
     function num(v) {
@@ -1060,8 +1061,10 @@
       return out;
     }
 
-    function refreshModal() {
+    function refreshModal(force) {
       if (modalKey !== "scan") return;
+      /* 방금 누른 직후에는 다시 그리지 않는다 — 15초 시세 갱신이 탭·스크롤을 끊지 않도록 */
+      if (!force && Date.now() - modalTouch < 15000) return;
       const d = DATA.scan;
       document.getElementById("modalTitle").textContent = d.title;
       document.getElementById("modalList").innerHTML = buildScanItems().map(function (i) { return "<li>" + i + "</li>"; }).join("");
