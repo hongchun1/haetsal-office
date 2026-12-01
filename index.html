@@ -377,6 +377,42 @@
     .upd-row { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
     .upd-row .t-refresh { width: 18px; height: 18px; font-size: 11px; border-radius: 6px; }
     .pct-sub { font-size: 9.5px; font-weight: 600; color: var(--muted); }
+    /* 복기 종료(1주일 마감) 접기/펼치기 */
+    .recap-toggle {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: calc(100% + 18px);
+      margin: 6px 0 2px -18px;
+      padding: 8px 10px;
+      background: #f7f3ea;
+      border: 1px solid #ece4d4;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #5b5348;
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.35;
+    }
+    .recap-toggle:active { background: #f0eadb; }
+    .recap-toggle .rt-sum { font-size: 10.5px; font-weight: 600; color: #8a8172; }
+    .recap-toggle .rt-arrow { margin-left: auto; font-size: 10.5px; font-weight: 700; color: #a08b5f; white-space: nowrap; }
+    .closed-row { display: block; padding: 6px 0 7px; border-bottom: 1px dashed #efe7d8; color: #4d4842; }
+    .closed-row:last-child { border-bottom: none; }
+    .closed-row .c-pct { font-weight: 800; }
+    .badge-closed {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #efe9dd;
+      color: #6f6350;
+      white-space: nowrap;
+      margin-left: 3px;
+    }
+    .badge-unfilled { background: #fff3e0; color: #a86414; }
+    .due-today { color: #a86414; font-weight: 800; }
     .modal .upd { font-size: 10.5px; }
     .modal .dim { font-size: 11.5px; color: var(--muted); }
     .card.sand .card-head { gap: 4px; }
@@ -505,7 +541,8 @@
               <span class="badge b-sand">15:00</span>
             </div>
             <div class="card-body" id="scanBody">
-              복기 주식 15 <strong style="color:#d63b3b">+2.71%</strong> <span class="pct-sub">13승 2패</span><br/>
+              복기 중 주식 16 <strong style="color:#d63b3b">+2.71%</strong> <span class="pct-sub">13승 2패</span><br/>
+              복기 종료 7건 <strong style="color:#6f6350">+4.23%</strong> <span class="pct-sub">평균 마감</span><br/>
               복기 코인 5 <strong style="color:#2b6fd6">-0.89%</strong> <span class="pct-sub">2승 3패</span><br/>
               종가베팅 완료 · 신규 <strong>5종목</strong><br/>
               상도역 빌라 <strong>3.3~4.5억 7건</strong> · 4.5~5억 3건<br/>
@@ -566,7 +603,7 @@
         <div class="row"><span class="time">09:23</span><span class="desc">아침 브리핑 (날씨·체험단)</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">10:00</span><span class="desc">상도역 빌라 매물 주간 체크 (월)</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">11:30</span><span class="desc">공공기관 기프티콘 설문 (9건)</span><span class="status-tag">완료</span></div>
-        <div class="row"><span class="time">15:00</span><span class="desc">종가베팅 스캔(신규 5) + 15종목 복기</span><span class="status-tag">완료</span></div>
+        <div class="row"><span class="time">15:00</span><span class="desc">종가베팅 스캔(신규 5) + 복기 16·종료 7</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">16:00</span><span class="desc">주식 블로그 홈판 글 임시저장 (16:23 저장)</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">16:20</span><span class="desc">홈판 생활이슈 글 임시저장 (14:24 저장)</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">매시 52분</span><span class="desc">쿠팡체험단 초대 수시 확인</span><span class="status-tag">가동중</span></div>
@@ -666,6 +703,10 @@
       modalKey = null;
       document.getElementById("modalBg").classList.remove("open");
     }
+    function toggleClosed() {
+      closedOpen = !closedOpen;
+      refreshModal();
+    }
     function switchTab(name, btn) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -680,7 +721,10 @@
        새 종목이 나오면 배열에 한 줄 추가 / 복기 끝난 종목은 삭제 후 커밋·푸시.
        ══════════════════════════════════════════════════════════════════════ */
 
-    /* RECAP_STOCKS-START · 대기 주식 (매수가=진입가) */
+    /* RECAP_STOCKS-START · 복기 주식 (진행 중 = 실시간 / 복기 종료 = 고정 마감)
+       · 진행 중(대기): entry=매수가(진입가), picked=제시일, due=복기 예정일 → 실시간 시세로 수익률 계산
+       · 복기 종료: closed:true + final(마감 수익률 %)로 고정. 실시간 시세를 쓰지 않으므로 값이 변하지 않음.
+         unfilled:true = 1주일 내 지정가(매수가) 미체결 → 참고 수익률. note = 한 줄 결과. 삭제하지 말고 계속 보존. */
     const RECAP_STOCKS = [
       { name: "휴젤",           code: "145020", entry: 205000, picked: "11-25", due: "12-02", pattern: "Wyckoff D/E" },
       { name: "셀트리온제약",   code: "068760", entry: 41150,  picked: "11-25", due: "12-02", pattern: "Spring+Test" },
@@ -697,7 +741,15 @@
       { name: "효성",           code: "004800", entry: 131500, picked: "12-01", due: "12-08", pattern: "Phase D/E" },
       { name: "HK이노엔",       code: "195940", entry: 40500,  picked: "12-01", due: "12-08", pattern: "Phase D/E" },
       { name: "SFA",            code: "056190", entry: 28000,  picked: "12-01", due: "12-08", pattern: "Phase D/E" },
-      { name: "신성델타테크",   code: "065350", entry: 32000,  picked: "12-01", due: "12-08", pattern: "Phase D/E" }
+      { name: "신성델타테크",   code: "065350", entry: 32000,  picked: "12-01", due: "12-08", pattern: "Phase D/E" },
+      /* ── 복기 종료 (1주일 마감) — 고정 수익률 ── */
+      { name: "농심",           code: "004370", entry: 332840, picked: "11-20", due: "11-27", pattern: "Butterfly",    closed: true, final: 4.6, note: "익절·손절 미도달(진행 중)" },
+      { name: "한국가스공사",   code: "036460", entry: 35384,  picked: "11-23", due: "11-30", pattern: "Cypher",       closed: true, final: 1.2, note: "1차 익절 275원 앞" },
+      { name: "코리안리",       code: "003690", entry: 11566,  picked: "11-23", due: "11-30", pattern: "Crab",         closed: true, final: 2.2, note: "1차 익절 미달" },
+      { name: "현대엘리베이터", code: "017800", entry: 60059,  picked: "11-24", due: "12-01", pattern: "Butterfly",    closed: true, final: 8.1, unfilled: true, note: "지정가 미체결 · 1차 789원 앞" },
+      { name: "두산밥캣",       code: "241560", entry: 46202,  picked: "11-24", due: "12-01", pattern: "Butterfly",    closed: true, final: 5.8, unfilled: true, note: "지정가 미체결 · 1차 141원 앞" },
+      { name: "기업은행",       code: "024110", entry: 18032,  picked: "11-24", due: "12-01", pattern: "Butterfly",    closed: true, final: 4.6, unfilled: true, note: "지정가 미체결" },
+      { name: "금호석유화학",   code: "011780", entry: 92616,  picked: "11-24", due: "12-01", pattern: "Butterfly",    closed: true, final: 3.1, note: "1차 익절 미달" }
     ];
     /* RECAP_STOCKS-END */
 
@@ -733,7 +785,7 @@
       { name: "NAVER", code: "035420" }
     ];
     const STOCK_CODES = WATCH.map(function (w) { return w.code; })
-      .concat(RECAP_STOCKS.map(function (s) { return s.code; }));
+      .concat(openStocks().map(function (s) { return s.code; }));
     const STOCK_API = "https://polling.finance.naver.com/api/realtime/domestic/stock/" + STOCK_CODES.join(",");
     const COIN_API = "https://api.upbit.com/v1/ticker?markets=" + RECAP_COINS.map(function (c) { return c.market; }).join(",");
     /* 프록시 체인: 마지막으로 성공한 곳부터 시작(proxyIdx). 실패하면 다음 후보로. */
@@ -744,7 +796,7 @@
     ];
     const PX = {};   /* 종목코드 → { price, ratio, prev, sign } */
     const CPX = {};  /* 마켓 → { price, ratio } */
-    let proxyIdx = 0, fetching = false, modalKey = null;
+    let proxyIdx = 0, fetching = false, modalKey = null, closedOpen = false;
     const LIVE = { stamp: 0, live: false, closed: false, tried: false };
 
     function num(v) {
@@ -859,12 +911,34 @@
       });
     }
 
+    function openStocks() {
+      return RECAP_STOCKS.filter(function (s) { return !s.closed; });
+    }
+    function closedStocks() {
+      return RECAP_STOCKS.filter(function (s) { return s.closed; });
+    }
     function stockRows() {
-      return RECAP_STOCKS.map(function (s) {
+      return openStocks().map(function (s) {
         const q = PX[s.code];
         const cur = q ? q.price : null;
         return { s: s, cur: cur, pct: (cur !== null && s.entry) ? (cur - s.entry) / s.entry * 100 : null };
       });
+    }
+    /* 복기 종료 — 실시간 시세 없이 고정된 마감 수익률만 */
+    function closedRows() {
+      return closedStocks().map(function (s) {
+        return { s: s, cur: null, pct: (typeof s.final === "number") ? s.final : null };
+      });
+    }
+    function kstMD() {
+      const d = new Date(Date.now() + 9 * 3600 * 1000);
+      return String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+    }
+    function dueLabel(due) {
+      if (!due) return "";
+      return due === kstMD()
+        ? "<span class='due-today'>복기 대기(" + due.replace("-", "/") + ")</span>"
+        : "복기 " + due.replace("-", "/");
     }
     function coinRows() {
       return RECAP_COINS.map(function (c) {
@@ -912,9 +986,12 @@
       if (!body) return;
       const ss = summarize(stockRows());
       const cs = summarize(coinRows());
+      const xs = summarize(closedRows());
       body.innerHTML =
-        "복기 주식 " + RECAP_STOCKS.length + " <strong style='color:" + pctColor(ss.avg) + "'>" + (pct(ss.avg) || "—") + "</strong>" +
+        "복기 중 주식 " + openStocks().length + " <strong style='color:" + pctColor(ss.avg) + "'>" + (pct(ss.avg) || "—") + "</strong>" +
         " <span class='pct-sub'>" + ss.win + "승 " + ss.lose + "패</span><br/>" +
+        "복기 종료 " + closedStocks().length + "건 <strong style='color:#6f6350'>" + (pct(xs.avg) || "—") + "</strong>" +
+        " <span class='pct-sub'>평균 마감</span><br/>" +
         "복기 코인 " + RECAP_COINS.length + " <strong style='color:" + pctColor(cs.avg) + "'>" + (pct(cs.avg) || "—") + "</strong>" +
         " <span class='pct-sub'>" + cs.win + "승 " + cs.lose + "패</span><br/>" +
         "종가베팅 완료 · 신규 <strong>" + TODAY_SCAN.stocks.length + "종목</strong><br/>" +
@@ -927,18 +1004,39 @@
       if (rb) rb.addEventListener("click", function () { loadPrices(true); });
     }
 
-    /* 상세 모달 (실시간 재계산) */
+    /* 상세 모달 (실시간 재계산) — 기본은 복기 대기 종목만, 복기 종료는 접어 둔다 */
     function buildScanItems() {
       const out = [];
       const ss = summarize(stockRows());
       const cs = summarize(coinRows());
-      out.push("<b>📈 복기 중 주식 " + RECAP_STOCKS.length + "종목</b> — 평균 " + pctHtml(ss.avg) +
+      const xs = summarize(closedRows());
+      const closed = closedStocks();
+      const unfilled = closed.filter(function (s) { return s.unfilled; }).length;
+      out.push("<b>📈 복기 중 주식 " + openStocks().length + "종목</b> — 평균 " + pctHtml(ss.avg) +
         " · " + ss.win + "승 " + ss.lose + "패" + (ss.flat ? " " + ss.flat + "보합" : "") +
         " · <span class='upd live'>" + timeLabel() + "</span>");
       stockRows().forEach(function (r) {
         out.push(r.s.name + "(" + r.s.code + "): " + fmtWon(r.s.entry) + " → " + (r.cur !== null ? fmtWon(r.cur) : "—") +
-          " (" + pctHtml(r.pct) + ") · <span class='dim'>" + r.s.picked + " 제시 · " + r.s.due + " 복기</span>");
+          " (" + pctHtml(r.pct) + ") · <span class='dim'>" + r.s.picked + " 제시 · " + dueLabel(r.s.due) + "</span>");
       });
+      out.push("<button type='button' class='recap-toggle' onclick='toggleClosed()' aria-expanded='" + (closedOpen ? "true" : "false") + "'>" +
+        "📕 복기 종료 " + closed.length + "건 <span class='rt-sum'>평균 " + (pct(xs.avg) || "—") + " 마감" +
+        (unfilled ? " · 미체결 " + unfilled : "") + "</span>" +
+        "<span class='rt-arrow'>" + (closedOpen ? "접기 ▴" : "펼쳐보기 ▾") + "</span></button>");
+      if (closedOpen) {
+        closedRows().forEach(function (r) {
+          const s = r.s;
+          out.push("<span class='closed-row'>" + s.name + "(" + s.code + ")" +
+            " <span class='c-pct'>" + pctHtml(s.final) + " 마감</span>" +
+            (s.unfilled ? " <span class='badge-closed badge-unfilled'>미체결</span>" : "") +
+            " <span class='badge-closed'>복기 종료</span><br/>" +
+            "<span class='dim'>매수가 " + fmtWon(s.entry) + " · " + s.picked + " 제시 → " + s.due + " 복기 마감" +
+            (s.note ? " · " + s.note : "") + "</span></span>");
+        });
+        if (unfilled) {
+          out.push("<span class='dim'>※ 미체결 = 1주일 안에 지정가(매수가)에 닿지 않아 실제 진입 없이 기록한 참고 수익률.</span>");
+        }
+      }
       out.push("<b>🪙 복기 중 코인 " + RECAP_COINS.length + "종목</b> — 평균 " + pctHtml(cs.avg) +
         " · " + cs.win + "승 " + cs.lose + "패");
       coinRows().forEach(function (r) {
