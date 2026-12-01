@@ -1012,13 +1012,6 @@
       const xs = summarize(closedRows());
       const closed = closedStocks();
       const unfilled = closed.filter(function (s) { return s.unfilled; }).length;
-      out.push("<b>📈 복기 중 주식 " + openStocks().length + "종목</b> — 평균 " + pctHtml(ss.avg) +
-        " · " + ss.win + "승 " + ss.lose + "패" + (ss.flat ? " " + ss.flat + "보합" : "") +
-        " · <span class='upd live'>" + timeLabel() + "</span>");
-      stockRows().forEach(function (r) {
-        out.push(r.s.name + "(" + r.s.code + "): " + fmtWon(r.s.entry) + " → " + (r.cur !== null ? fmtWon(r.cur) : "—") +
-          " (" + pctHtml(r.pct) + ") · <span class='dim'>" + r.s.picked + " 제시 · " + dueLabel(r.s.due) + "</span>");
-      });
       out.push("<button type='button' class='recap-toggle' onclick='toggleClosed()' aria-expanded='" + (closedOpen ? "true" : "false") + "'>" +
         "📕 복기 종료 " + closed.length + "건 <span class='rt-sum'>평균 " + (pct(xs.avg) || "—") + " 마감" +
         (unfilled ? " · 미체결 " + unfilled : "") + "</span>" +
@@ -1034,9 +1027,16 @@
             (s.note ? " · " + s.note : "") + "</span></span>");
         });
         if (unfilled) {
-          out.push("<span class='dim'>※ 미체결 = 1주일 안에 지정가(매수가)에 닿지 않아 실제 진입 없이 기록한 참고 수익률.</span>");
+          out.push("<span class='dim'>※ 미체결 = 1주일 안에 지정가(매수가)에 닿지 않아 실제 진입 없이 기록한 참고 수익률. 토글을 다시 누르면 접힙니다.</span>");
         }
       }
+      out.push("<b>📈 복기 중 주식 " + openStocks().length + "종목</b> — 평균 " + pctHtml(ss.avg) +
+        " · " + ss.win + "승 " + ss.lose + "패" + (ss.flat ? " " + ss.flat + "보합" : "") +
+        " · <span class='upd live'>" + timeLabel() + "</span>");
+      stockRows().forEach(function (r) {
+        out.push(r.s.name + "(" + r.s.code + "): " + fmtWon(r.s.entry) + " → " + (r.cur !== null ? fmtWon(r.cur) : "—") +
+          " (" + pctHtml(r.pct) + ") · <span class='dim'>" + r.s.picked + " 제시 · " + dueLabel(r.s.due) + "</span>");
+      });
       out.push("<b>🪙 복기 중 코인 " + RECAP_COINS.length + "종목</b> — 평균 " + pctHtml(cs.avg) +
         " · " + cs.win + "승 " + cs.lose + "패");
       coinRows().forEach(function (r) {
