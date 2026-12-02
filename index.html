@@ -541,10 +541,10 @@
               <span class="badge b-sand">15:00</span>
             </div>
             <div class="card-body" id="scanBody">
-              복기 중 주식 16 <strong style="color:#d63b3b">+2.71%</strong> <span class="pct-sub">13승 2패</span><br/>
-              복기 종료 7건 <strong style="color:#6f6350">+4.23%</strong> <span class="pct-sub">평균 마감</span><br/>
+              복기 중 주식 13 <strong style="color:#d63b3b">+1.28%</strong> <span class="pct-sub">7승 6패</span><br/>
+              복기 종료 10건 <strong style="color:#6f6350">+3.47%</strong> <span class="pct-sub">평균 마감</span><br/>
               복기 코인 5 <strong style="color:#2b6fd6">-0.89%</strong> <span class="pct-sub">2승 3패</span><br/>
-              종가베팅 완료 · 신규 <strong>5종목</strong><br/>
+              종가베팅 완료 · 신규 <strong>4종목</strong><br/>
               상도역 월세 투룸 <strong>90만 이하 5건</strong> · 지하 제외<br/>
               도보 3~12분 · 1,000/55~1억3,000/20<br/>
               <span class="upd-row"><span class="upd" id="scanTime">불러오는 중…</span><button class="t-refresh" id="scanRefresh" type="button" aria-label="시세 새로고침" title="시세 새로고침">⟳</button></span>
@@ -731,9 +731,6 @@
        · 복기 종료: closed:true + final(마감 수익률 %)로 고정. 실시간 시세를 쓰지 않으므로 값이 변하지 않음.
          unfilled:true = 1주일 내 지정가(매수가) 미체결 → 참고 수익률. note = 한 줄 결과. 삭제하지 말고 계속 보존. */
     const RECAP_STOCKS = [
-      { name: "휴젤",           code: "145020", entry: 205000, picked: "11-25", due: "12-02", pattern: "Wyckoff D/E" },
-      { name: "셀트리온제약",   code: "068760", entry: 41150,  picked: "11-25", due: "12-02", pattern: "Spring+Test" },
-      { name: "현대제철",       code: "004020", entry: 26050,  picked: "11-25", due: "12-02", pattern: "Gartley+Spring" },
       { name: "CJ제일제당",     code: "097950", entry: 189000, picked: "11-26", due: "12-03", pattern: "Phase D" },
       { name: "강원랜드",       code: "035250", entry: 14050,  picked: "11-26", due: "12-03", pattern: "Spring+Test" },
       { name: "삼성에피스홀딩스", code: "0126Z0", entry: 380000, picked: "11-27", due: "12-04", pattern: "Phase D" },
@@ -747,6 +744,10 @@
       { name: "HK이노엔",       code: "195940", entry: 40500,  picked: "12-01", due: "12-08", pattern: "Phase D/E" },
       { name: "SFA",            code: "056190", entry: 28000,  picked: "12-01", due: "12-08", pattern: "Phase D/E" },
       { name: "신성델타테크",   code: "065350", entry: 32000,  picked: "12-01", due: "12-08", pattern: "Phase D/E" },
+      { name: "셀트리온제약",   code: "068760", entry: 42000,  picked: "12-02", due: "12-09", pattern: "D/E 재진입" },
+      { name: "펌텍코리아",     code: "251970", entry: 75500,  picked: "12-02", due: "12-09", pattern: "D/E 재매집" },
+      { name: "오리온",         code: "271560", entry: 112900, picked: "12-02", due: "12-09", pattern: "Spring+Test" },
+      { name: "포스코인터내셔널", code: "047050", entry: 49000,  picked: "12-02", due: "12-09", pattern: "Spring+Test" },
       /* ── 복기 종료 (1주일 마감) — 고정 수익률 ── */
       { name: "농심",           code: "004370", entry: 332840, picked: "11-20", due: "11-27", pattern: "Butterfly",    closed: true, final: 4.6, note: "익절·손절 미도달(진행 중)" },
       { name: "한국가스공사",   code: "036460", entry: 35384,  picked: "11-23", due: "11-30", pattern: "Cypher",       closed: true, final: 1.2, note: "1차 익절 275원 앞" },
@@ -754,7 +755,10 @@
       { name: "현대엘리베이터", code: "017800", entry: 60059,  picked: "11-24", due: "12-01", pattern: "Butterfly",    closed: true, final: 8.1, unfilled: true, note: "지정가 미체결 · 1차 789원 앞" },
       { name: "두산밥캣",       code: "241560", entry: 46202,  picked: "11-24", due: "12-01", pattern: "Butterfly",    closed: true, final: 5.8, unfilled: true, note: "지정가 미체결 · 1차 141원 앞" },
       { name: "기업은행",       code: "024110", entry: 18032,  picked: "11-24", due: "12-01", pattern: "Butterfly",    closed: true, final: 4.6, unfilled: true, note: "지정가 미체결" },
-      { name: "금호석유화학",   code: "011780", entry: 92616,  picked: "11-24", due: "12-01", pattern: "Butterfly",    closed: true, final: 3.1, note: "1차 익절 미달" }
+      { name: "금호석유화학",   code: "011780", entry: 92616,  picked: "11-24", due: "12-01", pattern: "Butterfly",    closed: true, final: 3.1, note: "1차 익절 미달" },
+      { name: "휴젤",           code: "145020", entry: 205000, picked: "11-25", due: "12-02", pattern: "Wyckoff D/E",   closed: true, final: 0.7, note: "11/30 체결 · 1차 14,200원 미달" },
+      { name: "셀트리온제약",   code: "068760", entry: 41150,  picked: "11-25", due: "12-02", pattern: "Spring+Test",  closed: true, final: 2.1, note: "11/26 체결 · 1차 900원 미달" },
+      { name: "현대제철",       code: "004020", entry: 26050,  picked: "11-25", due: "12-02", pattern: "Gartley+Spring", closed: true, final: 2.3, note: "12/02 1차 익절 27,597 터치 후 되돌림" }
     ];
     /* RECAP_STOCKS-END */
 
@@ -771,14 +775,13 @@
 
     /* TODAY_SCAN-START · 당일 종가베팅 스캔 신규 제시 (스캔이 돌 때마다 교체) */
     const TODAY_SCAN = {
-      date: "12-01",
-      regime: "KOSPI 5,321.84(+1.93%)·KOSDAQ 741.34(+0.65%), 20일선 위 79%·60일선 위 37.6%로 개선, 지수는 60일선 −10.8% 아래",
+      date: "12-02",
+      regime: "KOSPI 5,327.54(+0.81%)·KOSDAQ 732.58(+0.12%), 5일 +13.4%·+12.6% 급반등으로 20일선 위 78%·60일선 위 36.8%까지 개선, 다만 지수는 60일선 −10.4% 아래",
       stocks: [
-        { name: "NH투자증권",   code: "005940", entry: 25050,  stop: 24074, tp1: 26548,  grade: "1순위" },
-        { name: "효성",         code: "004800", entry: 131500, stop: 127000, tp1: 141826, grade: "2순위" },
-        { name: "HK이노엔",     code: "195940", entry: 40500,  stop: 38540, tp1: 43373,  grade: "3순위" },
-        { name: "SFA",          code: "056190", entry: 28000,  stop: 26000, tp1: 30891,  grade: "4순위" },
-        { name: "신성델타테크", code: "065350", entry: 32000,  stop: 29550, tp1: 34572,  grade: "차순위" }
+        { name: "셀트리온제약",   code: "068760", entry: 42000,  stop: 39916, tp1: 45090,  grade: "1순위" },
+        { name: "펌텍코리아",     code: "251970", entry: 75500,  stop: 72500, tp1: 82190,  grade: "2순위" },
+        { name: "오리온",         code: "271560", entry: 112900, stop: 107990, tp1: 121670, grade: "3순위" },
+        { name: "포스코인터내셔널", code: "047050", entry: 49000,  stop: 47100, tp1: 58640,  grade: "차순위" }
       ]
     };
     /* TODAY_SCAN-END */
