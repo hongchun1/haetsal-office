@@ -744,8 +744,6 @@
        · 복기 종료: closed:true + final(마감 수익률 %)로 고정. 실시간 시세를 쓰지 않으므로 값이 변하지 않음.
          unfilled:true = 1주일 내 지정가(매수가) 미체결 → 참고 수익률. note = 한 줄 결과. 삭제하지 말고 계속 보존. */
     const RECAP_STOCKS = [
-      { name: "CJ제일제당",     code: "097950", entry: 189000, picked: "11-26", due: "12-03", pattern: "Phase D" },
-      { name: "강원랜드",       code: "035250", entry: 14050,  picked: "11-26", due: "12-03", pattern: "Spring+Test" },
       { name: "삼성에피스홀딩스", code: "0126Z0", entry: 380000, picked: "11-27", due: "12-04", pattern: "Phase D" },
       { name: "LG유플러스",     code: "032640", entry: 14360,  picked: "11-30", due: "12-07", pattern: "Gartley" },
       { name: "카카오뱅크",     code: "323410", entry: 22700,  picked: "11-30", due: "12-07", pattern: "Phase D" },
@@ -761,6 +759,10 @@
       { name: "펌텍코리아",     code: "251970", entry: 75500,  picked: "12-02", due: "12-09", pattern: "D/E 재매집" },
       { name: "오리온",         code: "271560", entry: 112900, picked: "12-02", due: "12-09", pattern: "Spring+Test" },
       { name: "포스코인터내셔널", code: "047050", entry: 49000,  picked: "12-02", due: "12-09", pattern: "Spring+Test" },
+      { name: "동국제약",       code: "086450", entry: 27200,  picked: "12-03", due: "12-10", pattern: "D/E SOS+LPS" },
+      { name: "삼성바이오로직스", code: "207940", entry: 1300000, picked: "12-03", due: "12-10", pattern: "Spring+Test" },
+      { name: "에스엠",         code: "041510", entry: 94200,  picked: "12-03", due: "12-10", pattern: "D/E SOS+LPS" },
+      { name: "대한항공",       code: "003490", entry: 30200,  picked: "12-03", due: "12-10", pattern: "Spring+Test" },
       /* ── 복기 종료 (1주일 마감) — 고정 수익률 ── */
       { name: "농심",           code: "004370", entry: 332840, picked: "11-20", due: "11-27", pattern: "Butterfly",    closed: true, final: 4.6, note: "익절·손절 미도달(진행 중)" },
       { name: "한국가스공사",   code: "036460", entry: 35384,  picked: "11-23", due: "11-30", pattern: "Cypher",       closed: true, final: 1.2, note: "1차 익절 275원 앞" },
@@ -771,7 +773,9 @@
       { name: "금호석유화학",   code: "011780", entry: 92616,  picked: "11-24", due: "12-01", pattern: "Butterfly",    closed: true, final: 3.1, note: "1차 익절 미달" },
       { name: "휴젤",           code: "145020", entry: 205000, picked: "11-25", due: "12-02", pattern: "Wyckoff D/E",   closed: true, final: 0.7, note: "11/30 체결 · 1차 14,200원 미달" },
       { name: "셀트리온제약",   code: "068760", entry: 41150,  picked: "11-25", due: "12-02", pattern: "Spring+Test",  closed: true, final: 2.1, note: "11/26 체결 · 1차 900원 미달" },
-      { name: "현대제철",       code: "004020", entry: 26050,  picked: "11-25", due: "12-02", pattern: "Gartley+Spring", closed: true, final: 2.3, note: "12/02 1차 익절 27,597 터치 후 되돌림" }
+      { name: "현대제철",       code: "004020", entry: 26050,  picked: "11-25", due: "12-02", pattern: "Gartley+Spring", closed: true, final: 2.3, note: "12/02 1차 익절 27,597 터치 후 되돌림" },
+      { name: "CJ제일제당",     code: "097950", entry: 189000, picked: "11-26", due: "12-03", pattern: "Phase D",     closed: true, final: -0.9, note: "11/27 체결 · 1차 198,700 미달" },
+      { name: "강원랜드",       code: "035250", entry: 14050,  picked: "11-26", due: "12-03", pattern: "Spring+Test", closed: true, final: -2.6, note: "11/27 체결 · 1차 15,050 미달" }
     ];
     /* RECAP_STOCKS-END */
 
@@ -788,13 +792,13 @@
 
     /* TODAY_SCAN-START · 당일 종가베팅 스캔 신규 제시 (스캔이 돌 때마다 교체) */
     const TODAY_SCAN = {
-      date: "12-02",
-      regime: "KOSPI 5,327.54(+0.81%)·KOSDAQ 732.58(+0.12%), 5일 +13.4%·+12.6% 급반등으로 20일선 위 78%·60일선 위 36.8%까지 개선, 다만 지수는 60일선 −10.4% 아래",
+      date: "12-03",
+      regime: "KOSPI 5,512(+3.05%)·KOSDAQ 755.3(+3.15%), 5일 +17.0%·+15.2% 급반등으로 20일선 위 84.9%·60일선 위 42.5%까지 개선(상승 212·하락 43), 다만 지수는 아직 60일선 −7.0% 아래 → 5단계 미충족·눌림 지정가만",
       stocks: [
-        { name: "셀트리온제약",   code: "068760", entry: 42000,  stop: 39916, tp1: 45090,  grade: "1순위" },
-        { name: "펌텍코리아",     code: "251970", entry: 75500,  stop: 72500, tp1: 82190,  grade: "2순위" },
-        { name: "오리온",         code: "271560", entry: 112900, stop: 107990, tp1: 121670, grade: "3순위" },
-        { name: "포스코인터내셔널", code: "047050", entry: 49000,  stop: 47100, tp1: 58640,  grade: "차순위" }
+        { name: "동국제약",       code: "086450", entry: 27200,   stop: 26300,   tp1: 28700,   grade: "1순위" },
+        { name: "삼성바이오로직스", code: "207940", entry: 1300000, stop: 1243000, tp1: 1437000, grade: "2순위" },
+        { name: "에스엠",         code: "041510", entry: 94200,   stop: 89500,   tp1: 103800,  grade: "3순위" },
+        { name: "대한항공",       code: "003490", entry: 30200,   stop: 29000,   tp1: 32500,   grade: "차순위" }
       ]
     };
     /* TODAY_SCAN-END */
