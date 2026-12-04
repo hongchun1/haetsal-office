@@ -543,7 +543,7 @@
             <div class="card-body" id="scanBody">
               복기 중 주식 13 <strong style="color:#d63b3b">+1.28%</strong> <span class="pct-sub">7승 6패</span><br/>
               복기 종료 10건 <strong style="color:#6f6350">+3.47%</strong> <span class="pct-sub">평균 마감</span><br/>
-              복기 코인 5 <strong style="color:#2b6fd6">-0.89%</strong> <span class="pct-sub">2승 3패</span><br/>
+              복기 중 코인 3 <strong style="color:#2b6fd6">+0.06%</strong> <span class="pct-sub">2승 1패</span><br/>
               종가베팅 완료 · 신규 <strong>4종목</strong><br/>
               상도역 월세 투룸 <strong>보증금5천·월세90 이하 4건</strong> · 지하 제외<br/>
               도보 3~8분 · 1,000/55~2,000/90 · 경계 2건<br/>
@@ -770,14 +770,14 @@
     ];
     /* RECAP_STOCKS-END */
 
-    /* RECAP_COINS-START · 대기 코인 (업비트 KRW 마켓) */
+    /* RECAP_COINS-START · 진행 중 코인 (업비트 KRW 마켓 · 매수 체결 건만) */
     const RECAP_COINS = [
-      { name: "보라",     market: "KRW-BORA",   entry: 25.7,  picked: "11-29", due: "12-06", pattern: "Butterfly" },
       { name: "커널다오", market: "KRW-KERNEL", entry: 53.6,  picked: "11-30", due: "12-07", pattern: "Spring+Test" },
       { name: "메타디움", market: "KRW-META",   entry: 8.40,  picked: "11-30", due: "12-07", pattern: "Butterfly" },
       { name: "인튜이션", market: "KRW-TRUST",  entry: 67.25, picked: "12-01", due: "12-08", pattern: "SC→AR→ST" },
-      /* ── 복기 종료·익절 완료 (실제 매수 체결 건만) ── */
-      { name: "센티언트", market: "KRW-SENT",   entry: 33.9,  picked: "11-29", due: "12-06", pattern: "Spring→SOS", closed: true, final: 7.7, note: "✅ 12/02 1차 익절 완료 (36.5원 · +7.7%)" }
+      /* ── 복기 종료·익절/손절 완료 (실제 매수 체결 건만) ── */
+      { name: "센티언트", market: "KRW-SENT",   entry: 33.9,  picked: "11-29", due: "12-06", pattern: "Spring→SOS", closed: true, final: 7.7, note: "✅ 12/02 1차 익절 완료 (36.5원 · +7.7%)" },
+      { name: "보라",     market: "KRW-BORA",   entry: 25.7,  picked: "11-29", due: "12-06", pattern: "Butterfly", closed: true, final: -9.7, note: "12/03 저 23.2로 손절가 터치 (종가 24.3 회복)" }
     ];
     /* RECAP_COINS-END */
 
@@ -960,8 +960,17 @@
       return RECAP_COINS.map(function (c) {
         const q = CPX[c.market];
         const cur = q ? q.price : null;
-        return { c: c, cur: cur, pct: (cur !== null && c.entry) ? (cur - c.entry) / c.entry * 100 : null };
+        const pct = c.closed
+          ? ((typeof c.final === "number") ? c.final : null)
+          : ((cur !== null && c.entry) ? (cur - c.entry) / c.entry * 100 : null);
+        return { c: c, cur: cur, pct: pct };
       });
+    }
+    function openCoins() {
+      return RECAP_COINS.filter(function (c) { return !c.closed; });
+    }
+    function closedCoins() {
+      return RECAP_COINS.filter(function (c) { return c.closed; });
     }
     function summarize(rows) {
       let win = 0, lose = 0, sum = 0, n = 0;
@@ -1001,14 +1010,14 @@
       const body = document.getElementById("scanBody");
       if (!body) return;
       const ss = summarize(stockRows());
-      const cs = summarize(coinRows());
+      const cs = summarize(coinRows().filter(function (r) { return !r.c.closed; }));
       const xs = summarize(closedRows());
       body.innerHTML =
         "복기 중 주식 " + openStocks().length + " <strong style='color:" + pctColor(ss.avg) + "'>" + (pct(ss.avg) || "—") + "</strong>" +
         " <span class='pct-sub'>" + ss.win + "승 " + ss.lose + "패</span><br/>" +
         "복기 종료 " + closedStocks().length + "건 <strong style='color:#6f6350'>" + (pct(xs.avg) || "—") + "</strong>" +
         " <span class='pct-sub'>평균 마감</span><br/>" +
-        "복기 코인 " + RECAP_COINS.length + " <strong style='color:" + pctColor(cs.avg) + "'>" + (pct(cs.avg) || "—") + "</strong>" +
+        "복기 중 코인 " + openCoins().length + " <strong style='color:" + pctColor(cs.avg) + "'>" + (pct(cs.avg) || "—") + "</strong>" +
         " <span class='pct-sub'>" + cs.win + "승 " + cs.lose + "패</span><br/>" +
         "종가베팅 완료 · 신규 <strong>" + TODAY_SCAN.stocks.length + "종목</strong><br/>" +
         "상도역 월세 투룸 <strong>보증금5천·90 이하 4건</strong> · 지하 제외<br/>" +
@@ -1024,7 +1033,7 @@
     function buildScanItems() {
       const out = [];
       const ss = summarize(stockRows());
-      const cs = summarize(coinRows());
+      const cs = summarize(coinRows().filter(function (r) { return !r.c.closed; }));
       const xs = summarize(closedRows());
       const closed = closedStocks();
       const unfilled = closed.filter(function (s) { return s.unfilled; }).length;
@@ -1053,11 +1062,17 @@
         out.push(r.s.name + "(" + r.s.code + "): " + fmtWon(r.s.entry) + " → " + (r.cur !== null ? fmtWon(r.cur) : "—") +
           " (" + pctHtml(r.pct) + ") · <span class='dim'>" + r.s.picked + " 제시 · " + dueLabel(r.s.due) + "</span>");
       });
-      out.push("<b>🪙 복기 중 코인 " + RECAP_COINS.length + "종목</b> — 평균 " + pctHtml(cs.avg) +
+      out.push("<b>🪙 복기 중 코인 " + openCoins().length + "종목</b> — 평균 " + pctHtml(cs.avg) +
         " · " + cs.win + "승 " + cs.lose + "패");
       coinRows().forEach(function (r) {
+        if (r.c.closed) return;
         out.push(r.c.name + "(" + r.c.market.replace("KRW-", "") + "): " + fmtCoin(r.c.entry) + " → " + (r.cur !== null ? fmtCoin(r.cur) : "—") +
           " (" + pctHtml(r.pct) + ") · <span class='dim'>" + r.c.picked + " 제시 · " + r.c.due + " 복기</span>");
+      });
+      out.push("<b>📕 복기 종료 코인 " + closedCoins().length + "건</b>");
+      closedCoins().forEach(function (c) {
+        out.push(c.name + "(" + c.market.replace("KRW-", "") + "): " + fmtCoin(c.entry) +
+          " → <span class='c-pct'>" + pctHtml(c.final) + "</span> 마감 · <span class='dim'>" + c.picked + " 제시 · " + (c.note || "") + "</span>");
       });
       out.push("<b>🔎 " + TODAY_SCAN.date + " 15:00 종가베팅 스캔 신규 " + TODAY_SCAN.stocks.length + "종목</b>");
       out.push("<span class='dim'>" + TODAY_SCAN.regime + "</span>");
