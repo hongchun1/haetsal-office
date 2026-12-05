@@ -543,7 +543,7 @@
             <div class="card-body" id="scanBody">
               복기 중 주식 13 <strong style="color:#d63b3b">+1.28%</strong> <span class="pct-sub">7승 6패</span><br/>
               복기 종료 10건 <strong style="color:#6f6350">+3.47%</strong> <span class="pct-sub">평균 마감</span><br/>
-              복기 중 코인 3 <strong style="color:#2b6fd6">+0.06%</strong> <span class="pct-sub">2승 1패</span><br/>
+              복기 중 코인 0 <strong style="color:#6f6350">—</strong> <span class="pct-sub">12/04 3건 손절 · 종료 5건</span><br/>
               종가베팅 완료 · 신규 <strong>4종목</strong><br/>
               상도역 월세 투룸 <strong>보증금5천·월세90 이하 4건</strong> · 지하 제외<br/>
               도보 3~8분 · 1,000/55~2,000/90 · 경계 2건<br/>
@@ -786,14 +786,15 @@
     ];
     /* RECAP_STOCKS-END */
 
-    /* RECAP_COINS-START · 진행 중 코인 (업비트 KRW 마켓 · 매수 체결 건만) */
+    /* RECAP_COINS-START · 진행 중 코인 (업비트 KRW 마켓 · 매수 체결 건만)
+       · 12-05 기준 진행 중 0건 — 커널다오·메타디움·인튜이션이 12/04 일봉에서 손절선 이탈(3건 동시) */
     const RECAP_COINS = [
-      { name: "커널다오", market: "KRW-KERNEL", entry: 53.6,  picked: "11-30", due: "12-07", pattern: "Spring+Test" },
-      { name: "메타디움", market: "KRW-META",   entry: 8.40,  picked: "11-30", due: "12-07", pattern: "Butterfly" },
-      { name: "인튜이션", market: "KRW-TRUST",  entry: 67.25, picked: "12-01", due: "12-08", pattern: "SC→AR→ST" },
       /* ── 복기 종료·익절/손절 완료 (실제 매수 체결 건만) ── */
       { name: "센티언트", market: "KRW-SENT",   entry: 33.9,  picked: "11-29", due: "12-06", pattern: "Spring→SOS", closed: true, final: 7.7, note: "✅ 12/02 1차 익절 완료 (36.5원 · +7.7%)" },
-      { name: "보라",     market: "KRW-BORA",   entry: 25.7,  picked: "11-29", due: "12-06", pattern: "Butterfly", closed: true, final: -9.7, note: "12/03 저 23.2로 손절가 터치 (종가 24.3 회복)" }
+      { name: "보라",     market: "KRW-BORA",   entry: 25.7,  picked: "11-29", due: "12-06", pattern: "Butterfly", closed: true, final: -9.7, note: "12/03 저 23.2로 손절가 터치 (종가 24.3 회복)" },
+      { name: "커널다오", market: "KRW-KERNEL", entry: 53.6,  picked: "11-30", due: "12-07", pattern: "Spring+Test", closed: true, final: -9.9, note: "12/04 저 42.8로 손절 48.27 이탈(52주 신저가)" },
+      { name: "메타디움", market: "KRW-META",   entry: 8.40,  picked: "11-30", due: "12-07", pattern: "Butterfly", closed: true, final: -8.7, note: "12/04 저 7.00으로 손절 7.67 이탈" },
+      { name: "인튜이션", market: "KRW-TRUST",  entry: 67.25, picked: "12-01", due: "12-08", pattern: "SC→AR→ST", closed: true, final: -10.3, note: "12/03 체결 → 12/04 저 51.8로 손절 60.3 이탈" }
     ];
     /* RECAP_COINS-END */
 
