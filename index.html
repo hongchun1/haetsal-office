@@ -838,12 +838,15 @@
        · 복기 종료: closed:true + final(마감 수익률 %)로 고정. 실시간 시세를 쓰지 않으므로 값이 변하지 않음.
          unfilled:true = 1주일 내 지정가(매수가) 미체결 → 참고 수익률. note = 한 줄 결과. 삭제하지 말고 계속 보존. */
     const RECAP_STOCKS = [
-      { name: "오리온",         code: "271560", entry: 112900, picked: "12-02", due: "12-09", pattern: "Spring+Test" },
-      { name: "삼성바이오로직스", code: "207940", entry: 1300000, picked: "12-03", due: "12-10", pattern: "Spring+Test" },
-      { name: "휴젤",           code: "145020", entry: 194500, picked: "12-07", due: "12-14", pattern: "Phase D/E", note: "12/08 저 191,800으로 지정가 체결" },
       { name: "HMM",            code: "011200", entry: 24050,  picked: "12-07", due: "12-14", pattern: "Phase D/E", note: "12/08 저 23,700으로 지정가 체결" },
-      { name: "펌텍코리아",     code: "251970", entry: 75500,  picked: "12-02", due: "12-09", pattern: "Phase D/E 재매집", note: "12/08 저 73,100으로 지정가 체결" },
+      { name: "에스원",         code: "012750", entry: 109000, picked: "12-08", due: "12-15", pattern: "Phase D/E", note: "12/09 저 107,000으로 지정가 체결" },
+      { name: "삼성에피스홀딩스", code: "0126Z0", entry: 372000, picked: "12-08", due: "12-15", pattern: "Phase D",   note: "12/09 저 364,000으로 지정가 체결" },
       /* ── 복기 종료·익절 완료 (실제 매수 체결 건만) — 고정 수익률 ── */
+      { name: "삼성바이오로직스", code: "207940", entry: 1300000, picked: "12-03", due: "12-10", pattern: "Spring+Test", closed: true, final: 10.5, note: "✅ 12/09 고 1,442,000으로 1차 익절 완료 (1,437,000원 · +10.5%)" },
+      { name: "휴젤",           code: "145020", entry: 194500, picked: "12-07", due: "12-14", pattern: "Phase D/E",    closed: true, final: 10.3, note: "✅ 12/09 고 217,000으로 1차 익절 완료 (214,500원 · +10.3%)" },
+      { name: "오리온",         code: "271560", entry: 112900, picked: "12-02", due: "12-09", pattern: "Spring+Test", closed: true, final: 7.3,  note: "12/03 체결 · 12/09 15:00 121,100원 · 1차 121,670에 370원 미달" },
+      { name: "펌텍코리아",     code: "251970", entry: 75500,  picked: "12-02", due: "12-09", pattern: "Phase D/E 재매집", closed: true, final: 1.6, note: "12/08 체결(73,100) · 12/09 15:00 76,700원 · 1차 82,190 미달" },
+      { name: "포스코인터내셔널", code: "047050", entry: 49000, picked: "12-02", due: "12-09", pattern: "Spring+Test", closed: true, final: 14.3, unfilled: true, note: "기간 최저 49,250으로 지정가 49,000 미체결 (참고 +14.3%)" },
       { name: "농심",           code: "004370", entry: 332840, picked: "11-20", due: "11-27", pattern: "Butterfly",    closed: true, final: 4.6, note: "익절·손절 미도달(마감)" },
       { name: "한국가스공사",   code: "036460", entry: 35384,  picked: "11-23", due: "11-30", pattern: "Cypher",       closed: true, final: 1.3, note: "1차 익절 275원 앞" },
       { name: "코리안리",       code: "003690", entry: 11566,  picked: "11-23", due: "11-30", pattern: "Crab",         closed: true, final: 3.1, note: "1차 익절 미달" },
@@ -902,13 +905,13 @@
 
     /* TODAY_SCAN-START · 당일 종가베팅 스캔 신규 제시 (스캔이 돌 때마다 교체) */
     const TODAY_SCAN = {
-      date: "12-08",
-      regime: "15:30 확정 — KOSPI 5,328.41(+2.00%)·KOSDAQ 729.53(+3.15%). 5,113.64로 −2.11% 출발해 5,105.98 저점 후 종가까지 215p 반등, 종가=장중 고가. 상승 724/하락 158, 20일선(+4.1%) 위·60일선 −8.8% 아래 → 와이코프 1·5단계 여전히 불충족, 추격 금지·눌림 지정가 조건부. 하모닉 엄격 0건(근접 두산밥캣·농심)",
+      date: "12-09",
+      regime: "15:00 기준 — KOSPI 5,259.46(−1.29%)·KOSDAQ 724.08(−0.75%). 상승 118/하락 172(중앙값 −0.57%), 20일선 위 75.3%·60일선 −9.5% 아래, 60일선 위 43.3% → 와이코프 1·5단계 불충족, 추격 금지·눌림 지정가 조건부. 하모닉 엄격 0건(근접 두산밥캣·농심)",
       stocks: [
-        { name: "에스원",         code: "012750", entry: 109000, stop: 106000, tp1: 119000, tp2: 127200, grade: "1순위" },
-        { name: "삼성에피스홀딩스", code: "0126Z0", entry: 372000, stop: 354000, tp1: 410000, tp2: 453000, grade: "2순위" },
-        { name: "현대제철",       code: "004020", entry: 30000,  stop: 28250,  tp1: 33620,  tp2: 35600,  grade: "3순위" },
-        { name: "HD현대중공업",   code: "329180", entry: 257000, stop: 243000, tp1: 294000, tp2: 352000, grade: "차순위" }
+        { name: "현대글로비스",   code: "086280", entry: 215000, stop: 206000, tp1: 247000, tp2: 261500, grade: "1순위" },
+        { name: "CJ",             code: "001040", entry: 136000, stop: 130000, tp1: 150000, tp2: 171000, grade: "2순위" },
+        { name: "KCC",            code: "002380", entry: 435000, stop: 415000, tp1: 488500, tp2: 540000, grade: "3순위" },
+        { name: "현대모비스",     code: "012330", entry: 365000, stop: 345500, tp1: 400000, tp2: 424000, grade: "차순위" }
       ]
     };
     /* TODAY_SCAN-END */
