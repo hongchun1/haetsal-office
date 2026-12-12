@@ -1130,7 +1130,7 @@
       const u = tradeStats(US_TRADE);
       const out = [];
       out.push("<b>자본 " + fmtUsd(US_TRADE.capital) + " · 리스크 " + US_TRADE.riskPct + "%(" + fmtUsd(US_TRADE.riskAmount) + ") · 종목당 최대 30%(" + fmtUsd(600) + ") · 슬롯 5</b> — 나스닥100 일봉 와이코프(+하모닉). 다음 세션 지정가·시가 체결, 1차 목표·손절가 터치 시 전량 청산.");
-      out.push("<b>" + US_TRADE.asof + " 정산</b> — 보유 " + US_TRADE.positions.length + "종목 · 현금 " + fmtUsd(US_TRADE.cash) + " · 보유평가 " + fmtUsd(u.invest) + " · <b>총자산 " + fmtUsd(u.total) + " (" + pctOr(u.totalPct) + ")</b>");
+      out.push("<b>" + US_TRADE.asof + "</b> — 보유 " + US_TRADE.positions.length + "종목 · 현금 " + fmtUsd(US_TRADE.cash) + " · 보유평가 " + fmtUsd(u.invest) + " · <b>총자산 " + fmtUsd(u.total) + " (" + pctOr(u.totalPct) + ")</b>");
       out.push("<b>평가손익 " + signedUsd(u.pnl) + " (" + pctOr(u.pnlPct) + ")</b>");
       US_TRADE.positions.forEach(function (p) {
         out.push("<b>" + p.code + "</b>(" + p.name + ") <b>" + p.qty + "주</b> — " + fmtUsd(p.entry) + " → <b>" + fmtUsd(p.last) + "</b> " +
