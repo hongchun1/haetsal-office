@@ -1085,8 +1085,9 @@
           ? "보유 <strong>" + p.name + " " + p.qty + "주</strong> " + pctHtml((p.last - p.entry) / p.entry * 100) + "<br/>"
           : "보유 <strong>0종목</strong> · 현금 대기<br/>") +
           "총자본 <strong>" + fmtWon(k.total) + "</strong> " + pctHtml(k.totalPct) + "<br/>" +
-          "현금 " + fmtWon(KR_TRADE.cash) + (p ? " · 손절 " + fmtWon(p.stop) : "") + "<br/>" +
-          (p ? "1차 " + fmtWon(p.t1) + " · " : "") + "다음 주문 <strong>" + KR_TRADE.nextShort + "</strong>";
+          "현금 " + fmtWon(KR_TRADE.cash) + "<br/>" +
+          (p ? "손절 " + fmtWon(p.stop) + "<br/>1차 " + fmtWon(p.t1) + "<br/>" : "") +
+          "다음 주문 <strong>" + KR_TRADE.nextShort + "</strong>";
       }
       const uEl = document.getElementById("usBody");
       if (uEl) {
