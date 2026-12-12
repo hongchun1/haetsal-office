@@ -489,7 +489,7 @@
         <div class="card kr">
           <div>
             <div class="card-head">
-              <div class="card-title">🇰🇷 국장 가상매매</div>
+              <div class="card-title">☀️ 국장 가상매매</div>
               <span class="badge b-kr">2시간봉</span>
             </div>
             <div class="card-body" id="krBody">불러오는 중…</div>
@@ -500,7 +500,7 @@
         <div class="card us">
           <div>
             <div class="card-head">
-              <div class="card-title">🇺🇸 미장 가상매매</div>
+              <div class="card-title">🌙 미장 가상매매</div>
               <span class="badge b-us">나스닥100</span>
             </div>
             <div class="card-body" id="usBody">불러오는 중…</div>
@@ -652,11 +652,11 @@
         ]
       },
       kr: {   /* 실시간 렌더링(buildKrItems) — 아래 PTRADE_KR 블록에서 생성 */
-        title: "🇰🇷 국장 가상매매 · 2시간봉 하모닉",
+        title: "☀️ 국장 가상매매 · 2시간봉 하모닉",
         items: []
       },
       us: {   /* 실시간 렌더링(buildUsItems) — 아래 PTRADE_US 블록에서 생성 */
-        title: "🇺🇸 미장 가상매매 · 나스닥100 와이코프",
+        title: "🌙 미장 가상매매 · 나스닥100 와이코프",
         items: []
       },
       scan: {   /* 실시간 렌더링(buildScanItems) — 아래 RECAP_* 데이터 블록에서 생성 */
@@ -1085,8 +1085,8 @@
           ? "보유 <strong>" + p.name + " " + p.qty + "주</strong> " + pctHtml((p.last - p.entry) / p.entry * 100) + "<br/>"
           : "보유 <strong>0종목</strong> · 현금 대기<br/>") +
           "총자본 <strong>" + fmtWon(k.total) + "</strong> " + pctHtml(k.totalPct) + "<br/>" +
-          "현금 " + fmtWon(KR_TRADE.cash) + " · 평가 " + fmtWon(k.invest) + "<br/>" +
-          "다음 주문 <strong>" + KR_TRADE.nextShort + "</strong>";
+          "현금 " + fmtWon(KR_TRADE.cash) + (p ? " · 손절 " + fmtWon(p.stop) : "") + "<br/>" +
+          (p ? "1차 " + fmtWon(p.t1) + " · " : "") + "다음 주문 <strong>" + KR_TRADE.nextShort + "</strong>";
       }
       const uEl = document.getElementById("usBody");
       if (uEl) {
