@@ -803,7 +803,7 @@ function buildScene() {
   let bx = -1;
   while (bx < 100) {
     const w = 2.2 + rb() * 5.4;
-    const h = 14 + rb() * rb() * 68;
+    const h = 24 + rb() * 58;
     back += `<i style="left:${bx.toFixed(2)}%;width:${Math.min(w, 100 - bx).toFixed(2)}%;height:${h.toFixed(1)}%"></i>`;
     bx += w + 0.6 + rb() * 2.6;
   }
@@ -815,7 +815,7 @@ function buildScene() {
   let cx = -1;
   while (cx < 100) {
     const w = 2.2 + rf() * 6.4;
-    const h = 10 + rf() * rf() * 70;
+    const h = 18 + Math.pow(rf(), 0.75) * 62;
     front += `<i style="left:${cx.toFixed(2)}%;width:${Math.min(w, 100 - cx).toFixed(2)}%;height:${h.toFixed(1)}%"></i>`;
     cx += w + 0.5 + rf() * 3.4;
   }
