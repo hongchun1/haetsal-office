@@ -594,7 +594,7 @@ body.aiReady .seat[data-id="gemini"] .ava{
     <div class="topActions">
       <div class="liveChip"><span class="d"></span><span id="presenceCount">1</span>&nbsp;접속</div>
       <button class="btn ghost" id="btnBoard">📋 <span class="bl">보드</span></button>
-      <button class="btn ghost keyBtn" id="btnKey" title="제미나이 API 키 연결"><span class="kicon">🔑</span><span class="bl kbl" id="keyLabel">AI 연결</span><i class="kdot"></i></button>
+      <button class="btn ghost keyBtn" id="btnKey" title="제미나이 API 키 연결" aria-label="제미나이 API 키 연결"><span class="kicon">🔑</span><span class="bl kbl" id="keyLabel">AI 연결</span><i class="kdot"></i></button>
       <button class="btn primary" id="btnInvite">🤖 <span class="bl">AI 초대</span></button>
     </div>
   </header>
@@ -1525,11 +1525,17 @@ function askGeminiLatest() {
 
 /* 새 메시지가 @제미나이·@all 이면 자동으로 답한다 (첫 스냅샷·과거 메시지는 무시) */
 function maybeAutoReply() {
+  // 첫 스냅샷에서는 과거 메시지에 답하지 않는다(방이 비어 있어도 부팅 표시는 남긴다)
+  if (!ai.booted) {
+    ai.booted = true;
+    const last0 = state.messages[state.messages.length - 1];
+    if (last0) ai.seenId = last0.id;
+    return;
+  }
   const last = state.messages[state.messages.length - 1];
   if (!last) return;
   if (last.id === ai.seenId) return;
   ai.seenId = last.id;
-  if (!ai.booted) { ai.booted = true; return; }
   if (last.role !== "human") return;
   if (!/@(제미나이|all)/.test(String(last.text || ""))) return;
   if (!ai.key) {
