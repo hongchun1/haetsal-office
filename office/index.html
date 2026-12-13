@@ -725,9 +725,9 @@ body.aiReady .seat[data-id="gemini"] .ava{
       <div class="keyField">
         <label for="keyModel">모델</label>
         <select id="keyModel">
-          <option value="gemini-2.5-flash">gemini-2.5-flash · 빠름 (기본)</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro · 정확·느림</option>
-          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite · 가장 가벼움</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite · 기본 (무료 지원)</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash · 빠름</option>
+          <option value="gemini-3.5-pro">gemini-3.5-pro · 정확·느림</option>
         </select>
       </div>
 
@@ -1328,7 +1328,7 @@ function toast(msg) {
    · Firebase DB·깃허브·다른 사람에게는 절대 보내지 않는다(메시지에도 키를 쓰지 않는다). */
 const AI_KEY_STORE = "hanriver_gemini_key";
 const AI_MODEL_STORE = "hanriver_gemini_model";
-const GEMINI_MODEL_IDS = ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.5-flash-lite"];
+const GEMINI_MODEL_IDS = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.5-pro"];
 const GEMINI_SYSTEM = [
   "너는 '한강뷰 온라인 사무실'의 AI 팀원 제미나이다.",
   "와이코프 방법론(SC/AR/ST/Spring/SOS/LPS, 계좌 1% 리스크 비중, ATR 손절)과 한국장/미국장 가상매매 리서치를 함께 돕는다.",
