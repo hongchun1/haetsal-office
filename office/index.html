@@ -716,10 +716,10 @@ body.aiReady .seat[data-id="gemini"] .ava{
       <div class="keyField">
         <label for="keyInput">Gemini API Key</label>
         <div class="keyRow">
-          <input id="keyInput" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false" />
+          <input id="keyInput" type="password" placeholder="AIza… 또는 AQ.…" autocomplete="off" spellcheck="false" />
           <button class="btn ghost sm" id="keyEye" type="button" aria-label="키 보기/가리기">👁</button>
         </div>
-        <div class="keyHint">aistudio.google.com → <b>Get API key</b> 에서 무료 발급 · <code>AIza</code>로 시작하는 39자리</div>
+        <div class="keyHint">aistudio.google.com → <b>Get API key</b> 에서 무료 발급 · <code>AIza</code> 또는 <code>AQ.</code>로 시작하는 키</div>
       </div>
 
       <div class="keyField">
@@ -1597,8 +1597,8 @@ $k("#keySave").addEventListener("click", async () => {
   if (btn.disabled) return;
   const raw = (($k("#keyInput").value) || "").trim();
   const model = $k("#keyModel").value || GEMINI_MODEL_IDS[0];
-  if (!/^AIza[0-9A-Za-z_\-]{25,}$/.test(raw)) {
-    setKeyState("bad", "키 형식이 아니에요. 'AIza'로 시작하는 39자리 키를 넣어 주세요.");
+  if (!/^(AIza|AQ\.)[0-9A-Za-z_.\-]{20,}$/.test(raw)) {
+    setKeyState("bad", "키 형식이 아니에요. 'AIza' 또는 'AQ.'로 시작하는 API 키를 넣어 주세요.");
     return;
   }
   btn.disabled = true;
