@@ -1782,10 +1782,23 @@ async function verifyGroqKey(key) {
   }
 }
 
-/* 최근 메시지 10개 + 공유 보드를 OpenAI 형식으로 */
+/* 최근 메시지(최대 10개·4,000자 예산) + 공유 보드를 OpenAI 형식으로
+   · WYCKOFF_KB 때문에 입력 토큰이 커졌으므로, 최근 것부터 채우다 예산을 넘으면 오래된 메시지를 빼서 8K TPM을 지킨다(최소 2개는 남긴다). */
+function recentForGroq(maxCount, maxChars) {
+  const picked = [];
+  let used = 0;
+  for (let i = state.messages.length - 1; i >= 0 && picked.length < maxCount; i--) {
+    const t = String(state.messages[i].text == null ? "" : state.messages[i].text).trim();
+    if (!t) continue;
+    if (picked.length >= 2 && used + t.length > maxChars) break;
+    picked.unshift(state.messages[i]);
+    used += t.length;
+  }
+  return picked;
+}
 function buildGroqMessages(seatId) {
   const out = [];
-  state.messages.slice(-10).forEach((m) => {
+  recentForGroq(10, 4000).forEach((m) => {
     const t = String(m.text == null ? "" : m.text).trim();
     if (!t) return;
     if (m.role === "human") out.push({ role: "user", content: t });
