@@ -38,7 +38,7 @@ body[data-phase="day"]{
   --cloud:rgba(255,255,255,.92); --cloudOp:.85; --starOp:0;
   --city1:#849db6; --city2:#4e6884; --wOp:0;
   --water1:#86b8d6; --water2:#3a6b8b; --reflOp:.35;
-  --bridge:#5d7d9b; --haze1:rgba(255,255,255,.26); --glintOp:.22;
+  --bridge:#3f5c78; --haze1:rgba(255,255,255,.26); --glintOp:.22;
 }
 body[data-phase="sunset"]{
   --sky1:#2a2250; --sky2:#8c4a67; --sky3:#ffb37b;
@@ -181,12 +181,12 @@ body.sim .office{
 .lm.lotte .spire{position:absolute;left:47%;bottom:100%;width:6%;height:24%;background:var(--city2)}
 .lm.lotte .beacon{position:absolute;left:45%;bottom:calc(100% + 24%);width:10%;height:4px;border-radius:50%;background:#ff8a8a;opacity:calc(.35 + .65 * var(--wOp));box-shadow:0 0 9px rgba(255,110,110,.8)}
 .lm.namsan{left:11%;width:15%;height:12.5%}
-.lm.namsan .hill{position:absolute;inset:0;background:var(--city1);clip-path:ellipse(52% 100% at 50% 100%)}
+.lm.namsan .hill{position:absolute;inset:0;background:var(--city2);clip-path:ellipse(52% 100% at 50% 100%);opacity:.6}
 .lm.namsan .shaft{position:absolute;left:46.5%;bottom:24%;width:7%;height:34%;background:var(--city2)}
 .lm.namsan .pod{position:absolute;left:33%;bottom:52%;width:34%;height:15%;background:var(--city2);border-radius:3px 3px 6px 6px}
 .lm.namsan .pod::after{content:"";position:absolute;left:10%;right:10%;top:28%;height:24%;border-radius:2px;background:rgba(255,213,140,calc(.65 * var(--wOp)))}
-.lm.namsan .ant{position:absolute;left:48.4%;bottom:63%;width:3%;height:24%;background:var(--city2)}
-.lm.namsan .beacon{position:absolute;left:46%;bottom:86%;width:8%;height:3.5px;border-radius:50%;background:#ff8a8a;opacity:calc(.35 + .65 * var(--wOp));box-shadow:0 0 8px rgba(255,110,110,.7)}
+.lm.namsan .ant{position:absolute;left:48.4%;bottom:63%;width:3%;height:13%;background:var(--city2)}
+.lm.namsan .beacon{position:absolute;left:46%;bottom:75%;width:8%;height:3.5px;border-radius:50%;background:#ff8a8a;opacity:calc(.3 + .6 * var(--wOp));box-shadow:0 0 8px rgba(255,110,110,.7)}
 .water{
   left:0;right:0;top:70%;bottom:0;overflow:hidden;
   background:linear-gradient(180deg,var(--water1) 0%,color-mix(in srgb,var(--water1) 60%,var(--water2)) 42%,var(--water2) 100%);
