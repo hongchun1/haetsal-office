@@ -802,6 +802,25 @@ body.groqReady .seat[data-id="groq20"] .ava{
   <div class="toast" id="toast"></div>
 </div>
 
+<script>
+/* PREVIEW TEST ONLY — 배포 전 제거 */
+const _origFetch = window.fetch.bind(window);
+window.fetch = function (url, opts) {
+  const u = String(url);
+  if (u.indexOf("api.groq.com/openai/v1/models") >= 0) {
+    return Promise.resolve(new Response(JSON.stringify({data:[{id:"openai/gpt-oss-120b"},{id:"openai/gpt-oss-20b"}]}), {status:200, headers:{"Content-Type":"application/json"}}));
+  }
+  if (u.indexOf("api.groq.com/openai/v1/chat/completions") >= 0) {
+    const body = JSON.parse((opts && opts.body) || "{}");
+    const big = String(body.model || "").indexOf("120") >= 0;
+    const content = big
+      ? "오픈120 목 응답: 마지막 메시지 기준으로 진입은 SC 확인 뒤, 손절은 ATR 1.5배로 잡는 게 낫습니다. 보드의 가상매매 항목도 함께 봤습니다."
+      : "오픈20 목 응답: 반대 논리로는 거래량이 아직 안 붙었고, 외국인 수급이 돌아서기 전엔 비중을 줄이는 편이 안전합니다.";
+    return new Promise((r) => setTimeout(() => r(new Response(JSON.stringify({choices:[{message:{role:"assistant",content}}]}), {status:200, headers:{"Content-Type":"application/json"}})), 250));
+  }
+  return _origFetch(url, opts);
+};
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
@@ -820,7 +839,7 @@ const firebaseConfig = {
   appId: "1:11787903247:web:e83780a66622e567aa9e7a",
   measurementId: "G-QXM8VZ3NC8"
 };
-const ROOM = "rooms/hanriver-hq";
+const ROOM = "rooms/hanriver-hq-preview";
 const DB_URL = "https://showmethemoney-88cbb-default-rtdb.firebaseio.com";
 
 const ORDER = ["pickle", "gemini", "groq120", "groq20", "boss"];
