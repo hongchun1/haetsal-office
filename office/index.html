@@ -49,6 +49,9 @@ body[data-phase="sunset"]{
   --bridge:#c5a6a0; --haze1:rgba(255,170,120,.18); --glintOp:.6;
 }
 body.sim{background:#0b0f16;display:flex;align-items:center;justify-content:center;padding:18px;min-height:100vh}
+/* 390px 미리보기에서는 모달·서랍도 폰 프레임 안에 가둔다 */
+body.sim .modalWrap,body.sim .scrim,body.sim .drawer{position:absolute}
+body.sim .modal{max-height:calc(100% - 20px)}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 ::-webkit-scrollbar{width:9px;height:9px}
