@@ -1537,6 +1537,7 @@ function maybeAutoReply() {
   if (last.id === ai.seenId) return;
   ai.seenId = last.id;
   if (last.role !== "human") return;
+  if (last.ts && Date.now() - last.ts > 10 * 60 * 1000) return; // 오래된 메시지에는 답하지 않는다
   if (!/@(제미나이|all)/.test(String(last.text || ""))) return;
   if (!ai.key) {
     if (last.cid === state.cid && Date.now() - (ai.hintedTs || 0) > 60000) {
