@@ -81,7 +81,8 @@ body.sim .office{
 
 /* ============ topbar ============ */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden}
+.brand > div{min-width:0}
 .logo{
   width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:19px;
   background:linear-gradient(150deg,rgba(110,231,255,.22),rgba(255,203,107,.16));
@@ -499,6 +500,7 @@ body.aiReady .seat[data-id="gemini"] .ava{
 .keyBtns{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap;flex:none}
 .keyWarn{max-width:none;margin:9px 0 0}
 .chips button.ask{border-color:rgba(169,196,255,.4);color:#d3e0ff;background:rgba(122,92,255,.16)}
+.chips button.ask .askB{display:none}
 .chips button.ask:hover{background:rgba(122,92,255,.3);border-color:rgba(169,196,255,.6);color:#eaf0ff}
 
 /* toast */
@@ -523,8 +525,9 @@ body.aiReady .seat[data-id="gemini"] .ava{
   .office{padding:9px 9px 8px;gap:8px}
   .topbar{gap:6px}
   .logo{width:30px;height:30px;font-size:15px;border-radius:9px}
-  .brand h1{font-size:13px}
+  .brand h1{font-size:13px;max-width:132px}
   .brand .sub{font-size:10px;margin-top:1px}
+  .hqTag{display:none}
   .btn{padding:7px 9px;font-size:11px;border-radius:9px;gap:4px}
   .liveChip{display:none}
   .stage{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr);gap:7px}
@@ -568,6 +571,9 @@ body.aiReady .seat[data-id="gemini"] .ava{
   .keyBtns{gap:5px;justify-content:flex-end}
   .keyBtns .btn{padding:6px 9px;font-size:11px;border-radius:8px}
   .keyWarn{display:block;font-size:9.5px}
+  .askA{display:none}
+  .chips button.ask .askA{display:none}
+  .chips button.ask .askB{display:inline}
 }
 </style>
 </head>
@@ -580,7 +586,7 @@ body.aiReady .seat[data-id="gemini"] .ava{
       <div class="logo">🏢</div>
       <div>
         <h1>한강뷰 온라인 사무실</h1>
-        <p class="sub"><b id="clock">--:--</b><span id="phaseLabel">야경</span><span style="color:#3d4c61">·</span><span>Han River HQ</span></p>
+        <p class="sub"><b id="clock">--:--</b><span id="phaseLabel">야경</span><span style="color:#3d4c61">·</span><span class="hqTag">Han River HQ</span></p>
       </div>
     </div>
     <div class="topActions">
@@ -1179,7 +1185,7 @@ const MENTIONS = ["피클", "클로드", "제미나이", "챗GPT"];
 el.chips.innerHTML =
   MENTIONS.map((n) => `<button type="button" data-m="@${n}">@${n}</button>`).join("") +
   `<button type="button" class="all" data-m="@all">@all</button>` +
-  `<button type="button" class="ask" data-ask="gemini" title="최근 대화에 제미나이가 바로 답해요">✦ 제미나이 답변</button>`;
+  `<button type="button" class="ask" data-ask="gemini" title="최근 대화에 제미나이가 바로 답해요"><span class="askA">✦ 제미나이 답변</span><span class="askB">✦ 답변</span></button>`;
 el.chips.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
