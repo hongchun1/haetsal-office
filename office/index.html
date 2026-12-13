@@ -1773,7 +1773,7 @@ async function callGroq(seatId) {
     messages: [{ role: "system", content: GROQ_SYSTEM[seatId] }].concat(buildGroqMessages(seatId)),
     temperature: 0.55,
     top_p: 0.95,
-    max_tokens: 600,
+    max_tokens: 1000,
     reasoning_effort: "low"
   };
   let res;
