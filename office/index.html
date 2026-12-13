@@ -272,6 +272,11 @@ body.sim .office{
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;
 }
 .seat.speaking .bubble{opacity:1;transform:translateX(-50%) scale(1)}
+.seat:first-child .bubble{left:0;transform:scale(.94)}
+.seat:first-child.speaking .bubble{transform:none}
+.seat:last-child .bubble{left:auto;right:0;transform:scale(.94)}
+.seat:last-child.speaking .bubble{transform:none}
+.seat:last-child .bubble::after{left:auto;right:11px}
 .seat.speaking .bubble::after{
   content:"";position:absolute;left:11px;bottom:-5px;width:10px;height:10px;background:rgba(240,248,255,.95);
   transform:rotate(45deg);border-radius:0 0 2px 0
@@ -483,8 +488,7 @@ body.inviteOpen .modal{transform:none}
   .deskHead{font-size:10px}
   .deskHead b{font-size:11px}
   .deskHead .hint{display:none}
-  .seats{padding:14px 0 10px;gap:2px}
-  .seat{gap:4px}
+  .seats{padding:30px 0 10px;gap:3px}
   .seat .ava{width:34px;height:34px;font-size:14px}
   .seat .plate b{font-size:10px}
   .seat .plate span{font-size:8.5px}
