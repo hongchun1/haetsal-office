@@ -114,8 +114,12 @@ body.sim .office{
 /* ============ stage ============ */
 .stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(330px,.9fr);gap:13px;flex:1;min-height:0}
 .leftCol{display:flex;flex-direction:column;gap:13px;min-height:0}
-.windowCard{flex:1.32;min-height:0;display:flex;flex-direction:column;padding:9px 9px 8px;position:relative;overflow:hidden}
-.deskCard{flex:1;min-height:0;display:flex;flex-direction:column;padding:11px 13px 0;position:relative;overflow:hidden}
+.windowCard{flex:1;min-height:0;display:flex;flex-direction:column;padding:9px 9px 8px;position:relative;overflow:hidden}
+.deskCard{flex:0 0 190px;min-height:0;display:flex;flex-direction:column;padding:11px 13px 0;position:relative;overflow:hidden}
+.deskCard::before{
+  content:"";position:absolute;left:8%;bottom:0;width:42%;height:74%;pointer-events:none;
+  background:radial-gradient(60% 100% at 50% 100%,rgba(255,206,140,.16),transparent 72%);filter:blur(6px)
+}
 .chatCard{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 
 /* ============ window / scene ============ */
@@ -132,10 +136,10 @@ body.sim .office{
   background:radial-gradient(58% 100% at 50% 100%,var(--orbGlow),transparent 70%);
   filter:blur(10px);opacity:calc(.35 + var(--starOp) * .5);transition:opacity .6s;
 }
-.stars{inset:0 0 38% 0;opacity:var(--starOp);transition:opacity .8s}
+.stars{inset:0 0 40% 0;opacity:var(--starOp);transition:opacity .8s;z-index:1}
 .stars i{position:absolute;width:1.7px;height:1.7px;border-radius:99px;background:#eaf3ff;box-shadow:0 0 4px rgba(210,230,255,.9);animation:twinkle 4.5s infinite ease-in-out}
 .orb{
-  width:var(--orbS,50px);height:var(--orbS,50px);border-radius:99px;left:var(--orbX,72%);top:var(--orbY,22%);
+  width:var(--orbS,50px);height:var(--orbS,50px);border-radius:99px;left:var(--orbX,72%);top:var(--orbY,22%);z-index:2;
   transform:translate(-50%,-50%);
   background:radial-gradient(circle at 38% 34%,#fffdf4,var(--orb) 58%,rgba(255,255,255,.5) 100%);
   box-shadow:0 0 30px 10px var(--orbGlow),0 0 90px 30px var(--orbGlow);
@@ -149,41 +153,61 @@ body.sim .office{
     radial-gradient(circle at 62% 52%,rgba(180,196,220,.45) 0 11%,transparent 12%),
     radial-gradient(circle at 45% 72%,rgba(170,190,215,.35) 0 6%,transparent 7%);
 }
-.clouds{inset:0 0 38% 0;opacity:var(--cloudOp);transition:opacity .8s}
+.clouds{inset:0 0 40% 0;opacity:var(--cloudOp);transition:opacity .8s;z-index:2}
 .clouds i{position:absolute;background:var(--cloud);filter:blur(11px);border-radius:99px}
 .clouds .c1{left:6%;top:24%;width:34%;height:7%;animation:drift 64s linear infinite}
 .clouds .c2{left:52%;top:12%;width:26%;height:5.5%;animation:drift 88s linear infinite reverse}
 .clouds .c3{left:74%;top:34%;width:40%;height:8%;animation:drift 74s linear infinite}
-.city{left:0;width:100%;bottom:38%;display:block;pointer-events:none}
-.city-back{height:52%;opacity:.92}
-.city-front{height:60%}
-.city rect{fill:var(--city2)}
-.city-back rect{fill:var(--city1)}
-.city .win{fill:#ffd98a;opacity:var(--wOp);transition:opacity .9s}
-.city .warm{fill:#ffe6b0}
-.city .beacon{fill:#ff8a8a;opacity:calc(.35 + var(--wOp) * .65)}
-.city .tower{fill:var(--city2)}
-.city .panel{fill:none;stroke:rgba(255,255,255,.10);stroke-width:1.2}
+.city{left:0;right:0;bottom:40%;pointer-events:none}
+.city-back{height:24%;opacity:.5}
+.city-front{height:34%}
+.city i{
+  position:absolute;bottom:0;display:block;border-radius:1.5px 1.5px 0 0;
+  background-color:var(--city2);
+  background-image:
+    repeating-linear-gradient(90deg,transparent 0 2.6px,var(--city2) 2.6px 5px),
+    repeating-linear-gradient(0deg,transparent 0 4px,var(--city2) 4px 6.6px),
+    linear-gradient(rgba(255,213,140,calc(.6 * var(--wOp))),rgba(255,213,140,calc(.6 * var(--wOp))));
+  transition:background-image .9s;
+}
+.city-back i{
+  background-color:var(--city1);
+  background-image:repeating-linear-gradient(90deg,transparent 0 5px,var(--city1) 5px 8px);
+}
+/* 랜드마크: 롯데타워 · 남산타워 */
+.lm{position:absolute;bottom:40%;pointer-events:none;z-index:3}
+.lm.lotte{left:67.2%;width:6.6%;height:34%}
+.lm.lotte .body{position:absolute;inset:0;background:var(--city2);clip-path:polygon(43% 0,57% 0,97% 100%,3% 100%)}
+.lm.lotte .body::after{content:"";position:absolute;inset:0;clip-path:inherit;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,213,140,calc(.55 * var(--wOp))) 5px 6.2px)}
+.lm.lotte .spire{position:absolute;left:47%;bottom:100%;width:6%;height:24%;background:var(--city2)}
+.lm.lotte .beacon{position:absolute;left:45%;bottom:calc(100% + 24%);width:10%;height:4px;border-radius:50%;background:#ff8a8a;opacity:calc(.35 + .65 * var(--wOp));box-shadow:0 0 9px rgba(255,110,110,.8)}
+.lm.namsan{left:10%;width:18%;height:21%}
+.lm.namsan .hill{position:absolute;inset:0;background:var(--city2);clip-path:ellipse(50% 100% at 50% 100%)}
+.lm.namsan .shaft{position:absolute;left:47%;bottom:24%;width:6%;height:30%;background:var(--city2)}
+.lm.namsan .pod{position:absolute;left:36%;bottom:50%;width:28%;height:13%;background:var(--city2);border-radius:3px 3px 6px 6px}
+.lm.namsan .pod::after{content:"";position:absolute;left:10%;right:10%;top:28%;height:24%;border-radius:2px;background:rgba(255,213,140,calc(.65 * var(--wOp)))}
+.lm.namsan .ant{position:absolute;left:48.4%;bottom:63%;width:3%;height:24%;background:var(--city2)}
+.lm.namsan .beacon{position:absolute;left:46%;bottom:86%;width:8%;height:3.5px;border-radius:50%;background:#ff8a8a;opacity:calc(.35 + .65 * var(--wOp));box-shadow:0 0 8px rgba(255,110,110,.7)}
 .water{
-  left:0;right:0;top:62%;bottom:0;overflow:hidden;
+  left:0;right:0;top:60%;bottom:0;overflow:hidden;
   background:linear-gradient(180deg,var(--water1) 0%,color-mix(in srgb,var(--water1) 60%,var(--water2)) 42%,var(--water2) 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 }
-.shimmer{left:0;right:0;top:62%;bottom:0;overflow:hidden;mix-blend-mode:screen}
+.shimmer{left:0;right:0;top:60%;bottom:0;overflow:hidden;mix-blend-mode:screen}
 .shimmer i{
   position:absolute;height:1.6px;border-radius:99px;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
   filter:blur(.4px);opacity:.5;animation:ripple var(--dur,9s) linear infinite;
 }
-.refl{left:0;right:0;top:62%;bottom:0;overflow:hidden;opacity:var(--reflOp);mix-blend-mode:screen}
+.refl{left:0;right:0;top:60%;bottom:0;overflow:hidden;opacity:var(--reflOp);mix-blend-mode:screen}
 .refl i{position:absolute;top:0;filter:blur(5px);border-radius:0 0 99px 99px}
-.bridge{left:-3%;width:106%;top:63.2%;height:23%;display:block;pointer-events:none}
-.bridge .deck{stroke:var(--bridge);stroke-width:2.4;vector-effect:non-scaling-stroke;opacity:.75}
-.bridge .pylon{stroke:var(--bridge);stroke-width:4.5;vector-effect:non-scaling-stroke;opacity:.7;stroke-linecap:round}
-.bridge .cable{stroke:var(--bridge);stroke-width:.9;vector-effect:non-scaling-stroke;opacity:.32}
-.bridge .pier{stroke:var(--bridge);stroke-width:3;vector-effect:non-scaling-stroke;opacity:.4}
-.bridge .reflg{opacity:.22;filter:url(#bsoft)}
-.haze{left:0;right:0;top:54%;height:14%;background:linear-gradient(180deg,transparent,var(--haze1),transparent);filter:blur(7px)}
+.bridge{left:-3%;width:106%;top:61%;height:20%;display:block;pointer-events:none;z-index:4}
+.bridge .deck{stroke:var(--bridge);stroke-width:2.6;vector-effect:non-scaling-stroke;opacity:.9}
+.bridge .pylon{stroke:var(--bridge);stroke-width:5;vector-effect:non-scaling-stroke;opacity:.85;stroke-linecap:round}
+.bridge .cable{stroke:var(--bridge);stroke-width:.9;vector-effect:non-scaling-stroke;opacity:.4}
+.bridge .pier{stroke:var(--bridge);stroke-width:3;vector-effect:non-scaling-stroke;opacity:.45}
+.bridge .reflg{opacity:.2;filter:url(#bsoft)}
+.haze{left:0;right:0;top:50%;height:13%;background:linear-gradient(180deg,transparent,var(--haze1),transparent);filter:blur(7px);z-index:5}
 .glass{
   inset:0;pointer-events:none;
   background:
@@ -211,7 +235,7 @@ body.sim .office{
 }
 .seat{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;max-width:104px;cursor:pointer}
 .seat .ava{
-  position:relative;width:46px;height:46px;border-radius:99px;display:grid;place-items:center;
+  position:relative;width:48px;height:48px;border-radius:99px;display:grid;place-items:center;
   font-size:19px;font-weight:800;color:#0a1622;
   background:radial-gradient(circle at 34% 28%,#fff,var(--c) 62%);
   box-shadow:0 6px 14px rgba(0,0,0,.4),0 0 0 2px rgba(255,255,255,.10),0 0 0 4px var(--glowc,transparent);
@@ -230,7 +254,7 @@ body.sim .office{
 .seat .plate span{font-size:9.5px;color:var(--dim2);letter-spacing:-.2px}
 .seat .bubble{
   position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%) scale(.94);
-  min-width:56px;max-width:150px;padding:7px 9px;border-radius:11px 11px 11px 3px;
+  min-width:56px;max-width:170px;width:max-content;padding:7px 10px;border-radius:11px 11px 11px 3px;
   background:rgba(240,248,255,.95);color:#101c2b;font-size:10.5px;line-height:1.35;font-weight:550;
   box-shadow:0 10px 22px rgba(0,0,0,.35);opacity:0;pointer-events:none;
   transition:opacity .3s,transform .3s;white-space:normal;
@@ -441,7 +465,7 @@ body.inviteOpen .modal{transform:none}
   .liveChip{padding:5px 8px;font-size:10.5px}
   .stage{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr);gap:7px}
   .leftCol{display:contents}
-  .windowCard{grid-row:1;flex:none;height:132px;padding:6px 6px 5px}
+  .windowCard{grid-row:1;flex:none;height:140px;padding:6px 6px 5px}
   .windowFrame{border-radius:10px}
   .windowMeta{font-size:9.5px;padding:4px 2px 0}
   .deskCard{grid-row:2;flex:none;padding:7px 9px 0}
@@ -508,7 +532,7 @@ body.inviteOpen .modal{transform:none}
             <div class="stars" id="stars"></div>
             <div class="orb" id="orb"></div>
             <div class="clouds"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div>
-            <svg class="city city-back" id="cityBack" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+            <div class="city city-back" id="cityBack" aria-hidden="true"></div>
             <div class="water"></div>
             <div class="refl" id="refl"></div>
             <div class="shimmer" id="shimmer"></div>
@@ -533,7 +557,9 @@ body.inviteOpen .modal{transform:none}
                 </g>
               </g>
             </svg>
-            <svg class="city city-front" id="cityFront" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+            <div class="city city-front" id="cityFront" aria-hidden="true"></div>
+            <div class="lm lotte" aria-hidden="true"><i class="body"></i><i class="spire"></i><i class="beacon"></i></div>
+            <div class="lm namsan" aria-hidden="true"><i class="hill"></i><i class="shaft"></i><i class="pod"></i><i class="ant"></i><i class="beacon"></i></div>
             <div class="haze"></div>
             <div class="glass"></div>
             <div class="mullion"></div>
@@ -742,65 +768,26 @@ function buildScene() {
   // 뒷줄 빌딩 (원경)
   const rb = mulberry32(20261213);
   let back = "";
-  let x = -30;
-  while (x < 1030) {
-    const w = 22 + rb() * 44;
-    const h = 60 + rb() * 150;
-    back += `<rect x="${x.toFixed(1)}" y="${(300 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`;
-    if (rb() > 0.72) back += `<rect class="beacon" x="${(x + w / 2 - 1).toFixed(1)}" y="${(300 - h - 2).toFixed(1)}" width="2" height="2"></rect>`;
-    x += w + 3 + rb() * 12;
+  let bx = -1;
+  while (bx < 100) {
+    const w = 2.2 + rb() * 5.4;
+    const h = 18 + rb() * 62;
+    back += `<i style="left:${bx.toFixed(2)}%;width:${Math.min(w, 100 - bx).toFixed(2)}%;height:${h.toFixed(1)}%"></i>`;
+    bx += w + 0.3 + rb() * 1.6;
   }
   $("#cityBack").innerHTML = back;
 
-  // 앞줄 빌딩 + 창문 불빛
+  // 앞줄 빌딩 (창문 불빛은 CSS 그라데이션)
   const rf = mulberry32(71077);
   let front = "";
-  let wins = "";
-  let cx = -20;
-  while (cx < 1010) {
-    const w = 34 + rf() * 62;
-    const h = 70 + rf() * 168;
-    const top = 300 - h;
-    front += `<rect x="${cx.toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`;
-    const cols = Math.max(2, Math.floor(w / 11));
-    const rows = Math.max(2, Math.floor(h / 15));
-    for (let c = 0; c < cols; c++) {
-      for (let r = 0; r < rows; r++) {
-        if (rf() > 0.62) {
-          const wx = cx + 5 + c * ((w - 8) / cols);
-          const wy = top + 6 + r * 14;
-          wins += `<rect class="${rf() > 0.8 ? "win warm" : "win"}" x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="4" height="6" rx="1" opacity="${(0.35 + rf() * 0.65).toFixed(2)}"/>`;
-        }
-      }
-    }
-    cx += w + 4 + rf() * 16;
+  let cx = -1;
+  while (cx < 100) {
+    const w = 2.6 + rf() * 6;
+    const h = 12 + rf() * 64;
+    front += `<i style="left:${cx.toFixed(2)}%;width:${Math.min(w, 100 - cx).toFixed(2)}%;height:${h.toFixed(1)}%"></i>`;
+    cx += w + 0.2 + rf() * 1.8;
   }
-  // 남산타워 (언덕 + 전망대 + 안테나)
-  front += `
-    <path class="tower" d="M96 300 C132 262 160 246 196 242 C232 246 260 262 296 300 Z"/>
-    <rect class="tower" x="183" y="228" width="26" height="16" rx="3"/>
-    <path class="tower" d="M188 228 L192 178 L200 178 L204 228 Z"/>
-    <rect class="tower" x="182" y="160" width="28" height="19" rx="5"/>
-    <rect class="tower" x="194" y="122" width="4" height="40"/>
-    <circle class="beacon" cx="196" cy="120" r="2.4"/>
-    <rect class="win" x="186" y="164" width="20" height="4" rx="2"/>
-  `;
-  // 롯데월드타워 (테이퍼 실루엣 + 첨탑)
-  front += `
-    <path class="tower" d="M700 300 C704 236 712 176 720 132 L744 132 C752 176 760 236 764 300 Z"/>
-    <path class="tower" d="M714 300 L720 132 L744 132 L750 300 Z" opacity=".55"/>
-    <rect class="tower" x="729" y="88" width="6" height="46" rx="2"/>
-    <circle class="beacon" cx="732" cy="86" r="2.6"/>
-    <g class="win" opacity=".8">
-      <rect x="724" y="150" width="16" height="2.2" rx="1"/>
-      <rect x="723" y="168" width="18" height="2.2" rx="1"/>
-      <rect x="722" y="188" width="20" height="2.2" rx="1"/>
-      <rect x="720" y="210" width="24" height="2.2" rx="1"/>
-      <rect x="718" y="236" width="28" height="2.2" rx="1"/>
-      <rect x="716" y="264" width="32" height="2.2" rx="1"/>
-    </g>
-  `;
-  $("#cityFront").innerHTML = front + wins;
+  $("#cityFront").innerHTML = front;
 
   // 물 위 반사광 (건물 불빛이 물에 번지는 느낌)
   const rr = mulberry32(3131);
