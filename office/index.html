@@ -33,10 +33,10 @@ body{
   --bridge:#c9dcf5; --haze1:rgba(120,170,220,.12); --glintOp:.5;
 }
 body[data-phase="day"]{
-  --sky1:#4f9dd6; --sky2:#a4d3ee; --sky3:#e9f5fc;
-  --orb:#fffdf0; --orbGlow:rgba(255,240,190,.65);
-  --cloud:rgba(255,255,255,.9); --cloudOp:.9; --starOp:0;
-  --city1:#7d99b6; --city2:#4a647f; --wOp:0;
+  --sky1:#3e8ecb; --sky2:#9ccbe8; --sky3:#e2f1fa;
+  --orb:#fffdf0; --orbGlow:rgba(255,240,190,.55);
+  --cloud:rgba(255,255,255,.92); --cloudOp:.85; --starOp:0;
+  --city1:#849db6; --city2:#4e6884; --wOp:0;
   --water1:#86b8d6; --water2:#3a6b8b; --reflOp:.35;
   --bridge:#5d7d9b; --haze1:rgba(255,255,255,.42); --glintOp:.22;
 }
@@ -154,10 +154,17 @@ body.sim .office{
     radial-gradient(circle at 45% 72%,rgba(170,190,215,.35) 0 6%,transparent 7%);
 }
 .clouds{inset:0 0 30% 0;opacity:var(--cloudOp);transition:opacity .8s;z-index:2}
-.clouds i{position:absolute;background:var(--cloud);filter:blur(11px);border-radius:99px}
-.clouds .c1{left:6%;top:24%;width:34%;height:7%;animation:drift 64s linear infinite}
-.clouds .c2{left:52%;top:12%;width:26%;height:5.5%;animation:drift 88s linear infinite reverse}
-.clouds .c3{left:74%;top:34%;width:40%;height:8%;animation:drift 74s linear infinite}
+.clouds i{
+  position:absolute;filter:blur(9px);border-radius:99px;
+  background:
+    radial-gradient(46% 62% at 26% 62%,var(--cloud),transparent 72%),
+    radial-gradient(40% 76% at 48% 44%,var(--cloud),transparent 72%),
+    radial-gradient(44% 58% at 68% 58%,var(--cloud),transparent 72%),
+    radial-gradient(30% 46% at 86% 66%,var(--cloud),transparent 74%);
+}
+.clouds .c1{left:2%;top:18%;width:30%;height:12%;animation:drift 64s linear infinite}
+.clouds .c2{left:48%;top:8%;width:24%;height:10%;animation:drift 88s linear infinite reverse;opacity:.85}
+.clouds .c3{left:62%;top:32%;width:36%;height:13%;animation:drift 74s linear infinite;opacity:.7}
 .city{left:0;right:0;bottom:30%;pointer-events:none}
 .city-back{height:18%;opacity:.45}
 .city-front{height:26%}
