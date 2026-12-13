@@ -164,8 +164,8 @@ body.sim .office{
   position:absolute;bottom:0;display:block;border-radius:1.5px 1.5px 0 0;
   background-color:var(--city2);
   background-image:
-    repeating-linear-gradient(90deg,transparent 0 2.6px,var(--city2) 2.6px 5px),
-    repeating-linear-gradient(0deg,transparent 0 4px,var(--city2) 4px 6.6px),
+    repeating-linear-gradient(90deg,transparent 0 3.4px,var(--city2) 3.4px 7.4px),
+    repeating-linear-gradient(0deg,transparent 0 4.6px,var(--city2) 4.6px 8.6px),
     linear-gradient(rgba(255,213,140,calc(.6 * var(--wOp))),rgba(255,213,140,calc(.6 * var(--wOp))));
   transition:background-image .9s;
 }
@@ -321,8 +321,8 @@ body.sim .office{
 .msg .txt .mention{color:var(--accent);font-weight:650;background:rgba(110,231,255,.10);border-radius:5px;padding:0 3px}
 .msg.mine{flex-direction:row-reverse}
 .msg.mine .body{display:flex;flex-direction:column;align-items:flex-end}
-.msg.mine .meta{flex-direction:row-reverse;width:100%}
-.msg.mine .meta time{margin-left:0;margin-right:auto}
+.msg.mine .meta{flex-direction:row;justify-content:flex-end;width:100%}
+.msg.mine .meta time{margin-left:8px;margin-right:0}
 .msg.mine .txt{
   background:linear-gradient(160deg,rgba(110,231,255,.16),rgba(60,150,215,.13));
   border:1px solid rgba(110,231,255,.20);border-radius:13px 13px 4px 13px;padding:7px 11px;
