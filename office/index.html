@@ -191,7 +191,7 @@ body.sim .office{
 .water{
   left:0;right:0;top:70%;bottom:0;overflow:hidden;
   background:linear-gradient(180deg,var(--water1) 0%,color-mix(in srgb,var(--water1) 60%,var(--water2)) 42%,var(--water2) 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
 }
 .shimmer{left:0;right:0;top:70%;bottom:0;overflow:hidden;mix-blend-mode:screen}
 .glint{
@@ -267,6 +267,7 @@ body.sim .office{
   position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%) scale(.94);
   min-width:56px;max-width:170px;width:max-content;padding:7px 10px;border-radius:11px 11px 11px 3px;
   background:rgba(240,248,255,.95);color:#101c2b;font-size:10.5px;line-height:1.35;font-weight:550;
+  max-height:calc(1.35em * 2 + 15px);
   box-shadow:0 10px 22px rgba(0,0,0,.35);opacity:0;pointer-events:none;
   transition:opacity .3s,transform .3s;white-space:normal;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;
@@ -915,7 +916,7 @@ function renderSeats() {
     const k = KIND[m.kind] || KIND[id] || KIND.pickle;
     const st = m.status || "wait";
     const speaking = lastKind === id && last && Date.now() - (last.ts || 0) < 1000 * 60 * 30;
-    const preview = speaking ? String(last.text).slice(0, 80) : "";
+    const preview = speaking ? String(last.text).slice(0, 44) : "";
     return `<div class="seat${speaking ? " speaking" : ""}" data-id="${id}" data-st="${st}"
         style="--c:${k.c};--glowc:${k.c}44" title="${escapeAttr(m.name)} — ${STATUS_LABEL[st] || st}">
         <div class="avawrap">
