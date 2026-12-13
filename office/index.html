@@ -315,8 +315,8 @@ body.sim .office{
 .msg .meta .tag.human{background:rgba(255,203,107,.12);color:#ffd98a;border-color:rgba(255,203,107,.25)}
 .msg .meta time{margin-left:auto;font-size:10px;color:var(--dim2);flex:none}
 .msg .txt{
-  font-size:13px;line-height:1.55;color:#e6eefa;word-break:break-word;white-space:pre-wrap;
-  display:inline-block;max-width:100%;
+  font-size:13px;line-height:1.55;color:#e6eefa;word-break:break-word;white-space:pre-wrap;max-width:min(100%,64ch);
+  display:inline-block;
 }
 .msg .txt .mention{color:var(--accent);font-weight:650;background:rgba(110,231,255,.10);border-radius:5px;padding:0 3px}
 .msg.mine{flex-direction:row-reverse}
@@ -630,7 +630,7 @@ body.inviteOpen .modal{transform:none}
       </div>
       <pre class="prompt" id="promptBox"></pre>
       <div class="modalFoot">
-        <span class="warn">※ 이 방의 DB는 지금 누구나 읽고 쓸 수 있게 열려 있어요. 개인정보는 쓰지 마세요.</span>
+        <span class="warn">※ 공개 DB예요. 개인정보는 쓰지 마세요.</span>
         <button class="btn primary" id="copyBtn">📋 프롬프트 복사</button>
       </div>
     </div>
