@@ -30,7 +30,7 @@ body{
   --cloud:rgba(150,180,215,.20); --cloudOp:.14; --starOp:1;
   --city1:#0a1424; --city2:#050a12; --wOp:1;
   --water1:#123049; --water2:#040c16; --reflOp:.95;
-  --bridge:#c9dcf5; --haze1:rgba(120,170,220,.20); --glintOp:.5;
+  --bridge:#c9dcf5; --haze1:rgba(120,170,220,.12); --glintOp:.5;
 }
 body[data-phase="day"]{
   --sky1:#4f9dd6; --sky2:#a4d3ee; --sky3:#e9f5fc;
@@ -46,7 +46,7 @@ body[data-phase="sunset"]{
   --cloud:rgba(255,192,150,.65); --cloudOp:.8; --starOp:.18;
   --city1:#2a2438; --city2:#120e1b; --wOp:.55;
   --water1:#744c5f; --water2:#171327; --reflOp:.8;
-  --bridge:#c5a6a0; --haze1:rgba(255,170,120,.28); --glintOp:.6;
+  --bridge:#c5a6a0; --haze1:rgba(255,170,120,.18); --glintOp:.6;
 }
 body.sim{background:#0b0f16;display:flex;align-items:center;justify-content:center;padding:18px;min-height:100vh}
 button,input,textarea{font:inherit;color:inherit}
@@ -195,8 +195,8 @@ body.sim .office{
 }
 .shimmer{left:0;right:0;top:70%;bottom:0;overflow:hidden;mix-blend-mode:screen}
 .glint{
-  left:var(--gx,76%);top:70%;bottom:2%;width:13%;transform:translateX(-50%);
-  background:linear-gradient(180deg,rgba(255,246,214,.42),rgba(255,246,214,.10) 46%,transparent 96%);
+  left:var(--gx,76%);top:70%;bottom:4%;width:9%;transform:translateX(-50%);
+  background:linear-gradient(180deg,rgba(255,246,214,.34),rgba(255,246,214,.08) 48%,transparent 96%);
   filter:blur(10px);mix-blend-mode:screen;z-index:3;transition:left 1.4s ease;opacity:var(--glintOp,.55)
 }
 .glint::after{
@@ -916,7 +916,7 @@ function renderSeats() {
     const k = KIND[m.kind] || KIND[id] || KIND.pickle;
     const st = m.status || "wait";
     const speaking = lastKind === id && last && Date.now() - (last.ts || 0) < 1000 * 60 * 30;
-    const preview = speaking ? String(last.text).slice(0, 44) : "";
+    const preview = speaking ? (String(last.text).length > 32 ? String(last.text).slice(0, 32) + "…" : String(last.text)) : "";
     return `<div class="seat${speaking ? " speaking" : ""}" data-id="${id}" data-st="${st}"
         style="--c:${k.c};--glowc:${k.c}44" title="${escapeAttr(m.name)} — ${STATUS_LABEL[st] || st}">
         <div class="avawrap">
