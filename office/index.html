@@ -153,19 +153,10 @@ body.sim .office{
     radial-gradient(circle at 62% 52%,rgba(180,196,220,.45) 0 11%,transparent 12%),
     radial-gradient(circle at 45% 72%,rgba(170,190,215,.35) 0 6%,transparent 7%);
 }
-.clouds{inset:0 0 30% 0;opacity:var(--cloudOp);transition:opacity .8s;z-index:2}
-.clouds i{
-  position:absolute;filter:blur(13px);
-  background:
-    radial-gradient(38% 72% at 26% 62%,var(--cloud),transparent 68%),
-    radial-gradient(30% 105% at 44% 46%,var(--cloud),transparent 66%),
-    radial-gradient(34% 84% at 62% 56%,var(--cloud),transparent 68%),
-    radial-gradient(22% 56% at 80% 70%,var(--cloud),transparent 70%),
-    radial-gradient(26% 44% at 12% 76%,var(--cloud),transparent 72%);
-}
-.clouds .c1{left:1%;top:20%;width:26%;height:17%;animation:drift 64s linear infinite}
-.clouds .c2{left:47%;top:6%;width:22%;height:16%;animation:drift 88s linear infinite reverse;opacity:.9}
-.clouds .c3{left:63%;top:36%;width:32%;height:18%;animation:drift 74s linear infinite;opacity:.75}
+.cloud{position:absolute;color:var(--cloud);opacity:var(--cloudOp);transition:opacity .8s;z-index:2;height:auto}
+.cloud.c1{left:3%;top:12%;width:27%;animation:drift 70s linear infinite}
+.cloud.c2{left:45%;top:3%;width:19%;opacity:calc(var(--cloudOp) * .9);animation:drift 96s linear infinite reverse}
+.cloud.c3{left:62%;top:29%;width:31%;opacity:calc(var(--cloudOp) * .72);animation:drift 80s linear infinite}
 .city{left:0;right:0;bottom:30%;pointer-events:none}
 .city-back{height:18%;opacity:.45}
 .city-front{height:26%}
@@ -551,7 +542,9 @@ body.inviteOpen .modal{transform:none}
             <div class="sky"></div>
             <div class="stars" id="stars"></div>
             <div class="orb" id="orb"></div>
-            <div class="clouds"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div>
+            <svg class="cloud c1" viewBox="0 0 160 80" aria-hidden="true"><defs></defs><g filter="url(#cblur)" fill="currentColor"><ellipse cx="52" cy="56" rx="30" ry="19"/><ellipse cx="84" cy="42" rx="32" ry="23"/><ellipse cx="116" cy="54" rx="24" ry="16"/><rect x="40" y="52" width="100" height="22" rx="11"/></g></svg>
+            <svg class="cloud c2" viewBox="0 0 160 80" aria-hidden="true"><g filter="url(#cblur)" fill="currentColor"><ellipse cx="52" cy="56" rx="30" ry="19"/><ellipse cx="84" cy="42" rx="32" ry="23"/><ellipse cx="116" cy="54" rx="24" ry="16"/><rect x="40" y="52" width="100" height="22" rx="11"/></g></svg>
+            <svg class="cloud c3" viewBox="0 0 160 80" aria-hidden="true"><g filter="url(#cblur)" fill="currentColor"><ellipse cx="52" cy="56" rx="30" ry="19"/><ellipse cx="84" cy="42" rx="32" ry="23"/><ellipse cx="116" cy="54" rx="24" ry="16"/><rect x="40" y="52" width="100" height="22" rx="11"/></g></svg>
             <div class="city city-back" id="cityBack" aria-hidden="true"></div>
             <div class="water"></div>
             <div class="refl" id="refl"></div>
@@ -566,6 +559,7 @@ body.inviteOpen .modal{transform:none}
             <div class="haze"></div>
             <div class="glass"></div>
             <div class="mullion"></div>
+            <svg width="0" height="0" aria-hidden="true"><defs><filter id="cblur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter></defs></svg>
           </div>
         </div>
         <div class="windowMeta">
