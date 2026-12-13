@@ -115,7 +115,7 @@ body.sim .office{
 .stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(330px,.9fr);gap:13px;flex:1;min-height:0}
 .leftCol{display:flex;flex-direction:column;gap:13px;min-height:0}
 .windowCard{flex:1;min-height:0;display:flex;flex-direction:column;padding:9px 9px 8px;position:relative;overflow:hidden}
-.deskCard{flex:0 0 190px;min-height:0;display:flex;flex-direction:column;padding:11px 13px 0;position:relative;overflow:hidden}
+.deskCard{flex:0 0 214px;min-height:0;display:flex;flex-direction:column;padding:11px 13px 0;position:relative;overflow:hidden}
 .deskCard::before{
   content:"";position:absolute;left:8%;bottom:0;width:42%;height:74%;pointer-events:none;
   background:radial-gradient(60% 100% at 50% 100%,rgba(255,206,140,.16),transparent 72%);filter:blur(6px)
@@ -136,13 +136,13 @@ body.sim .office{
   background:radial-gradient(58% 100% at 50% 100%,var(--orbGlow),transparent 70%);
   filter:blur(10px);opacity:calc(.35 + var(--starOp) * .5);transition:opacity .6s;
 }
-.stars{inset:0 0 40% 0;opacity:var(--starOp);transition:opacity .8s;z-index:1}
+.stars{inset:0 0 30% 0;opacity:var(--starOp);transition:opacity .8s;z-index:1}
 .stars i{position:absolute;width:1.7px;height:1.7px;border-radius:99px;background:#eaf3ff;box-shadow:0 0 4px rgba(210,230,255,.9);animation:twinkle 4.5s infinite ease-in-out}
 .orb{
   width:var(--orbS,50px);height:var(--orbS,50px);border-radius:99px;left:var(--orbX,72%);top:var(--orbY,22%);z-index:2;
   transform:translate(-50%,-50%);
-  background:radial-gradient(circle at 38% 34%,#fffdf4,var(--orb) 58%,rgba(255,255,255,.5) 100%);
-  box-shadow:0 0 30px 10px var(--orbGlow),0 0 90px 30px var(--orbGlow);
+  background:radial-gradient(circle at 40% 36%,#fffdf2,var(--orb) 46%,color-mix(in srgb,var(--orb) 70%,transparent) 78%);
+  box-shadow:0 0 26px 8px var(--orbGlow),0 0 80px 26px var(--orbGlow);
   transition:left 1.4s ease,top 1.4s ease,opacity .8s;filter:saturate(1.05)
 }
 .orb.is-moon{box-shadow:0 0 22px 6px rgba(210,228,255,.35),0 0 70px 18px rgba(160,200,255,.18)}
@@ -153,14 +153,14 @@ body.sim .office{
     radial-gradient(circle at 62% 52%,rgba(180,196,220,.45) 0 11%,transparent 12%),
     radial-gradient(circle at 45% 72%,rgba(170,190,215,.35) 0 6%,transparent 7%);
 }
-.clouds{inset:0 0 40% 0;opacity:var(--cloudOp);transition:opacity .8s;z-index:2}
+.clouds{inset:0 0 30% 0;opacity:var(--cloudOp);transition:opacity .8s;z-index:2}
 .clouds i{position:absolute;background:var(--cloud);filter:blur(11px);border-radius:99px}
 .clouds .c1{left:6%;top:24%;width:34%;height:7%;animation:drift 64s linear infinite}
 .clouds .c2{left:52%;top:12%;width:26%;height:5.5%;animation:drift 88s linear infinite reverse}
 .clouds .c3{left:74%;top:34%;width:40%;height:8%;animation:drift 74s linear infinite}
-.city{left:0;right:0;bottom:40%;pointer-events:none}
-.city-back{height:24%;opacity:.5}
-.city-front{height:34%}
+.city{left:0;right:0;bottom:30%;pointer-events:none}
+.city-back{height:18%;opacity:.45}
+.city-front{height:26%}
 .city i{
   position:absolute;bottom:0;display:block;border-radius:1.5px 1.5px 0 0;
   background-color:var(--city2);
@@ -175,13 +175,13 @@ body.sim .office{
   background-image:repeating-linear-gradient(90deg,transparent 0 5px,var(--city1) 5px 8px);
 }
 /* 랜드마크: 롯데타워 · 남산타워 */
-.lm{position:absolute;bottom:40%;pointer-events:none;z-index:3}
-.lm.lotte{left:67.2%;width:6.6%;height:34%}
+.lm{position:absolute;bottom:30%;pointer-events:none;z-index:3}
+.lm.lotte{left:67.2%;width:6.6%;height:26%}
 .lm.lotte .body{position:absolute;inset:0;background:var(--city2);clip-path:polygon(43% 0,57% 0,97% 100%,3% 100%)}
 .lm.lotte .body::after{content:"";position:absolute;inset:0;clip-path:inherit;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,213,140,calc(.55 * var(--wOp))) 5px 6.2px)}
 .lm.lotte .spire{position:absolute;left:47%;bottom:100%;width:6%;height:24%;background:var(--city2)}
 .lm.lotte .beacon{position:absolute;left:45%;bottom:calc(100% + 24%);width:10%;height:4px;border-radius:50%;background:#ff8a8a;opacity:calc(.35 + .65 * var(--wOp));box-shadow:0 0 9px rgba(255,110,110,.8)}
-.lm.namsan{left:10%;width:18%;height:21%}
+.lm.namsan{left:10%;width:18%;height:16%}
 .lm.namsan .hill{position:absolute;inset:0;background:var(--city2);clip-path:ellipse(50% 100% at 50% 100%)}
 .lm.namsan .shaft{position:absolute;left:47%;bottom:24%;width:6%;height:30%;background:var(--city2)}
 .lm.namsan .pod{position:absolute;left:36%;bottom:50%;width:28%;height:13%;background:var(--city2);border-radius:3px 3px 6px 6px}
@@ -189,25 +189,26 @@ body.sim .office{
 .lm.namsan .ant{position:absolute;left:48.4%;bottom:63%;width:3%;height:24%;background:var(--city2)}
 .lm.namsan .beacon{position:absolute;left:46%;bottom:86%;width:8%;height:3.5px;border-radius:50%;background:#ff8a8a;opacity:calc(.35 + .65 * var(--wOp));box-shadow:0 0 8px rgba(255,110,110,.7)}
 .water{
-  left:0;right:0;top:60%;bottom:0;overflow:hidden;
+  left:0;right:0;top:70%;bottom:0;overflow:hidden;
   background:linear-gradient(180deg,var(--water1) 0%,color-mix(in srgb,var(--water1) 60%,var(--water2)) 42%,var(--water2) 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 }
-.shimmer{left:0;right:0;top:60%;bottom:0;overflow:hidden;mix-blend-mode:screen}
+.shimmer{left:0;right:0;top:70%;bottom:0;overflow:hidden;mix-blend-mode:screen}
 .shimmer i{
   position:absolute;height:1.6px;border-radius:99px;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
   filter:blur(.4px);opacity:.5;animation:ripple var(--dur,9s) linear infinite;
 }
-.refl{left:0;right:0;top:60%;bottom:0;overflow:hidden;opacity:var(--reflOp);mix-blend-mode:screen}
+.refl{left:0;right:0;top:70%;bottom:0;overflow:hidden;opacity:var(--reflOp);mix-blend-mode:screen}
 .refl i{position:absolute;top:0;filter:blur(5px);border-radius:0 0 99px 99px}
-.bridge{left:-3%;width:106%;top:61%;height:20%;display:block;pointer-events:none;z-index:4}
+.bridge{left:-2%;width:104%;top:71%;height:15%;display:block;pointer-events:none;z-index:4}
 .bridge .deck{stroke:var(--bridge);stroke-width:2.6;vector-effect:non-scaling-stroke;opacity:.9}
-.bridge .pylon{stroke:var(--bridge);stroke-width:5;vector-effect:non-scaling-stroke;opacity:.85;stroke-linecap:round}
-.bridge .cable{stroke:var(--bridge);stroke-width:.9;vector-effect:non-scaling-stroke;opacity:.4}
-.bridge .pier{stroke:var(--bridge);stroke-width:3;vector-effect:non-scaling-stroke;opacity:.45}
-.bridge .reflg{opacity:.2;filter:url(#bsoft)}
-.haze{left:0;right:0;top:50%;height:13%;background:linear-gradient(180deg,transparent,var(--haze1),transparent);filter:blur(7px);z-index:5}
+.bridge .pylon{stroke:var(--bridge);stroke-width:3.4;vector-effect:non-scaling-stroke;opacity:.8;stroke-linecap:round;fill:none}
+.bridge .cable{stroke:var(--bridge);stroke-width:1.1;vector-effect:non-scaling-stroke;opacity:.5;fill:none}
+.bridge .hang{stroke:var(--bridge);stroke-width:.7;vector-effect:non-scaling-stroke;opacity:.28}
+.bridge .pier{stroke:var(--bridge);stroke-width:2.2;vector-effect:non-scaling-stroke;opacity:.4}
+.bridge .reflg{opacity:.18;filter:url(#bsoft)}
+.haze{left:0;right:0;top:61%;height:12%;background:linear-gradient(180deg,transparent,var(--haze1),transparent);filter:blur(7px);z-index:5}
 .glass{
   inset:0;pointer-events:none;
   background:
@@ -258,7 +259,7 @@ body.sim .office{
   background:rgba(240,248,255,.95);color:#101c2b;font-size:10.5px;line-height:1.35;font-weight:550;
   box-shadow:0 10px 22px rgba(0,0,0,.35);opacity:0;pointer-events:none;
   transition:opacity .3s,transform .3s;white-space:normal;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;
 }
 .seat.speaking .bubble{opacity:1;transform:translateX(-50%) scale(1)}
 .seat.speaking .bubble::after{
@@ -536,26 +537,8 @@ body.inviteOpen .modal{transform:none}
             <div class="water"></div>
             <div class="refl" id="refl"></div>
             <div class="shimmer" id="shimmer"></div>
-            <svg class="bridge" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
-              <defs><filter id="bsoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
-              <g class="deck" fill="none">
-                <path d="M0 84 H1200" class="deck"/>
-                <g class="pylon"><path d="M300 84 V10"/><path d="M884 84 V16"/></g>
-                <g class="cable">
-                  <path d="M300 12 L120 84"/><path d="M300 15 L180 84"/><path d="M300 19 L238 84"/>
-                  <path d="M300 26 L296 84"/><path d="M300 19 L362 84"/><path d="M300 15 L420 84"/><path d="M300 12 L484 84"/>
-                  <path d="M884 18 L700 84"/><path d="M884 21 L760 84"/><path d="M884 25 L818 84"/>
-                  <path d="M884 31 L880 84"/><path d="M884 25 L946 84"/><path d="M884 21 L1004 84"/><path d="M884 18 L1068 84"/>
-                </g>
-                <g class="pier"><path d="M300 84 V128"/><path d="M884 84 V128"/><path d="M92 84 V122"/><path d="M600 84 V124"/><path d="M1092 84 V122"/></g>
-              </g>
-              <g class="reflg">
-                <g class="deck" fill="none" transform="translate(0,168) scale(1,-1)">
-                  <path d="M0 84 H1200" class="deck"/>
-                  <g class="pylon"><path d="M300 84 V10"/><path d="M884 84 V16"/></g>
-                  <g class="cable"><path d="M300 14 L180 84"/><path d="M300 20 L362 84"/><path d="M884 22 L818 84"/><path d="M884 18 L1004 84"/></g>
-                </g>
-              </g>
+            <svg class="bridge" id="bridge" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+              <defs><filter id="bsoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.4"/></filter></defs>
             </svg>
             <div class="city city-front" id="cityFront" aria-hidden="true"></div>
             <div class="lm lotte" aria-hidden="true"><i class="body"></i><i class="spire"></i><i class="beacon"></i></div>
@@ -566,7 +549,7 @@ body.inviteOpen .modal{transform:none}
           </div>
         </div>
         <div class="windowMeta">
-          <span class="ph">🪟 창가 · <b id="sceneLabel">서울 한강 야경</b></span>
+          <span class="ph">◧ 창가 · <b id="sceneLabel">서울 한강 야경</b></span>
           <span class="sun" id="sunInfo">21:00 · NIGHT</span>
         </div>
       </div>
@@ -730,7 +713,7 @@ function applyTime() {
   // 해/달 위치: 6시~20시 호를 그린다
   const t = Math.min(1, Math.max(0, (h + m / 60 - 6) / 14));
   const x = 8 + t * 84;
-  const y = 30 - Math.sin(Math.PI * t) * 17;
+  const y = 36 - Math.sin(Math.PI * t) * 20;
   const isMoon = ph === "night";
   el.orb.style.setProperty("--orbX", (isMoon ? 76 : x) + "%");
   el.orb.style.setProperty("--orbY", (isMoon ? 20 : y) + "%");
@@ -745,6 +728,34 @@ function mulberry32(a) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+function buildBridge() {
+  const W = 1200, DECK = 120, TOP = 26, MID = 96;
+  const cableY = (x) => {
+    if (x <= 300) return TOP + (108 - TOP) * Math.pow((300 - x) / 300, 2);
+    if (x >= 900) return TOP + (108 - TOP) * Math.pow((x - 900) / 300, 2);
+    return MID - (MID - TOP) * Math.pow((x - 600) / 300, 2);
+  };
+  let cable = "M";
+  for (let x = 0; x <= W; x += 15) cable += `${x} ${cableY(x).toFixed(1)}${x < W ? " L" : ""}`;
+  let hang = "";
+  for (let x = 40; x < W; x += 40) {
+    const cy = cableY(x);
+    if (DECK - cy > 6) hang += `<path d="M${x} ${cy.toFixed(1)} V${DECK}"/>`;
+  }
+  const towers = [300, 900].map((tx) =>
+    `<g class="pylon"><path d="M${tx - 7} ${TOP - 10} V${DECK}"/><path d="M${tx + 7} ${TOP - 10} V${DECK}"/>` +
+    `<path d="M${tx - 7} ${TOP - 4} H${tx + 7}"/><path d="M${tx - 7} ${TOP + 26} H${tx + 7}"/><path d="M${tx - 7} ${DECK - 6} H${tx + 7}"/></g>`
+  ).join("");
+  const piers = `<g class="pier"><path d="M300 ${DECK} V152"/><path d="M900 ${DECK} V152"/><path d="M150 ${DECK} V146"/><path d="M600 ${DECK} V148"/><path d="M1050 ${DECK} V146"/></g>`;
+  const main = `<g><path class="deck" d="M0 ${DECK} H${W}"/>${towers}${piers}` +
+    `<path class="cable" d="${cable}"/><g class="hang">${hang}</g></g>`;
+  const refl = `<g class="reflg" transform="translate(0,${DECK * 2}) scale(1,-1)">` +
+    `<path class="deck" d="M0 ${DECK} H${W}"/>` +
+    `<path class="cable" d="${cable}"/>` +
+    `${[300, 900].map((tx) => `<path class="pylon" d="M${tx - 7} ${TOP - 10} V${DECK}"/><path class="pylon" d="M${tx + 7} ${TOP - 10} V${DECK}"/>`).join("")}</g>`;
+  $("#bridge").insertAdjacentHTML("beforeend", main + refl);
 }
 
 function buildScene() {
@@ -1179,6 +1190,7 @@ function toast(msg) {
 }
 
 /* ───────────── 부팅 ───────────── */
+buildBridge();
 buildScene();
 applyTime();
 setInterval(applyTime, 30000);
