@@ -176,15 +176,15 @@ body.sim .office{
 }
 /* 랜드마크: 롯데타워 · 남산타워 */
 .lm{position:absolute;bottom:30%;pointer-events:none;z-index:3}
-.lm.lotte{left:67.2%;width:6.6%;height:26%}
-.lm.lotte .body{position:absolute;inset:0;background:var(--city2);clip-path:polygon(43% 0,57% 0,97% 100%,3% 100%)}
+.lm.lotte{left:67.4%;width:5.6%;height:23%}
+.lm.lotte .body{position:absolute;inset:0;background:var(--city2);clip-path:polygon(42% 0,58% 0,77% 44%,100% 100%,0 100%,23% 44%)}
 .lm.lotte .body::after{content:"";position:absolute;inset:0;clip-path:inherit;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,213,140,calc(.55 * var(--wOp))) 5px 6.2px)}
 .lm.lotte .spire{position:absolute;left:47%;bottom:100%;width:6%;height:24%;background:var(--city2)}
 .lm.lotte .beacon{position:absolute;left:45%;bottom:calc(100% + 24%);width:10%;height:4px;border-radius:50%;background:#ff8a8a;opacity:calc(.35 + .65 * var(--wOp));box-shadow:0 0 9px rgba(255,110,110,.8)}
-.lm.namsan{left:10%;width:18%;height:16%}
-.lm.namsan .hill{position:absolute;inset:0;background:var(--city2);clip-path:ellipse(50% 100% at 50% 100%)}
-.lm.namsan .shaft{position:absolute;left:47%;bottom:24%;width:6%;height:30%;background:var(--city2)}
-.lm.namsan .pod{position:absolute;left:36%;bottom:50%;width:28%;height:13%;background:var(--city2);border-radius:3px 3px 6px 6px}
+.lm.namsan{left:11%;width:15%;height:12.5%}
+.lm.namsan .hill{position:absolute;inset:0;background:var(--city1);clip-path:ellipse(52% 100% at 50% 100%)}
+.lm.namsan .shaft{position:absolute;left:46.5%;bottom:24%;width:7%;height:34%;background:var(--city2)}
+.lm.namsan .pod{position:absolute;left:33%;bottom:52%;width:34%;height:15%;background:var(--city2);border-radius:3px 3px 6px 6px}
 .lm.namsan .pod::after{content:"";position:absolute;left:10%;right:10%;top:28%;height:24%;border-radius:2px;background:rgba(255,213,140,calc(.65 * var(--wOp)))}
 .lm.namsan .ant{position:absolute;left:48.4%;bottom:63%;width:3%;height:24%;background:var(--city2)}
 .lm.namsan .beacon{position:absolute;left:46%;bottom:86%;width:8%;height:3.5px;border-radius:50%;background:#ff8a8a;opacity:calc(.35 + .65 * var(--wOp));box-shadow:0 0 8px rgba(255,110,110,.7)}
@@ -204,10 +204,10 @@ body.sim .office{
 .bridge{left:-2%;width:104%;top:71%;height:15%;display:block;pointer-events:none;z-index:4}
 .bridge .deck{stroke:var(--bridge);stroke-width:2.6;vector-effect:non-scaling-stroke;opacity:.9}
 .bridge .pylon{stroke:var(--bridge);stroke-width:3.4;vector-effect:non-scaling-stroke;opacity:.8;stroke-linecap:round;fill:none}
-.bridge .cable{stroke:var(--bridge);stroke-width:1.1;vector-effect:non-scaling-stroke;opacity:.5;fill:none}
+.bridge .cable{stroke:var(--bridge);stroke-width:1.1;vector-effect:non-scaling-stroke;opacity:.55;fill:none}
 .bridge .hang{stroke:var(--bridge);stroke-width:.7;vector-effect:non-scaling-stroke;opacity:.28}
 .bridge .pier{stroke:var(--bridge);stroke-width:2.2;vector-effect:non-scaling-stroke;opacity:.4}
-.bridge .reflg{opacity:.18;filter:url(#bsoft)}
+.bridge .reflg{opacity:.12;filter:url(#bsoft)}
 .haze{left:0;right:0;top:61%;height:12%;background:linear-gradient(180deg,transparent,var(--haze1),transparent);filter:blur(7px);z-index:5}
 .glass{
   inset:0;pointer-events:none;
@@ -235,6 +235,7 @@ body.sim .office{
   padding:16px 2px 18px;position:relative;
 }
 .seat{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;max-width:104px;cursor:pointer}
+.seat .avawrap{position:relative;display:grid;place-items:center}
 .seat .ava{
   position:relative;width:48px;height:48px;border-radius:99px;display:grid;place-items:center;
   font-size:19px;font-weight:800;color:#0a1622;
@@ -254,7 +255,7 @@ body.sim .office{
 .seat .plate b{display:block;font-size:11.5px;font-weight:650;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seat .plate span{font-size:9.5px;color:var(--dim2);letter-spacing:-.2px}
 .seat .bubble{
-  position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%) scale(.94);
+  position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%) scale(.94);
   min-width:56px;max-width:170px;width:max-content;padding:7px 10px;border-radius:11px 11px 11px 3px;
   background:rgba(240,248,255,.95);color:#101c2b;font-size:10.5px;line-height:1.35;font-weight:550;
   box-shadow:0 10px 22px rgba(0,0,0,.35);opacity:0;pointer-events:none;
@@ -479,7 +480,7 @@ body.inviteOpen .modal{transform:none}
   .seat .plate b{font-size:10px}
   .seat .plate span{font-size:8.5px}
   .seat .st{width:9px;height:9px}
-  .seat .bubble{font-size:9.5px;max-width:118px;padding:5px 7px;bottom:calc(100% + 1px)}
+  .seat .bubble{font-size:9.5px;max-width:112px;padding:5px 7px;bottom:calc(100% + 4px)}
   .deskSurface{height:9px;margin:0 -9px}
   .chatCard{grid-row:3;min-height:0}
   .chatHead{padding:8px 11px 7px}
@@ -666,6 +667,8 @@ const REACTS = ["👀", "👍", "🔥"];
 
 /* ───────────── 상태 ───────────── */
 const $ = (s) => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const phaseOverride = params.get("phase");
 const el = {
   seats: $("#seats"), messages: $("#messages"), input: $("#input"), send: $("#send"),
   nick: $("#nick"), chips: $("#chips"), conn: $("#conn"), presenceCount: $("#presenceCount"),
@@ -702,7 +705,7 @@ function phaseOf(h, m) {
 function applyTime() {
   const now = new Date();
   const h = now.getHours(), m = now.getMinutes();
-  const ph = phaseOf(h, m);
+  const ph = phaseOverride || phaseOf(h, m);
   document.body.dataset.phase = ph;
   el.clock.textContent = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
   const label = ph === "day" ? "☀️ 낮" : ph === "sunset" ? "🌇 노을" : "🌙 야경";
@@ -904,8 +907,10 @@ function renderSeats() {
     const preview = speaking ? String(last.text).slice(0, 80) : "";
     return `<div class="seat${speaking ? " speaking" : ""}" data-id="${id}" data-st="${st}"
         style="--c:${k.c};--glowc:${k.c}44" title="${escapeAttr(m.name)} — ${STATUS_LABEL[st] || st}">
-        ${speaking ? `<div class="bubble">${escapeHtml(preview)}</div>` : ""}
-        <div class="ava"><span class="em">${escapeHtml(k.em)}</span><i class="st"></i></div>
+        <div class="avawrap">
+          ${speaking ? `<div class="bubble">${escapeHtml(preview)}</div>` : ""}
+          <div class="ava"><span class="em">${escapeHtml(k.em)}</span><i class="st"></i></div>
+        </div>
         <div class="plate"><b>${escapeHtml(m.name)}</b><span>${STATUS_LABEL[st] || st}</span></div>
       </div>`;
   }).join("");
@@ -1198,7 +1203,6 @@ renderSeats();
 renderMessages();
 
 // 390px 미리보기 (?w=390)
-const params = new URLSearchParams(location.search);
 const simW = parseInt(params.get("w") || "0", 10);
 if (simW > 0) {
   document.body.classList.add("sim");
