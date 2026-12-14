@@ -916,14 +916,14 @@ const state = {
 el.nick.value = state.nick;
 
 /* 좁은 화면에서는 입력창 안내문을 짧게 (한 줄에 들어가게) */
-const narrowMQ = window.matchMedia("(max-width: 760px)");
 const PLACEHOLDER_WIDE = "메시지를 입력하세요… (Enter 전송 · Shift+Enter 줄바꿈)";
 const PLACEHOLDER_NARROW = "메시지를 입력하세요…";
 function syncPlaceholder() {
-  el.input.placeholder = narrowMQ.matches ? PLACEHOLDER_NARROW : PLACEHOLDER_WIDE;
+  const w = document.getElementById("office").clientWidth;
+  el.input.placeholder = w <= 760 ? PLACEHOLDER_NARROW : PLACEHOLDER_WIDE;
 }
 syncPlaceholder();
-if (narrowMQ.addEventListener) narrowMQ.addEventListener("change", syncPlaceholder);
+if (window.ResizeObserver) new ResizeObserver(syncPlaceholder).observe(document.getElementById("office"));
 
 /* ───────────── 대화 집중 (한강뷰·좌석 접기) ───────────── */
 const FOCUS_STORE = "office.chatFocus";
