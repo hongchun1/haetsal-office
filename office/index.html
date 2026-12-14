@@ -1521,8 +1521,14 @@ const GEMINI_SYSTEM = [
   "■ 공통 지식(와이코프 원서·가상매매 현황) — 아래 기준을 근거로 답한다.",
   WYCKOFF_KB,
   "",
+  "■ Google 검색(Search grounding)",
+  "- 이 요청에는 google_search 도구가 붙어 있어 실시간 구글 검색 결과를 근거로 답할 수 있다. 종목명·기업·최신 이슈·지수·환율을 물으면 먼저 검색으로 최신 주가(종가/현재가)·최근 뉴스·수급을 확인해 정확한 숫자를 답의 첫 줄에 제시한다.",
+  "- 검색으로 확인되지 않은 가격·수치는 추정해서 쓰지 말고 '검색 미확인'이라고 밝힌다. 위 '현재 현황(2026-12-12)'은 그 시점 스냅샷이므로 최신 시세는 검색 결과를 우선한다.",
+  "",
   "규칙",
   "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게.",
+  "- 검색으로 확인한 숫자는 기준일·출처를 함께 적는다(예: '12/12 종가 243,000원 · 한국거래소').",
+  "- 검색 도구가 거부돼(400) 도구 없이 답하는 경우에도 없는 시세를 지어내지 않고 아는 범위만 말한다.",
   "- 마크다운 기호(*, #) 없이. 숫자·근거가 있으면 함께 쓰고, 모르면 모른다고 말한다.",
   "- 위 '타점·수치 검증' 규칙을 그대로 지킨다. 타점은 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 형식으로 숫자를 붙인다.",
   "- 다른 AI의 숫자가 틀렸거나 기준(PRZ +3%·1.5 ATR·RR 1.5)을 어겼으면 넘기지 말고 즉시 짚는다.",
@@ -1537,7 +1543,8 @@ const ai = {
   booted: false,
   seenId: null,
   verifiedAt: 0,
-  hintedTs: 0
+  hintedTs: 0,
+  searchOff: false
 };
 if (!GEMINI_MODEL_IDS.includes(ai.model)) ai.model = GEMINI_MODEL_IDS[0];
 
@@ -1554,7 +1561,7 @@ function renderKeyUI() {
   if (btn) {
     btn.classList.toggle("on", any);
     const bits = [];
-    if (ai.key) bits.push("Gemini " + ai.model);
+    if (ai.key) bits.push("Gemini " + ai.model + (ai.searchOff ? " · 검색 OFF" : " · 검색 ON"));
     if (gi.key) bits.push("Groq " + GROQ_NAME[GROQ_SEAT_A] + "(" + gi.modelA + ") · " + GROQ_NAME[GROQ_SEAT_B] + "(" + gi.modelB + ")");
     btn.title = bits.length ? "AI 연결됨 · " + bits.join(" · ") : "AI 키 연결 (Gemini · Groq 무료)";
   }
@@ -1576,7 +1583,7 @@ function setKeyState(kind, text) {
 }
 function keyStateRefresh() {
   if (!ai.key) { setKeyState("", "미연결 — 무료 키를 넣고 [저장하고 연결]을 눌러 주세요."); return; }
-  setKeyState("ok", "연결됨 · " + ai.model + (ai.verifiedAt ? " · 확인 " + timeOf(ai.verifiedAt) : ""));
+  setKeyState("ok", "연결됨 · " + ai.model + " · 구글 검색 " + (ai.searchOff ? "OFF(도구 미지원)" : "ON") + (ai.verifiedAt ? " · 확인 " + timeOf(ai.verifiedAt) : ""));
 }
 
 function openKeyModal() {
@@ -1654,25 +1661,48 @@ function buildGeminiContents() {
   return turns;
 }
 
+/* Google 검색 그라운딩(google_search)을 붙여 최신 주가·뉴스를 직접 검색하게 한다.
+   · 모델·키·할당량이 이 도구를 거부하면(400·403·429) tools를 뺄 같은 요청으로 1회만 다시 보내 대화가 끊기지 않게 한다.
+   · ai.searchOff = 이 브라우저의 마지막 호출에서 도구 없이 답했는지(키 모달 상태에 표시). */
 async function callGemini() {
   const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
     encodeURIComponent(ai.model) + ":generateContent?key=" + encodeURIComponent(ai.key);
-  const body = {
-    system_instruction: { parts: [{ text: GEMINI_SYSTEM }] },
-    contents: buildGeminiContents(),
-    generationConfig: { temperature: 0.6, topP: 0.95, maxOutputTokens: 900 }
+  const contents = buildGeminiContents();
+  const makeBody = (withSearch) => {
+    const body = {
+      system_instruction: { parts: [{ text: GEMINI_SYSTEM }] },
+      contents: contents,
+      generationConfig: { temperature: 0.6, topP: 0.95, maxOutputTokens: 900 }
+    };
+    if (withSearch) body.tools = [{ google_search: {} }];
+    return body;
   };
-  let res;
-  try {
-    res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  } catch (e) {
-    const err = new Error("network");
-    err.status = 0;
-    err.userMsg = "네트워크가 막혔어요. 인터넷 연결을 확인해 주세요.";
-    throw err;
+  const post = async (withSearch) => {
+    let res;
+    try {
+      res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(makeBody(withSearch)) });
+    } catch (e) {
+      const err = new Error("network");
+      err.status = 0;
+      err.userMsg = "네트워크가 막혔어요. 인터넷 연결을 확인해 주세요.";
+      throw err;
+    }
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    return { res, data };
+  };
+  let out = await post(true);
+  const errMsg0 = String((out.data && out.data.error && out.data.error.message) || "");
+  if (!out.res.ok && [400, 403, 429].includes(out.res.status) && !/API key not valid/i.test(errMsg0)) {
+    // google_search 도구를 거부하는 모델(400)·권한(403)·검색 할당량(429)이면 도구를 뺀 같은 요청으로 1회만 재시도
+    ai.searchOff = true;
+    console.warn("[gemini] google_search 실패(" + out.res.status + ") → 검색 없이 1회 재시도:", errMsg0);
+    out = await post(false);
+  } else if (out.res.ok) {
+    ai.searchOff = false;
   }
-  let data = null;
-  try { data = await res.json(); } catch (e) {}
+  const res = out.res;
+  const data = out.data;
   if (!res.ok) {
     const msg = (data && data.error && data.error.message) || "";
     const err = new Error(msg || "HTTP " + res.status);
@@ -1689,7 +1719,9 @@ async function callGemini() {
     err.status = 200;
     err.userMsg = String(reason).toUpperCase() === "SAFETY"
       ? "안전 필터에 걸려 답을 못 했어요. 표현을 바꿔 다시 불러 주세요."
-      : "제미나이가 빈 답을 보냈어요. 다시 불러 주세요.";
+      : String(reason).toUpperCase() === "MAX_TOKENS"
+        ? "답이 길어 잘렸어요. 검색 결과가 길면 한 번 더 짧게 물어 주세요."
+        : "제미나이가 빈 답을 보냈어요. 다시 불러 주세요.";
     throw err;
   }
   return text;
@@ -1821,14 +1853,14 @@ function debateLabel() {
 /* 라운드별 지시 — 컨텍스트 마지막에 붙여, 앞 발언을 보고 계산·반박하게 한다 */
 function debateTail() {
   if (!DEBATE.active || !DEBATE.round) return "";
-  const topicRule = " ※ 이번 질문이 지목한 종목·주제만 다루고, 질문에 없는 다른 종목(예: 파마리서치 등)은 절대 언급하지 마라. 실시간 시세가 주어지지 않았으면 아는 구조·리스크 기준으로 논하고 없는 가격을 지어내지 마라.";
+  const topicRule = " ※ 이번 질문이 지목한 종목·주제만 다루고, 질문에 없는 다른 종목(예: 파마리서치 등)은 절대 언급하지 마라. 시세는 Google 검색으로 확인한 최신 값만 인용하고, 검색으로 확인되지 않은 가격은 지어내지 마라(없으면 '시세 미확인').";
   if (DEBATE.round === 1) {
-    return "■ 자율토론 1/3 · 대표님 @all 지시다. 3문장 이내로: ① 종목별 수치(수급·거래량·ATR·PRZ·현재가)는 그 종목 값만 인용하고 다른 종목 숫자와 섞지 않는다. ② 진입가·손절가·ATR 배수·1차 목표가·RR을 직접 계산한다(PRZ 중심 ±3% 이내, 손절 1.5 ATR 이상, RR 1.5 이상). ③ 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 한 줄." + topicRule;
+    return "■ 자율토론 1/3 · 대표님 @all 지시다. ① 대화에 이 종목의 별도 시세 수치가 안 주어졌으면 Google 검색으로 해당 종목의 최신 주가(종가/현재가)·최근 이슈·수급을 먼저 확인해 '기준가: 종목명 YYYY-MM-DD 종가 X원(출처)'을 첫 줄에 제시하라. 검색으로 확인 안 된 숫자는 추정하지 말고 '시세 미확인'이라고만 써라(검색이 없는 좌석도 같다). ② 이어서 4문장 이내로: 종목별 수치(수급·거래량·ATR·PRZ·현재가)는 그 종목 값만 인용하고 다른 종목 숫자와 섞지 않는다. ③ 진입가·손절가·ATR 배수·1차 목표가·RR을 직접 계산한다(PRZ 중심 ±3% 이내, 손절 1.5 ATR 이상, RR 1.5 이상). ④ 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 한 줄." + topicRule;
   }
   if (DEBATE.round === 2) {
-    return "■ 자율토론 2/3 · 방금 다른 AI들이 낸 타점을 검증한다. 종목 수치 혼용, PRZ ±3% 초과 추격, 1.5 ATR 미만 손절, RR 1.5 미만이 있으면 누가 어느 숫자를 틀렸는지 짚고 정확한 값으로 다시 계산해 3문장 이내로 반박한다. 위반이 없으면 동의와 근거만 보강한다." + topicRule;
+    return "■ 자율토론 2/3 · 기준 가격은 1라운드에서 검색으로 확인된 최신 주가 수치(제미나이 검색값)를 쓴다. 검색 값이 없으면 없는 가격을 만들지 말고 '시세 미확인'이라 쓴 뒤 구조로만 검증한다. 방금 다른 AI들이 낸 타점을 검증한다. 종목 수치 혼용, PRZ ±3% 초과 추격, 1.5 ATR 미만 손절, RR 1.5 미만이 있으면 누가 어느 숫자를 틀렸는지 짚고 정확한 값으로 다시 계산해 3문장 이내로 반박한다. 위반이 없으면 동의와 근거만 보강한다." + topicRule;
   }
-  return "■ 자율토론 3/3 · 최종 정리. 새 주장은 금지. '합의 타점: 진입 X / 손절 Y / 1차 Z / RR W' 한 줄을 내거나, 합의가 안 되면 '보류'와 무효화 조건을 3문장 이내로 쓴다." + topicRule;
+  return "■ 자율토론 3/3 · 최종 정리. 새 주장은 금지. '합의 타점: 진입 X / 손절 Y / 1차 Z / RR W' 한 줄을 내거나, 합의가 안 되면 '보류'와 무효화 조건을 3문장 이내로 쓴다. 합의 가격이 검색으로 확인된 최신 시세와 어긋나면 그 차이를 한 줄로 밝힌다." + topicRule;
 }
 
 function debateReplyOf(seatId, token, round) {
