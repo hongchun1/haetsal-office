@@ -818,30 +818,32 @@
     /* PTRADE_US-START · 미장 나스닥100 일봉 와이코프 가상매매 (원본: work/wyckoff_us/state/portfolio.json)
        · 06:20 마감 정산 루틴이 이 블록만 고치면 카드와 상세 모달이 같이 바뀐다. */
     const US_TRADE = {
-      asof: "2026-12-11(금) 마감 · 12/12 06:19 KST 갱신",
+      asof: "2026-12-14(월) 마감 · 12/15 06:25 KST 갱신",
       capital: 2000,
       riskPct: 1,
       riskAmount: 20,
-      cash: 455.48,
+      cash: 176.64,
       positions: [
-        { code: "WMT",  name: "Walmart", qty: 4, entry: 124.83, last: 124.17, stop: 122.70, t1: 135.16 },
-        { code: "AMGN", name: "Amgen",   qty: 1, entry: 474.28, last: 472.32, stop: 467.00, t1: 523.64 },
-        { code: "CSCO", name: "Cisco",   qty: 2, entry: 114.92, last: 117.58, stop: 108.10, t1: 126.62 },
-        { code: "CTAS", name: "Cintas",  qty: 1, entry: 219.71, last: 223.09, stop: 209.00, t1: 235.55 },
-        { code: "CPRT", name: "Copart",  qty: 3, entry: 31.84,  last: 32.02,  stop: 30.19,  t1: 36.72 }
+        { code: "AMGN",  name: "Amgen",   qty: 1,  entry: 474.28, last: 474.83, stop: 467.00, t1: 523.64 },
+        { code: "CSCO",  name: "Cisco",   qty: 2,  entry: 114.92, last: 119.01, stop: 108.10, t1: 126.62 },
+        { code: "CTAS",  name: "Cintas",  qty: 1,  entry: 219.71, last: 220.56, stop: 209.00, t1: 235.55 },
+        { code: "CPRT",  name: "Copart",  qty: 3,  entry: 31.84,  last: 32.72,  stop: 30.19,  t1: 36.72 },
+        { code: "CMCSA", name: "Comcast", qty: 17, entry: 26.38,  last: 26.11,  stop: 25.60,  t1: 29.91 },
+        { code: "PCAR",  name: "PACCAR",  qty: 3,  entry: 107.06, last: 106.37, stop: 100.50, t1: 117.34 }
       ],
       closed: [
         { code: "FER",  name: "Ferrovial", qty: 9, entry: 61.50, exit: 59.90, pnl: -14.40, pnlPct: -2.60, at: "12/10 13:34 ET", reason: "손절(당일)" },
-        { code: "MDLZ", name: "Mondelez",  qty: 7, entry: 66.24, exit: 64.60, pnl: -11.48, pnlPct: -2.48, at: "12/11 15:54 ET", reason: "손절" }
+        { code: "MDLZ", name: "Mondelez",  qty: 7, entry: 66.24, exit: 64.60, pnl: -11.48, pnlPct: -2.48, at: "12/11 15:54 ET", reason: "손절" },
+        { code: "WMT",  name: "Walmart",   qty: 4, entry: 124.83, exit: 122.70, pnl: -8.52, pnlPct: -1.71, at: "12/14 09:44 ET", reason: "손절" }
       ],
       orders: [
-        { code: "CMCSA", name: "Comcast", qty: 17, entry: 26.38, stop: 25.60, t1: 29.91, cost: 448.46,
-          note: "리스크 기준 22주 → 종목당 30%·현금 한도로 17주 축소 · RR 4.53" }
+        { code: "PDD", name: "PDD Holdings", qty: 2, entry: 86.08, stop: 82.64, t1: 93.69, cost: 172.16,
+          note: "리스크 기준 5주 → 집행 가능 현금 $176.64로 2주 축소 · RR 2.21 · 잔여 현금 $4.48" }
       ],
-      skipped: "MDLZ·PCAR·VRTX·FAST — 현금 부족으로 스킵 (주문표 이론 투자금 $2,371.10 > 집행 가능 현금 $455.48)",
-      watch: "ROST(Butterfly $189.96)·DXCM($76.08) — 와이코프 후보가 순위를 다 채워 이번엔 관찰만",
-      session: "12/14(월) 09:30 ET 개장 = 23:30 KST",
-      nextShort: "CMCSA 17주 $26.38"
+      skipped: "META(1주 $652.55 > 종목 캡 $600)·VRTX(주당 리스크 $26.60 > 1회 $20)·PLTR·CCEP — 현금·리스크 한도로 스킵 (주문표 이론 투자금 $839.59 > 집행 가능 현금 $176.64)",
+      watch: "ROST(Butterfly $192.96, PRZ $178~195)·PYPL(Cypher $54.39, RR1 1.17) — 와이코프 후보가 순위를 다 채워 이번엔 관찰만",
+      session: "12/15(화) 09:30 ET 개장 = 23:30 KST",
+      nextShort: "PDD 2주 $86.08"
     };
     /* PTRADE_US-END */
 
