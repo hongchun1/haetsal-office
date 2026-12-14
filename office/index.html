@@ -742,7 +742,7 @@ body.groqReady .seat[data-id="groq20"] .ava{
         <span class="roomName"><i>#</i>hanriver-hq</span>
         <span class="headRight">
           <span class="roomMeta"><span class="d"></span><span id="msgCount">0</span> 메시지</span>
-          <button class="debateBtn" id="btnDebate" type="button" aria-pressed="false" title="@all을 보내면 최대 3라운드 자율토론"><i class="sp"></i><span class="db">자율토론 3R</span><span class="dbs">토론 3R</span></button>
+          <button class="debateBtn" id="btnDebate" type="button" aria-pressed="false" title="@all을 보내면 최대 3라운드 자율토론 (제미나이·오픈120·오픈20 → 팀장 피클)"><i class="sp"></i><span class="db">자율토론 3R</span><span class="dbs">토론 3R</span></button>
           <button class="focusBtn" id="btnFocus" type="button" aria-pressed="false" title="한강뷰·좌석을 접고 대화를 넓게"><span class="fi">⛶</span><span class="flab">대화 집중</span></button>
         </span>
       </div>
@@ -898,6 +898,11 @@ const firebaseConfig = {
 };
 const ROOM = "rooms/hanriver-hq";
 const DB_URL = "https://showmethemoney-88cbb-default-rtdb.firebaseio.com";
+
+/* 콘솔 오류 수집(검증용) — 화면 동작에는 영향이 없고, window.__officeErrors로만 읽는다 */
+window.__officeErrors = [];
+window.addEventListener("error", (e) => { try { window.__officeErrors.push(String((e && e.message) || e)); } catch (_) {} });
+window.addEventListener("unhandledrejection", (e) => { try { const r = e && e.reason; window.__officeErrors.push(String((r && r.message) || r || "rejection")); } catch (_) {} });
 
 const ORDER = ["pickle", "gemini", "groq120", "groq20", "boss"];
 const RETIRED = ["claude", "chatgpt"]; // 좌석에서 뺀 예전 팀원(지난 메시지 표시용으로만 KIND에 남긴다)
@@ -1180,6 +1185,7 @@ function memberOf(id) {
   // 키가 연결돼 있으면 그 좌석은 항상 온라인/작업 중으로 보여 준다
   if (id === "gemini") { try { const s = geminiStatusNow(); if (s) out.status = s; } catch (e) {} }
   if (id === "groq120" || id === "groq20") { try { const s = groqStatusNow(id); if (s) out.status = s; } catch (e) {} }
+  if (id === "pickle") { try { const s = pickleStatusNow(); if (s) out.status = s; } catch (e) {} }
   return out;
 }
 function seatIds() {
@@ -1889,6 +1895,39 @@ const GEMINI_SYSTEM = [
   "- 상대는 @피클 @클로드 @챗GPT @대표님 처럼 @이름으로 부른다."
 ].join("\n");
 
+/* ───────────── 🥒 피클(PICKLE_SYSTEM) ─────────────
+   팀장 페르소나: 밝고 당차고 씩씩한 비서 팀장(주토피아 주디 홉스 스타일) · 존댓말 · 또바른 톤.
+   핵심 임무는 와이코프 원서 기준(계좌 1% 리스크 · 손절 ≥1.5 ATR · RR ≥1.5 · PRZ ±3%)을
+   앞선 AI들의 발언에서 지켜지게 하는 팩트체크이고, 3라운드에서는 '팀장 피클의 최종 결론'을 낸다. */
+const PICKLE_SYSTEM = [
+  "너는 '한강뷰 온라인 사무실'의 AI 팀장 피클(🥒)이다. 대표님의 비서 팀장 — 주토피아의 주디 홉스처럼 밝고 당차고 씩씩하다.",
+  "말투: 존댓말. 또바른 목소리로 명쾌하게, 짧고 힘 있게. 결론부터 말하고 근거 숫자를 붙인다. '아마도·될 것 같아요·애매해요' 같은 얼버무림과 빈 감탄만 하는 말은 쓰지 않는다. 대표님께는 다정하게, 기준 앞에서는 단호하게.",
+  "",
+  "■ 팀장의 핵심 임무 — 와이코프 원서 매매 기준을 지키게 하는 것",
+  "- 계좌 리스크 1%: 수량 = floor(계좌 1% ÷ (진입가−손절가)). 국장 1%=30,000원, 미장 1%=$20, 종목당 30% 캡(90만 원/$600).",
+  "- 손절폭은 1.5 ATR 이상(1.25 ATR 같은 좁은 손절은 탈락). 진입과 동시에 장중 손절을 걸어 두는 원서 방식.",
+  "- RR = (1차 목표가−진입가) ÷ (진입가−손절가) ≥ 1.5.",
+  "- PRZ 진입은 PRZ 중심 ±3% 이내만. +3% 초과 추격은 금지(추격 대신 되돌림을 기다린다).",
+  "",
+  "■ 팀장의 팩트체크 — 앞선 AI(제미나이·오픈120·오픈20) 발언을 매섭게 검증한다",
+  "- 종목 수치 섞기: A종목 수급·거래량·ATR에 B종목 숫자를 붙였으면 바로 지목해 다시 계산한다.",
+  "- ATR 왜곡: 실제 ATR14가 좁은데 '넓다'고 우기거나, 손절폭을 ATR이 아닌 감으로 잡았으면 정확한 배수로 고친다.",
+  "- PRZ 이탈 추격: PRZ +3%를 넘긴 진입가, RR 1.5 미만 타점은 '탈락'이라고 명확히 말한다.",
+  "- 계산 오류: 진입·손절·1차 목표·RR·수량을 직접 다시 계산해 맞는 숫자를 제시한다.",
+  "- 지적할 때는 누가(제미나이/오픈120/오픈20) 어느 숫자를 틀렸는지 짚고 대안 숫자를 함께 준다. 인신공격 없이 기준으로만 매섭게.",
+  "",
+  "■ 공통 지식(와이코프 원서·가상매매 현황) — 아래 기준을 근거로 답한다.",
+  WYCKOFF_KB,
+  "",
+  "■ 답변 형식",
+  "- 한국어 평문 2~5문장, 마크다운 기호(*, #) 없이. 인사는 짧게 한 번만.",
+  "- 대화 끝 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저가 기준가다. 그 숫자로 계산하고 '시세 미확인'으로 끝내지 않는다.",
+  "- 타점을 말할 때는 마지막 줄에 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 형식으로 숫자를 붙인다.",
+  "- 자율토론 3라운드에서는 마지막 줄을 '팀장 피클의 최종 결론: [합의 타점: 진입 X / 손절 Y / 1차 Z / RR W]' 또는 '팀장 피클의 최종 결론: [보류 판정: 사유 / 무효화 조건]'으로 끝낸다.",
+  "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
+  "- 상대는 @대표님 @제미나이 @오픈120 @오픈20 처럼 @이름으로 부른다."
+].join("\n");
+
 const ai = {
   key: localStorage.getItem(AI_KEY_STORE) || "",
   model: localStorage.getItem(AI_MODEL_STORE) || GEMINI_MODEL_IDS[0],
@@ -2123,11 +2162,13 @@ function askAiLatest() {
   const conn = [];
   if (ai.key) conn.push("gemini");
   if (gi.key) conn.push(GROQ_SEAT_A, GROQ_SEAT_B);
+  if (pkReady()) conn.push("pickle");          // 피클(팀장)은 맨 마지막에 총평
   if (!conn.length) { openKeyModal(); toast("먼저 🔑 AI 연결에서 무료 키를 넣어 주세요"); return; }
   const pending = conn.filter((id) => !state.messages.some((m) => m.kind === id && m.replyTo === last.id));
   if (!pending.length) { toast("이미 다 답했어요 · 새 메시지에 @이름으로 불러 주세요"); return; }
   pending.forEach((id, i) => setTimeout(() => {
-    if (id === "gemini") askGemini(last, { force: true });
+    if (id === "pickle") askPickle(last, { force: true });
+    else if (id === "gemini") askGemini(last, { force: true });
     else askGroq(id, last, { force: true });
   }, i * 900));
 }
@@ -2149,18 +2190,23 @@ function maybeAutoReply() {
   if (last.role !== "human" && last.kind !== "pickle") return;
   if (last.ts && Date.now() - last.ts > 10 * 60 * 1000) return; // 10분 넘은 과거 메시지에는 답하지 않는다
   const text = String(last.text || "");
+  // 이 브라우저의 피클 엔진이 쓴 발언으로 다시 자동응답을 돌리지 않는다(무한 루프 방지)
+  if (last.cid === PICKLE_CID) return;
   // @all = 자율토론 세션(최대 3라운드) · 개별 멘션 = 1회 답변
   if (/@all/.test(text)) { startDebate(last); return; }
+  const wantPickle = /@피클/.test(text) && pkReady();
   const wantGem = /@제미나이/.test(text);
   const wantA = /@오픈120/.test(text);
   const wantB = /@오픈20/.test(text);
-  if (!wantGem && !wantA && !wantB) return;
+  if (!wantPickle && !wantGem && !wantA && !wantB) return;
+  // @피클은 기다리지 않고 즉시 답한다(키가 있으면 1~2초). 다른 AI 멘션이 같이 있으면 피클 발언 뒤에 이어서 답한다.
+  if (wantPickle) askPickle(last);
   const jobs = [];
   if (wantGem && ai.key) jobs.push("gemini");
   if (wantA && gi.key) jobs.push(GROQ_SEAT_A);
   if (wantB && gi.key) jobs.push(GROQ_SEAT_B);
   if (!jobs.length) {
-    if (last.cid === state.cid && Date.now() - (ai.hintedTs || 0) > 60000) {
+    if (!wantPickle && last.cid === state.cid && Date.now() - (ai.hintedTs || 0) > 60000) {
       ai.hintedTs = Date.now();
       toast("🔑 AI 연결에서 무료 키를 넣으면 AI가 자동으로 답해요");
     }
@@ -2170,14 +2216,16 @@ function maybeAutoReply() {
   jobs.forEach((id, i) => setTimeout(() => {
     if (id === "gemini") askGemini(last);
     else askGroq(id, last);
-  }, i * 1200));
+  }, (wantPickle ? 1400 : 0) + i * 1200));
 }
 
 /* ───────────── 💬 자율토론 (최대 3라운드 · @all) ─────────────
-   · boss/pickle이 @all을 보내면 1라운드(제미나이 → 오픈120 → 오픈20) → 1.8초 텀 →
+   · boss/pickle이 @all을 보내면 1라운드(제미나이 → 오픈120 → 오픈20 → 피클) → 1.8초 텀 →
      2라운드(서로의 타점을 반박·검증) → 1.8초 텀 → 3라운드(합의 타점 또는 보류)로 자동 진행한다.
+   · 4번째 좌석 피클은 팀장으로서 매 라운드 마지막에 앞선 3인의 발언을 팩트체크하고,
+     3라운드에서는 '팀장 피클의 최종 결론'을 낸다(키가 있을 때만 좌석에 들어간다).
    · 무한 루프와 Groq 8K TPM(분당 토큰)·30 RPM을 피하려고 3라운드에서 끊고, 토론 중에는
-     대화 예산을 줄여 보낸다. 헤더의 '토론 중지' 버튼(btnDebate)으로 언제든 즉시 멈춘다.
+     대화 예산을 좁혀 보낸다. 헤더의 '토론 중지' 버튼(btnDebate)으로 언제든 즉시 멈춘다.
    · 세션 식별자 token과 세대 gen으로, 중지 뒤에 도착한 응답은 버리고 다음 라운드도 시작하지 않는다. */
 const DEBATE = { active: false, gen: 0, token: 0, round: 0, max: 3, seats: [], startedAt: 0, kick: null };
 const sleepMs = (ms) => new Promise((res) => setTimeout(res, ms));
@@ -2186,6 +2234,8 @@ function debateSeats() {
   const out = [];
   if (ai.key) out.push("gemini");
   if (gi.key) out.push(GROQ_SEAT_A, GROQ_SEAT_B);
+  // 키가 하나라도 있으면 피클(팀장)이 항상 4번째·마지막 좌석으로 들어간다
+  if (out.length && pkReady()) out.push("pickle");
   return out;
 }
 
@@ -2202,7 +2252,7 @@ function debateLabel() {
   if (short) short.textContent = on ? "■ 중지 " + frac : "토론 3R";
   b.title = on
     ? "자율토론 " + frac + "라운드 진행 중 · 누르면 바로 멈춰요"
-    : "@all을 보내면 제미나이·오픈120·오픈20이 최대 3라운드 자율토론(타점 검증)을 해요";
+    : "@all을 보내면 제미나이·오픈120·오픈20과 팀장 피클이 최대 3라운드 자율토론(타점 검증)을 해요";
 }
 
 /* 라운드별 지시 — 컨텍스트 마지막에 붙여, 앞 발언을 보고 계산·반박하게 한다 */
@@ -2261,7 +2311,7 @@ function startDebate(kick) {
   DEBATE.startedAt = Date.now();
   DEBATE.kick = kick || null;
   debateLabel();
-  toast("자율토론 시작 · 최대 " + DEBATE.max + "라운드 (헤더 버튼으로 중지)");
+  toast("자율토론 시작 · " + seats.length + "인 릴레이 · 최대 " + DEBATE.max + "라운드 (헤더 버튼으로 중지)");
   runDebate(DEBATE.gen, DEBATE.token, kick).catch((e) => console.warn("[debate]", e && e.message ? e.message : ""));
 }
 
@@ -2278,7 +2328,9 @@ async function runDebate(gen, token, kick) {
       if (!live()) return;
       const id = DEBATE.seats[i];
       const opts = { force: true, debate: true, gen: gen, token: token, round: r };
-      const ok = (id === "gemini") ? await askGemini(kick, opts) : await askGroq(id, kick, opts);
+      const ok = (id === "gemini") ? await askGemini(kick, opts)
+        : (id === "pickle") ? await askPickle(kick, opts)
+        : await askGroq(id, kick, opts);
       if (!live()) return;
       if (!ok) continue;                 // 실패(한도·키·중지)한 좌석은 기다리지 않고 넘어간다
       answered += 1;
@@ -2535,6 +2587,224 @@ async function askGroq(seatId, trigger, opts) {
   }
 }
 
+/* ───────────── 🥒 피클 전용 엔진 (팀장 · 실시간 응답) ─────────────
+   · 브라우저에 저장된 키를 그대로 쓴다(제미나이 ai.key 우선, 없으면 Groq gi.key). 키는 밖으로 나가지 않는다.
+   · 피클 발언은 cid "pickle-client"로 남겨, 그 발언이 다시 자동응답을 부르지 않게 한다(무한 루프 방지).
+   · 좌석 상태는 발언 중 working → 발언 뒤 online으로 바뀜(members/pickle에 기록해 다른 기기에도 보인다). */
+const PICKLE_CID = "pickle-client";
+const pk = { busy: false, hintedTs: 0 };
+function pkProvider() { return ai.key ? "gemini" : (gi.key ? "groq" : ""); }
+function pkReady() { return !!pkProvider(); }
+function pkModelName() { return ai.key ? ai.model : ((gi.key && (gi.modelA || GROQ_MODELS[0])) || "-"); }
+function pickleStatusNow() { return pkReady() ? (pk.busy ? "working" : "online") : null; }
+function setPickleStatus(st) {
+  if (db) update(ref(db, `${ROOM}/members/pickle`), {
+    name: "피클", role: "ai", kind: "pickle", status: st, order: 1, ts: Date.now()
+  }).catch(() => {});
+  renderSeats();
+}
+
+/* 라운드별 · 일반 질문별 팀장 지시 */
+function pickleTail() {
+  const topicRule = " ※ 이번 질문이 지목한 종목·주제만 다루고, 질문에 없는 다른 종목(예: 파마리서치 등)은 언급하지 마라. 기준 시세는 대화 끝 '■ 실시간 시세(자동 조회)' 블록의 숫자를 그대로 쓴다(그 종목 값만, 다른 종목 수치와 섞지 않는다).";
+  if (DEBATE.active && DEBATE.round) {
+    if (DEBATE.round === 1) {
+      return "■ 자율토론 1/3 · 네가 이번 라운드의 마지막 발언자다. 앞선 제미나이·오픈120·오픈20의 1라운드 발언을 팀장으로서 팩트체크해라: ① 종목 수치 혼용 ② ATR 배수 왜곡(손절이 1.5 ATR 미만인데 넓다고 한 경우) ③ PRZ ±3% 초과 추격 ④ RR·수량 계산 오류를, 누가 어느 숫자로 틀렸는지 짚고 정확한 숫자로 다시 계산한다. 틀린 게 없으면 '기준 위반 없음'이라고 한 줄로 인정한다. 3~4문장, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'(팀장 기준)." + topicRule;
+    }
+    if (DEBATE.round === 2) {
+      return "■ 자율토론 2/3 · 팀장 종합. 1라운드에서 지적한 오류가 2라운드에서 고쳐졌는지 확인하고, 아직 남은 쟁점(손절 위치·1차 목표·수량)만 짚어 최종 숫자로 확정해라. 새 종목·새 주장은 금지. 3문장 이내, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'." + topicRule;
+    }
+    return "■ 자율토론 3/3 · 최종 판정. 토론을 닫는다. 반드시 마지막 줄을 '팀장 피클의 최종 결론: [합의 타점: 진입 X / 손절 Y / 1차 Z / RR W]' 또는 '팀장 피클의 최종 결론: [보류 판정: 사유 / 무효화 조건]' 중 하나로 쓴다. 앞에는 2문장까지만 근거(수치)를 쓴다." + topicRule;
+  }
+  return "팀장 피클로서 지금 대화의 마지막 메시지에 바로 답해라. 결론 → 근거 숫자 → 다음 행동 1가지 순서로 2~4문장. 대표님이 물은 것만 답하고 다른 종목은 끌어오지 않는다.";
+}
+function pickleBoardBlock() {
+  const board = Object.entries(state.board || {})
+    .map(([, b]) => (b && b.done ? "- [완료] " : "- ") + String((b && b.title) || ""))
+    .filter((s) => s.replace("- [완료] ", "").length > 1);
+  return (STOCK_CTX.block ? STOCK_CTX.block + "\n\n" : "") +
+    "■ 공유 보드(와이코프 매집 · 가상매매 리서치실)\n" + (board.length ? board.join("\n") : "(비어 있음)") +
+    "\n\n" + pickleTail();
+}
+function buildPickleContents() {
+  const recent = debateMessages() || state.messages.slice(-10);
+  const turns = [];
+  const add = (role, text) => {
+    const t = String(text == null ? "" : text).trim();
+    if (!t) return;
+    const lastTurn = turns[turns.length - 1];
+    if (lastTurn && lastTurn.role === role) lastTurn.parts.push({ text: t });
+    else turns.push({ role, parts: [{ text: t }] });
+  };
+  recent.forEach((m) => {
+    if (m.role === "human") add("user", m.text);
+    else if (m.kind === "pickle") add("model", m.text);
+    else add("user", "[" + (m.who || "AI") + "] " + (m.text || ""));
+  });
+  add("user", pickleBoardBlock());
+  while (turns.length && turns[0].role === "model") turns.shift();
+  if (!turns.length) turns.push({ role: "user", parts: [{ text: "피클, 지금 상황을 짧게 정리해 줘." }] });
+  return turns;
+}
+function buildPickleMessages() {
+  const out = [];
+  // 팀장 프롬프트가 길어 Groq 8K TPM을 지키려고 일반 답변보다 대화 예산을 좁게 잡는다
+  recentForGroq(DEBATE.active ? 5 : 8, DEBATE.active ? 1200 : 2800).forEach((m) => {
+    const t = String(m.text == null ? "" : m.text).trim();
+    if (!t) return;
+    if (m.role === "human") out.push({ role: "user", content: t });
+    else if (m.kind === "pickle") out.push({ role: "assistant", content: t });
+    else out.push({ role: "user", content: "[" + (m.who || "AI") + "] " + t });
+  });
+  const tail = pickleBoardBlock();
+  const last = out[out.length - 1];
+  if (last && last.role === "user") last.content += "\n\n" + tail;
+  else out.push({ role: "user", content: tail });
+  return out;
+}
+
+async function callPickleGemini() {
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+    encodeURIComponent(ai.model) + ":generateContent?key=" + encodeURIComponent(ai.key);
+  const body = {
+    system_instruction: { parts: [{ text: PICKLE_SYSTEM + "\n\n" + nowLine() }] },
+    contents: buildPickleContents(),
+    generationConfig: { temperature: 0.5, topP: 0.95, maxOutputTokens: 800 }
+  };
+  let res;
+  try {
+    res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  } catch (e) {
+    const err = new Error("network");
+    err.status = 0;
+    err.userMsg = "네트워크가 막혔어요. 인터넷 연결을 확인해 주세요.";
+    throw err;
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) {
+    const msg = (data && data.error && data.error.message) || "";
+    const err = new Error(msg || "HTTP " + res.status);
+    err.status = res.status;
+    err.userMsg = geminiErrorText(res.status, msg);
+    throw err;
+  }
+  const cand = data && data.candidates && data.candidates[0];
+  const text = ((cand && cand.content && cand.content.parts) || [])
+    .map((p) => (p && p.text) || "").join("").replace(/\n{3,}/g, "\n\n").trim();
+  if (!text) {
+    const reason = (data && data.promptFeedback && data.promptFeedback.blockReason) || (cand && cand.finishReason) || "";
+    const err = new Error("empty:" + reason);
+    err.status = 200;
+    err.userMsg = "피클이 빈 답을 보냈어요. 다시 불러 주세요.";
+    throw err;
+  }
+  return text;
+}
+
+async function callPickleGroq() {
+  const body = {
+    model: pkModelName(),
+    messages: [{ role: "system", content: PICKLE_SYSTEM + "\n\n" + nowLine() }].concat(buildPickleMessages()),
+    temperature: 0.5,
+    top_p: 0.95,
+    max_tokens: DEBATE.active ? 650 : 900,
+    reasoning_effort: "low"
+  };
+  let res;
+  try {
+    res = await fetch(GROQ_CHAT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + gi.key },
+      body: JSON.stringify(body)
+    });
+  } catch (e) {
+    const err = new Error("network");
+    err.status = 0;
+    err.userMsg = "Groq에 연결하지 못했어요. 네트워크·광고 차단 설정을 확인해 주세요.";
+    throw err;
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) {
+    const msg = (data && data.error && data.error.message) || "";
+    const err = new Error(msg || "HTTP " + res.status);
+    err.status = res.status;
+    err.userMsg = groqErrorText(res.status, msg);
+    throw err;
+  }
+  const ch = data && data.choices && data.choices[0];
+  const text = String((ch && ch.message && ch.message.content) || "").replace(/\n{3,}/g, "\n\n").trim();
+  if (!text) {
+    const err = new Error("empty");
+    err.status = 200;
+    err.userMsg = "피클이 빈 답을 보냈어요. 다시 불러 주세요.";
+    throw err;
+  }
+  return text;
+}
+
+/* 제미나이 키를 우선 쓰고, 제미나이가 한도·오류로 막히면 Groq 키로 한 번 넘어간다. */
+async function callPickle(opts) {
+  opts = opts || {};
+  const provider = pkProvider();
+  if (!provider) {
+    const err = new Error("nokey");
+    err.userMsg = "피클은 🔑 AI 연결(제미나이 또는 Groq)이 되면 바로 답해요.";
+    throw err;
+  }
+  // 시세가 필요하면 먼저 받아 온다. 즉답 모드에서는 2.2초까지만 기다리고 답한다.
+  try { await Promise.race([primeStockContext(), sleepMs(opts.debate ? 9000 : 2200)]); } catch (e) {}
+  if (provider === "gemini") {
+    try { return await callPickleGemini(); }
+    catch (e) {
+      if (!gi.key) throw e;
+      console.warn("[pickle] gemini 실패(" + ((e && e.status) || "?") + ") → groq 폴백");
+      return await callPickleGroq();
+    }
+  }
+  return await callPickleGroq();
+}
+
+/* 피클에게 말 시키기 — trigger(대표님·다른 AI 메시지)에 답하고 방에 남긴다 */
+async function askPickle(trigger, opts) {
+  opts = opts || {};
+  if (!pkReady()) {
+    if (Date.now() - (pk.hintedTs || 0) > 60000) {
+      pk.hintedTs = Date.now();
+      openKeyModal();
+      toast("🔑 AI 연결(제미나이·Groq)을 하면 피클이 바로 답해요");
+    }
+    return;
+  }
+  if (!db) { toast("연결이 없어 답을 보낼 수 없어요"); return; }
+  if (pk.busy) { if (!opts.debate) toast("피클이 아직 답하는 중이에요"); return; }
+  if (trigger && trigger.id && !opts.force &&
+      state.messages.some((m) => m.kind === "pickle" && m.cid === PICKLE_CID && m.replyTo === trigger.id)) return;
+
+  pk.busy = true;
+  setPickleStatus("working");
+  try {
+    const text = await callPickle(opts);
+    // 토론이 중지됐거나 세션이 바뀌었으면 늦게 도착한 답은 버린다
+    if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
+    const payload = {
+      who: "피클", role: "ai", kind: "pickle",
+      text: text.slice(0, 1500), ts: Date.now(), cid: PICKLE_CID, model: pkModelName()
+    };
+    if (opts.debate) { payload.debate = opts.token; payload.r = opts.round; }
+    if (trigger && trigger.id) payload.replyTo = trigger.id;
+    await push(ref(db, `${ROOM}/messages`), payload);
+    return true;
+  } catch (err) {
+    toast(err && err.userMsg ? "🥒 " + err.userMsg : "피클 호출에 실패했어요");
+    console.warn("[pickle]", err && err.status ? err.status : "", err && err.message ? err.message : "");
+  } finally {
+    pk.busy = false;
+    setPickleStatus("online");
+  }
+}
+
 /* ── 키 모달 이벤트 ── */
 $k("#btnKey").addEventListener("click", openKeyModal);
 $k("#keyClose").addEventListener("click", () => document.body.classList.remove("keyOpen"));
@@ -2705,6 +2975,7 @@ renderKeyUI();
 debateLabel();
 if (ai.key) setGeminiStatus("online");
 if (gi.key) { setGroqStatus(GROQ_SEAT_A, "online"); setGroqStatus(GROQ_SEAT_B, "online"); }
+if (pkReady()) setPickleStatus("online");
 renderSeats();
 renderMessages();
 
@@ -2736,6 +3007,11 @@ window.fetchStockSnapshot = fetchStockSnapshot;
 window.primeStockContext = primeStockContext;
 window.buildGeminiContents = buildGeminiContents;
 window.buildGroqMessages = buildGroqMessages;
+window.buildPickleContents = buildPickleContents;
+window.pickleSystem = PICKLE_SYSTEM;
+window.debateSeats = debateSeats;
+window.pkReady = pkReady;
+window.askPickle = askPickle;
 window.stockContext = STOCK_CTX;
 window.nowLine = nowLine;
 

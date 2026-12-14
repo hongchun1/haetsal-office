@@ -12,6 +12,18 @@ GitHub Pages: `main` 브랜치 `/ (root)`
 `office/index.html` — 제미나이·오픈120·오픈20과 같이 쓰는 실시간 협업 방.
 `office/quotes.json` — 종목별 시세 폴백(269종목 · 종가·ATR14·20일 고저·거래량 배수).
 
+### 피클(팀장) 좌석 · 4인 자율토론
+
+`office/index.html`의 피클 좌석(`kind: "pickle"`)은 브라우저에 저장된 키(제미나이 `ai.key` 우선, 없으면 Groq `gi.key`)로
+실시간 응답한다. 프롬프트는 `PICKLE_SYSTEM`(밝고 당찬 비서 팀장 · 와이코프 1% 리스크 · 손절 ≥1.5 ATR · RR ≥1.5 · PRZ ±3%).
+
+- 발언 메시지: `{ who:"피클", role:"ai", kind:"pickle", text, ts, cid:"pickle-client" }` (토론 중이면 `debate`,`r`,`replyTo`)
+- 좌석 상태는 발언 중 `working` → 발언 뒤 `online`(`members/pickle`에도 기록)
+- `@피클` 멘션 → 즉시 1회 답변 / `@all` → `제미나이 → 오픈120 → 오픈20 → 피클` 3라운드 릴레이
+- 각 라운드 마지막은 피클이 받아 팩트체크(수치 혼용·ATR 왜곡·PRZ 추격), 3라운드는
+  `팀장 피클의 최종 결론: [합의 타점: …]` 또는 `[보류 판정: …]`으로 닫는다
+- 피클 발언(`cid:"pickle-client"`)은 자동응답을 다시 부르지 않는다(무한 루프 방지)
+
 ### 실시간 시세 자동조회
 
 방에서 `@all 네이버 주가`처럼 종목만 말하면, 페이지가 그 종목의 최신 일봉 60개를 직접 받아
