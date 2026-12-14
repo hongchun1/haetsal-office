@@ -1711,23 +1711,44 @@ function stockMetrics(code, name, rows, src) {
   };
 }
 
-async function liveStock(code, name, qf) {
+/* 네이버 일봉(공식 종가)을 1순위, Yahoo 일봉을 2순위로 동시에 시도한다.
+   · 느린 네이버가 대화를 붙잡지 않도록 Yahoo가 먼저 오면 2.5초만 더 기다리고 넘어간다. */
+function stockCands(code, qf) {
   const mkt = (qf && qf.stocks && qf.stocks[code] && (qf.stocks[code].mkt || qf.stocks[code].market)) || "";
   const suffix = /kosdaq/i.test(mkt) ? ".KQ" : ".KS";
   const naver = "https://fchart.stock.naver.com/sise.nhn?symbol=" + code + "&timeframe=day&count=60&requestType=0";
-  const yahoo = "https://query1.finance.yahoo.com/v8/finance/chart/" + code + suffix + "?range=6mo&interval=1d";
-  const cands = [
+  const yq = "https://query1.finance.yahoo.com/v8/finance/chart/" + code;
+  const list = [
     { src: "naver", url: QUOTE_PROXY + naver, parse: naverRows },
-    { src: "yahoo", url: QUOTE_PROXY + yahoo, parse: yahooRows }
+    { src: "yahoo", url: QUOTE_PROXY + yq + suffix + "?range=6mo&interval=1d", parse: yahooRows }
   ];
-  if (!mkt) cands.push({ src: "yahoo", url: QUOTE_PROXY + "https://query1.finance.yahoo.com/v8/finance/chart/" + code + ".KQ?range=6mo&interval=1d", parse: yahooRows });
-  for (const c of cands) {
-    try {
-      const snap = stockMetrics(code, name, c.parse(await fetchText(c.url, 8000)), c.src);
-      if (snap) return snap;
-    } catch (e) {
-      STOCK_CTX.note = c.src + ": " + ((e && e.message) || "err");
-    }
+  if (!mkt) list.push({ src: "yahoo", url: QUOTE_PROXY + yq + ".KQ?range=6mo&interval=1d", parse: yahooRows });
+  return list;
+}
+function fetchSnap(code, name, cand) {
+  return fetchText(cand.url, 12000)
+    .then((txt) => stockMetrics(code, name, cand.parse(txt), cand.src))
+    .catch((e) => { STOCK_CTX.note = cand.src + " 실패: " + ((e && e.message) || "err"); return null; });
+}
+const okOrNever = (p) => p.then((s) => (s ? true : new Promise(() => {})));
+
+async function liveStock(code, name, qf) {
+  const cands = stockCands(code, qf);
+  const jobs = cands.map((c) => fetchSnap(code, name, c));
+  const naverP = jobs[0];
+  const yahooP = jobs[1] || Promise.resolve(null);
+  await Promise.race([Promise.race([okOrNever(naverP), okOrNever(yahooP)]), sleepMs(9000)]);
+  let naver = await Promise.race([naverP, Promise.resolve(null)]);
+  if (naver) return naver;
+  naver = await Promise.race([naverP, sleepMs(2500).then(() => null)]).catch(() => null);
+  if (naver) return naver;
+  let yahoo = await Promise.race([yahooP, Promise.resolve(null)]);
+  if (yahoo) return yahoo;
+  yahoo = await Promise.race([yahooP, sleepMs(2500).then(() => null)]).catch(() => null);
+  if (yahoo) return yahoo;
+  for (const p of jobs.slice(2)) {
+    const s = await p.catch(() => null);
+    if (s) return s;
   }
   return null;
 }
@@ -2733,6 +2754,7 @@ if (quoteQ) {
         + " · 20일 고저 " + won(s.hi20) + " / " + won(s.lo20) + " · 출처 " + s.src + " · 일봉 " + s.bars + "개");
     });
     if (res.errors && res.errors.length) lines.push("실패: " + res.errors.join(", "));
+    if (STOCK_CTX.note) lines.push("비고: " + STOCK_CTX.note);
     lines.push("");
     lines.push(STOCK_CTX.block || "(주입 블록 없음)");
     if (params.get("debug") === "1") {
