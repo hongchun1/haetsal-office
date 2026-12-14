@@ -576,7 +576,7 @@ body.groqReady .seat[data-id="groq20"] .ava{
   .seat .plate b{font-size:9.5px}
   .seat .plate span{display:none}
   .seat .st{width:9px;height:9px}
-  .seat .bubble{font-size:9.5px;max-width:104px;padding:5px 7px;bottom:calc(100% + 4px)}
+  .seat .bubble{display:none}
   .deskSurface{height:7px;margin:0 -9px}
   .chatCard{grid-row:3;min-height:0}
   body.chatFocus .stage{grid-template-rows:minmax(0,1fr);gap:0}
@@ -598,8 +598,8 @@ body.groqReady .seat[data-id="groq20"] .ava{
   .reacts button{font-size:11.5px;padding:5px 8px}
   .dayline{font-size:10.5px}
   .composer{padding:8px 10px 9px}
-  .chips{margin-bottom:7px;gap:5px}
-  .chips button{font-size:11px;padding:6px 8px;min-height:28px}
+  .chips{margin-bottom:7px;gap:4px}
+  .chips button{font-size:11px;padding:5px 6px;min-height:30px}
   #input{min-height:44px;font-size:14.5px;padding:11px 12px;border-radius:13px}
   .sendBtn{height:44px;padding:0 14px;font-size:12.5px;border-radius:13px}
   .composerFoot{margin-top:6px;font-size:10px}
@@ -914,6 +914,16 @@ const state = {
 };
 
 el.nick.value = state.nick;
+
+/* 좁은 화면에서는 입력창 안내문을 짧게 (한 줄에 들어가게) */
+const narrowMQ = window.matchMedia("(max-width: 760px)");
+const PLACEHOLDER_WIDE = "메시지를 입력하세요… (Enter 전송 · Shift+Enter 줄바꿈)";
+const PLACEHOLDER_NARROW = "메시지를 입력하세요…";
+function syncPlaceholder() {
+  el.input.placeholder = narrowMQ.matches ? PLACEHOLDER_NARROW : PLACEHOLDER_WIDE;
+}
+syncPlaceholder();
+if (narrowMQ.addEventListener) narrowMQ.addEventListener("change", syncPlaceholder);
 
 /* ───────────── 대화 집중 (한강뷰·좌석 접기) ───────────── */
 const FOCUS_STORE = "office.chatFocus";
