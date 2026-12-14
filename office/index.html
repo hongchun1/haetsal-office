@@ -2592,10 +2592,11 @@ async function askGroq(seatId, trigger, opts) {
    · 피클 발언은 cid "pickle-client"로 남겨, 그 발언이 다시 자동응답을 부르지 않게 한다(무한 루프 방지).
    · 좌석 상태는 발언 중 working → 발언 뒤 online으로 바뀜(members/pickle에 기록해 다른 기기에도 보인다). */
 const PICKLE_CID = "pickle-client";
-const pk = { busy: false, hintedTs: 0 };
+const pk = { busy: false, hintedTs: 0, usedModel: "" };
 function pkProvider() { return ai.key ? "gemini" : (gi.key ? "groq" : ""); }
 function pkReady() { return !!pkProvider(); }
-function pkModelName() { return ai.key ? ai.model : ((gi.key && (gi.modelA || GROQ_MODELS[0])) || "-"); }
+function groqPickleModel() { return gi.modelA || GROQ_MODELS[0]; }
+function pkModelName() { return pk.usedModel || (ai.key ? ai.model : ((gi.key && groqPickleModel()) || "-")); }
 function pickleStatusNow() { return pkReady() ? (pk.busy ? "working" : "online") : null; }
 function setPickleStatus(st) {
   if (db) update(ref(db, `${ROOM}/members/pickle`), {
@@ -2679,6 +2680,7 @@ async function pickleStockFallback(src) {
 }
 
 async function callPickleGemini() {
+  pk.usedModel = ai.model;
   const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
     encodeURIComponent(ai.model) + ":generateContent?key=" + encodeURIComponent(ai.key);
   const body = {
@@ -2718,8 +2720,9 @@ async function callPickleGemini() {
 }
 
 async function callPickleGroq() {
+  pk.usedModel = groqPickleModel();
   const body = {
-    model: pkModelName(),
+    model: groqPickleModel(),
     messages: [{ role: "system", content: PICKLE_SYSTEM + "\n\n" + nowLine() }].concat(buildPickleMessages()),
     temperature: 0.5,
     top_p: 0.95,
@@ -2763,6 +2766,7 @@ async function callPickleGroq() {
 async function callPickle(opts) {
   opts = opts || {};
   const provider = pkProvider();
+  pk.usedModel = "";
   if (!provider) {
     const err = new Error("nokey");
     err.userMsg = "피클은 🔑 AI 연결(제미나이 또는 Groq)이 되면 바로 답해요.";
