@@ -1721,7 +1721,7 @@ function maybeAutoReply() {
   if (!last) return;
   if (last.id === AUTO.seenId) return;
   AUTO.seenId = last.id;
-  if (last.role !== "human") return;
+  if (last.role !== "human" && last.kind !== "pickle") return;
   if (last.ts && Date.now() - last.ts > 10 * 60 * 1000) return; // 10분 넘은 과거 메시지에는 답하지 않는다
   const text = String(last.text || "");
   const all = /@all/.test(text);
