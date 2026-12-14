@@ -1567,17 +1567,28 @@ const STOCK_CACHE = {};                                   // code -> { at, snap 
 const STOCK_FILE = { at: 0, data: null, loading: null };   // quotes.json
 const STOCK_CTX = { codes: "", block: "", at: 0, snap: null, note: "" };
 
-function kstDate(d) {
+function kstParts(d) {
+  const out = {};
   try {
-    return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(d || new Date());
+    const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    fmt.formatToParts(d || new Date()).forEach((x) => { out[x.type] = x.value; });
   } catch (e) {
-    return (d || new Date()).toISOString().slice(0, 10);
+    const t = d || new Date();
+    out.year = String(t.getFullYear()); out.month = String(t.getMonth() + 1).padStart(2, "0");
+    out.day = String(t.getDate()).padStart(2, "0"); out.hour = String(t.getHours()).padStart(2, "0"); out.minute = String(t.getMinutes()).padStart(2, "0");
   }
+  return out;
+}
+function kstDate(d) {
+  const p = kstParts(d);
+  return p.year + "-" + p.month + "-" + p.day;
 }
 function kstStamp(d) {
-  try {
-    return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(d || new Date());
-  } catch (e) { return ""; }
+  const x = d || new Date();
+  const p = kstParts(x);
+  let wd = "";
+  try { wd = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", weekday: "short" }).format(x); } catch (e) {}
+  return p.year + "-" + p.month + "-" + p.day + (wd ? "(" + wd + ") " : " ") + p.hour + ":" + p.minute + " KST";
 }
 const won = (n) => (n == null || !isFinite(n)) ? "-" : Math.round(n).toLocaleString("ko-KR") + "원";
 const numf = (n) => (n == null || !isFinite(n)) ? "-" : Math.round(n).toLocaleString("ko-KR");
@@ -1788,7 +1799,7 @@ function stockBlockText(res) {
     else if (s.src === "yahoo") t += " [Yahoo 일봉]";
     return t;
   });
-  return "■ 실시간 시세(자동 조회 · " + kstStamp() + " KST" + (live ? "" : " · 실시간 조회 실패, 폴백") + ")\n" + lines.join("\n") +
+  return "■ 실시간 시세(자동 조회 · " + kstStamp() + (live ? "" : " · 실시간 조회 실패, 폴백") + ")\n" + lines.join("\n") +
     "\n※ 위 종가·ATR14·20일 고저가 이번 답의 기준가다. '시세 미확인'·'보류'로 끝내지 말고 이 숫자로 지지/저항, 손절 ≥1.5×ATR14, RR ≥1.5 타점을 계산해 '타점: 진입 X / 손절 Y / 1차 Z / RR W'로 쓴다.";
 }
 
@@ -1823,7 +1834,7 @@ async function primeStockContext(text) {
 
 /* 매 호출마다 새로 계산하는 '오늘' 줄 — 모델이 옛날 날짜로 답하지 않게 한다 */
 function nowLine() {
-  return "■ 오늘 날짜: " + kstDate() + " (" + kstStamp() + " KST). '오늘 종가'·기준일·경과일은 이 날짜로 계산한다. " +
+  return "■ 오늘 날짜: " + kstStamp() + ". '오늘 종가'·기준일·경과일은 이 날짜로 계산한다. " +
     "대화 끝에 '실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저가 기준가이므로 검색 없이 그 숫자로 타점을 계산하고, " +
     "google_search는 뉴스·수급·공시 같은 보조 확인에만 쓴다.";
 }
