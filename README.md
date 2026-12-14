@@ -6,3 +6,33 @@
 - `haetsal-desk.png` — 대시보드에 쓰인 책상 일러스트 원본
 
 GitHub Pages: `main` 브랜치 `/ (root)`
+
+## 한강뷰 온라인 사무실 (`office/`)
+
+`office/index.html` — 제미나이·오픈120·오픈20과 같이 쓰는 실시간 협업 방.
+`office/quotes.json` — 종목별 시세 폴백(269종목 · 종가·ATR14·20일 고저·거래량 배수).
+
+### 실시간 시세 자동조회
+
+방에서 `@all 네이버 주가`처럼 종목만 말하면, 페이지가 그 종목의 최신 일봉 60개를 직접 받아
+`종가 · 전일대비 · 시고저 · 거래량 배수 · ATR14(% ) · 20일 고점/저점 · MA20 · 보유 평단/손절`을
+계산해 대화 컨텍스트(`buildGeminiContents` · `buildGroqMessages`) 앞에 넣는다.
+
+- 1순위 네이버 금융 일봉 `fchart.stock.naver.com` → CORS 프록시 `r.jina.ai` 경유(공식 종가)
+- 2순위 Yahoo Finance 일봉 (같은 프록시) — 두 경로를 동시에 시도하고 네이버를 2.5초만 더 기다린다
+- 3순위 `office/quotes.json` (아래 스크립트로 갱신)
+- 네이버 일봉은 CORS 헤더가 없고 `api.stock.naver.com`은 Origin을 보고 막아(`Invalid CORS request`)
+  브라우저에서 직접 못 부른다. `api.allorigins.win`은 21초 타임아웃(520/522)이 잦아 쓰지 않는다.
+- 종목당 3분 캐시. 실패해도 대화는 이어지고, 폴백 숫자에는 기준일·출처가 붙는다.
+- 확인용: `office/?quote=네이버 주가&debug=1` — 방에 글을 남기지 않고 조회 결과와
+  실제 주입된 프롬프트 블록을 카드로 보여준다.
+
+### 시세 폴백 파일 갱신
+
+```bash
+python3 tools/build_quotes.py            # 269종목 · 네이버 일봉 60개 · 약 25초
+python3 tools/build_quotes.py --codes 035420,005930
+```
+
+스캔 루틴(`work/harmonic-trading` 09:00·15:00)이 끝난 뒤 돌리면 `office/quotes.json`이 최신 종가로 갱신된다.
+파일을 갱신했으면 `git add office/quotes.json && git commit && git push`로 배포한다.
