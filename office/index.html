@@ -565,7 +565,7 @@ body.groqReady .seat[data-id="groq20"] .ava{
   .liveChip{display:none}
   .stage{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr);gap:7px}
   .leftCol{display:contents}
-  .windowCard{grid-row:1;flex:none;height:clamp(54px,9.5dvh,86px);padding:5px 5px 4px}
+  .windowCard{grid-row:1;flex:none;height:78px;padding:5px 5px 4px}
   .windowFrame{border-radius:10px}
   .windowMeta{font-size:9px;padding:3px 2px 0}
   .deskCard{grid-row:2;flex:none;padding:5px 9px 0}
@@ -2113,11 +2113,13 @@ if (gi.key) { setGroqStatus(GROQ_SEAT_A, "online"); setGroqStatus(GROQ_SEAT_B, "
 renderSeats();
 renderMessages();
 
-// 390px 미리보기 (?w=390)
+// 390px 미리보기 (?w=390&h=844)
 const simW = parseInt(params.get("w") || "0", 10);
+const simH = parseInt(params.get("h") || "0", 10);
 if (simW > 0) {
   document.body.classList.add("sim");
   $("#office").style.width = simW + "px";
+  if (simH > 0) $("#office").style.height = simH + "px";
 }
 window.__officeReady = true;
 </script>
