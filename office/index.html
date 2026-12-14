@@ -67,7 +67,7 @@ button{cursor:pointer;border:0;background:none}
   overflow:hidden; position:relative;
 }
 body.sim .office{
-  width:390px; height:812px; min-height:0; border-radius:34px; padding:9px 9px 8px;
+  width:390px; height:812px; min-height:0; border-radius:34px; padding:9px 9px 8px; gap:8px;
   border:1px solid rgba(255,255,255,.13);
   box-shadow:0 40px 90px rgba(0,0,0,.65), inset 0 0 0 6px rgba(0,0,0,.35);
   background:rgba(6,10,18,.6);
@@ -552,8 +552,11 @@ body.groqReady .seat[data-id="groq20"] .ava{
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
 
 /* ============ narrow (mobile 390) ============ */
-@container (max-width:760px){
+/* .office 자체는 자기 container query의 대상이 될 수 없으니 padding·gap은 media query로 */
+@media (max-width:760px){
   .office{padding:9px 9px 8px;gap:8px}
+}
+@container (max-width:760px){
   .topbar{gap:5px}
   .topActions{gap:5px}
   .brand{gap:8px}
