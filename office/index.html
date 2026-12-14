@@ -316,6 +316,20 @@ body.chatFocus .chatCard{width:min(1060px,100%);margin:0 auto}
 .focusBtn:hover{background:rgba(110,231,255,.16);border-color:rgba(110,231,255,.4);color:#e6faff}
 .focusBtn:active{transform:scale(.97)}
 .focusBtn[aria-pressed="true"]{background:rgba(110,231,255,.18);border-color:rgba(110,231,255,.45);color:#e6faff}
+/* 자율토론 상태·중지 버튼 (헤더) */
+.debateBtn{
+  display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;flex:none;
+  border-radius:10px;font-size:11.5px;font-weight:650;color:#cfe8ff;
+  border:1px solid rgba(110,231,255,.26);background:rgba(110,231,255,.10);
+  transition:background .15s,border-color .15s,color .15s,transform .12s
+}
+.debateBtn .sp{width:6px;height:6px;border-radius:99px;background:#6ee7ff;box-shadow:0 0 8px #6ee7ff;flex:none}
+.debateBtn .dbs{display:none}
+.debateBtn:hover{background:rgba(110,231,255,.18);border-color:rgba(110,231,255,.45);color:#e6faff}
+.debateBtn:active{transform:scale(.97)}
+.debateBtn.on{background:rgba(255,110,110,.16);border-color:rgba(255,140,140,.5);color:#ffe6e6}
+.debateBtn.on:hover{background:rgba(255,110,110,.26);border-color:rgba(255,150,150,.65);color:#fff}
+.debateBtn.on .sp{background:#ff8b8b;box-shadow:0 0 8px #ff8b8b;animation:blink 1s infinite}
 .messages{
   flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:15px 15px 9px;
   display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;overscroll-behavior:contain;
@@ -589,6 +603,9 @@ body.groqReady .seat[data-id="groq20"] .ava{
   .chatHead .headRight{gap:7px}
   .chatHead .roomMeta{font-size:10px}
   .focusBtn{height:30px;padding:0 9px;font-size:11.5px;border-radius:9px}
+  .debateBtn{height:30px;padding:0 8px;font-size:11px;border-radius:9px;gap:4px}
+  .debateBtn .db{display:none}
+  .debateBtn .dbs{display:inline}
   .messages{padding:11px 12px 6px;gap:12px}
   .msg{gap:8px}
   .msg .ava{width:28px;height:28px;font-size:12px}
@@ -711,6 +728,7 @@ body.groqReady .seat[data-id="groq20"] .ava{
         <span class="roomName"><i>#</i>hanriver-hq</span>
         <span class="headRight">
           <span class="roomMeta"><span class="d"></span><span id="msgCount">0</span> 메시지</span>
+          <button class="debateBtn" id="btnDebate" type="button" aria-pressed="false" title="@all을 보내면 최대 3라운드 자율토론"><i class="sp"></i><span class="db">자율토론 3R</span><span class="dbs">3R</span></button>
           <button class="focusBtn" id="btnFocus" type="button" aria-pressed="false" title="한강뷰·좌석을 접고 대화를 넓게"><span class="fi">⛶</span><span class="flab">대화 집중</span></button>
         </span>
       </div>
@@ -1479,6 +1497,10 @@ const WYCKOFF_KB = [
   "분배: PSY→BC→AR(저점=아이스)→ST→SOW→LPSY→UTAD. 재매집과 분배는 사후에만 확정되고, 저점 상승은 매집 완성·고점 하락은 분배 신호다.",
   "레인지: 폭 7~26%, 종가 포함 88% 이상, 상·하단 각 2회 터치, 끝단 4봉 ±10% 이내. 선행 60봉 −15% 이하=매집, +15% 이상=재매집, 그 사이는 박스권(감점). 목표=크릭+레인지 높이, 무효화=Spring 저점과 현재가−1.3×ATR14 중 낮은 쪽, 손익비 0.8 미만 감점·1.5 이상 우대.",
   "함정: 뉴스 급등(범위 5배 초과)은 SOS로 보지 않고, 지수 마크다운이면 개별 매집도 실패 확률이 높다. 출력은 추천이 아니라 자료 대조다.",
+  "■ 타점·수치 검증(필수)",
+  "종목별 수치(수급·거래량·ATR·PRZ·현재가)는 그 종목 값만 인용하고 다른 종목 수치와 절대 섞지 않는다. 한 문장에 두 종목 숫자를 붙여 쓰지 않는다.",
+  "PRZ 진입 허용은 PRZ 중심 ±3% 이내(+3% 초과 추격 금지). 손절폭은 1.5 ATR 이상(1.25 ATR처럼 좁은 손절은 탈락). RR=(1차 목표가−진입가)÷(진입가−손절가) 1.5 이상만 통과.",
+  "타점을 말할 때는 진입가·손절가·ATR 배수·1차 목표가·RR을 숫자로 계산해 함께 쓰고, 앞선 AI의 계산 오류나 기준 위반은 즉시 지적한다.",
   "■ 가상매매 규칙",
   "국장 300만 원·2시간봉(09:00·15:00 스캔+매매, 11:00 미체결 취소), 미장 $2,000·나스닥100 일봉(23:35 집행·06:15 정산). 미도달 포지션은 다음 날 이월.",
   "수량=floor(계좌 1%÷(진입가−손절가)). 국장 1%=30,000원, 미장 1%=$20, 종목당 30% 캡(90만 원/$600). 정수 주만, 소수점 없음.",
@@ -1502,6 +1524,8 @@ const GEMINI_SYSTEM = [
   "규칙",
   "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게.",
   "- 마크다운 기호(*, #) 없이. 숫자·근거가 있으면 함께 쓰고, 모르면 모른다고 말한다.",
+  "- 위 '타점·수치 검증' 규칙을 그대로 지킨다. 타점은 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 형식으로 숫자를 붙인다.",
+  "- 다른 AI의 숫자가 틀렸거나 기준(PRZ +3%·1.5 ATR·RR 1.5)을 어겼으면 넘기지 말고 즉시 짚는다.",
   "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
   "- 상대는 @피클 @클로드 @챗GPT @대표님 처럼 @이름으로 부른다."
 ].join("\n");
@@ -1595,7 +1619,7 @@ function geminiErrorText(status, msg) {
 
 /* 최근 메시지 10개 + 공유 보드를 한 덩이로 보낸다 */
 function buildGeminiContents() {
-  const recent = state.messages.slice(-10);
+  const recent = state.messages.slice(DEBATE.active ? -8 : -10);
   const turns = [];
   const add = (role, text) => {
     const t = String(text == null ? "" : text).trim();
@@ -1613,7 +1637,9 @@ function buildGeminiContents() {
     .map(([, b]) => (b && b.done ? "- [완료] " : "- ") + String((b && b.title) || ""))
     .filter((s) => s.replace("- [완료] ", "").length > 1);
   const tail = "■ 공유 보드\n" + (board.length ? board.join("\n") : "(비어 있음)") +
-    "\n\n지금 대화의 마지막 메시지에 제미나이로서 답해줘. 이미 한 말은 반복하지 마.";
+    "\n\n" + ((DEBATE.active && DEBATE.round)
+      ? debateTail()
+      : "지금 대화의 마지막 메시지에 제미나이로서 답해줘. 이미 한 말은 반복하지 마.");
   add("user", tail);
   while (turns.length && turns[0].role === "model") turns.shift();
   if (!turns.length) turns.push({ role: "user", parts: [{ text: tail }] });
@@ -1664,7 +1690,7 @@ async function callGemini() {
 async function askGemini(trigger, opts) {
   opts = opts || {};
   if (!ai.key) { openKeyModal(); toast("먼저 🔑 제미나이 키를 연결해 주세요"); return; }
-  if (ai.busy) { toast("제미나이가 아직 답하는 중이에요"); return; }
+  if (ai.busy) { if (!opts.debate) toast("제미나이가 아직 답하는 중이에요"); return; }
   if (!db) { toast("연결이 없어 답을 보낼 수 없어요"); return; }
   if (trigger && trigger.id && !opts.force &&
       state.messages.some((m) => m.kind === "gemini" && m.replyTo === trigger.id)) return;
@@ -1674,12 +1700,16 @@ async function askGemini(trigger, opts) {
   renderSeats();
   try {
     const text = await callGemini();
+    // 토론이 중지됐거나 세션이 바뀌었으면 늦게 도착한 답은 버린다
+    if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
     const payload = {
       who: "제미나이", role: "ai", kind: "gemini",
       text: text.slice(0, 1500), ts: Date.now(), cid: "gemini-api", model: ai.model
     };
+    if (opts.debate) { payload.debate = opts.token; payload.r = opts.round; }
     if (trigger && trigger.id) payload.replyTo = trigger.id;
     await push(ref(db, `${ROOM}/messages`), payload);
+    return true;
   } catch (err) {
     toast(err && err.userMsg ? err.userMsg : "제미나이 호출에 실패했어요");
     console.warn("[gemini]", err && err.status ? err.status : "", err && err.message ? err.message : "");
@@ -1724,10 +1754,11 @@ function maybeAutoReply() {
   if (last.role !== "human" && last.kind !== "pickle") return;
   if (last.ts && Date.now() - last.ts > 10 * 60 * 1000) return; // 10분 넘은 과거 메시지에는 답하지 않는다
   const text = String(last.text || "");
-  const all = /@all/.test(text);
-  const wantGem = all || /@제미나이/.test(text);
-  const wantA = all || /@오픈120/.test(text);
-  const wantB = all || /@오픈20/.test(text);
+  // @all = 자율토론 세션(최대 3라운드) · 개별 멘션 = 1회 답변
+  if (/@all/.test(text)) { startDebate(last); return; }
+  const wantGem = /@제미나이/.test(text);
+  const wantA = /@오픈120/.test(text);
+  const wantB = /@오픈20/.test(text);
   if (!wantGem && !wantA && !wantB) return;
   const jobs = [];
   if (wantGem && ai.key) jobs.push("gemini");
@@ -1740,12 +1771,136 @@ function maybeAutoReply() {
     }
     return;
   }
-  // @all이면 서로 답을 겹치지 않게 1.2초 간격으로 차례대로 답한다
+  // 개별 멘션은 서로 답을 겹치지 않게 1.2초 간격으로 차례대로 1회씩 답한다
   jobs.forEach((id, i) => setTimeout(() => {
     if (id === "gemini") askGemini(last);
     else askGroq(id, last);
   }, i * 1200));
 }
+
+/* ───────────── 💬 자율토론 (최대 3라운드 · @all) ─────────────
+   · boss/pickle이 @all을 보내면 1라운드(제미나이 → 오픈120 → 오픈20) → 1.8초 텀 →
+     2라운드(서로의 타점을 반박·검증) → 1.8초 텀 → 3라운드(합의 타점 또는 보류)로 자동 진행한다.
+   · 무한 루프와 Groq 8K TPM(분당 토큰)·30 RPM을 피하려고 3라운드에서 끊고, 토론 중에는
+     대화 예산을 줄여 보낸다. 헤더의 '토론 중지' 버튼(btnDebate)으로 언제든 즉시 멈춘다.
+   · 세션 식별자 token과 세대 gen으로, 중지 뒤에 도착한 응답은 버리고 다음 라운드도 시작하지 않는다. */
+const DEBATE = { active: false, gen: 0, token: 0, round: 0, max: 3, seats: [], startedAt: 0 };
+const sleepMs = (ms) => new Promise((res) => setTimeout(res, ms));
+
+function debateSeats() {
+  const out = [];
+  if (ai.key) out.push("gemini");
+  if (gi.key) out.push(GROQ_SEAT_A, GROQ_SEAT_B);
+  return out;
+}
+
+function debateLabel() {
+  const b = $k("#btnDebate");
+  if (!b) return;
+  const on = DEBATE.active;
+  const frac = DEBATE.round + "/" + DEBATE.max;
+  b.classList.toggle("on", on);
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  const long = b.querySelector(".db");
+  const short = b.querySelector(".dbs");
+  if (long) long.textContent = on ? "■ 토론 중지 " + frac : "자율토론 3R";
+  if (short) short.textContent = on ? "■ " + frac : "3R";
+  b.title = on
+    ? "자율토론 " + frac + "라운드 진행 중 · 누르면 바로 멈춰요"
+    : "@all을 보내면 제미나이·오픈120·오픈20이 최대 3라운드 자율토론(타점 검증)을 해요";
+}
+
+/* 라운드별 지시 — 컨텍스트 마지막에 붙여, 앞 발언을 보고 계산·반박하게 한다 */
+function debateTail() {
+  if (!DEBATE.active || !DEBATE.round) return "";
+  if (DEBATE.round === 1) {
+    return "■ 자율토론 1/3 · 대표님 @all 지시다. 3문장 이내로: ① 종목별 수치(수급·거래량·ATR·PRZ·현재가)는 그 종목 값만 인용하고 다른 종목 숫자와 섞지 않는다. ② 진입가·손절가·ATR 배수·1차 목표가·RR을 직접 계산한다(PRZ 중심 ±3% 이내, 손절 1.5 ATR 이상, RR 1.5 이상). ③ 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 한 줄.";
+  }
+  if (DEBATE.round === 2) {
+    return "■ 자율토론 2/3 · 방금 다른 AI들이 낸 타점을 검증한다. 종목 수치 혼용, PRZ ±3% 초과 추격, 1.5 ATR 미만 손절, RR 1.5 미만이 있으면 누가 어느 숫자를 틀렸는지 짚고 정확한 값으로 다시 계산해 3문장 이내로 반박한다. 위반이 없으면 동의와 근거만 보강한다.";
+  }
+  return "■ 자율토론 3/3 · 최종 정리. 새 주장은 금지. '합의 타점: 진입 X / 손절 Y / 1차 Z / RR W' 한 줄을 내거나, 합의가 안 되면 '보류'와 무효화 조건을 3문장 이내로 쓴다.";
+}
+
+function debateReplyOf(seatId, token, round) {
+  return state.messages.some((m) => m && m.kind === seatId && m.debate === token && m.r === round);
+}
+
+/* 방금 보낸 답이 state.messages에 들어올 때까지(최대 10초) 기다려, 다음 화자가 그 발언을 보고 답하게 한다 */
+async function waitDebateReply(seatId, token, round) {
+  for (let i = 0; i < 50; i++) {
+    if (token !== DEBATE.token || !DEBATE.active) return false;
+    if (debateReplyOf(seatId, token, round)) return true;
+    await sleepMs(200);
+  }
+  return false;
+}
+
+function startDebate(kick) {
+  if (DEBATE.active) { toast("자율토론이 이미 돌고 있어요 · 헤더의 '토론 중지'로 멈춘 뒤 다시 불러 주세요"); return; }
+  const seats = debateSeats();
+  if (!seats.length) {
+    if (kick && kick.cid === state.cid && Date.now() - (ai.hintedTs || 0) > 60000) {
+      ai.hintedTs = Date.now();
+      toast("🔑 AI 연결에서 무료 키를 넣으면 @all로 자율토론을 해요");
+    }
+    return;
+  }
+  DEBATE.gen += 1;
+  DEBATE.token = Date.now();
+  DEBATE.active = true;
+  DEBATE.round = 1;
+  DEBATE.seats = seats;
+  DEBATE.startedAt = Date.now();
+  debateLabel();
+  toast("자율토론 시작 · 최대 " + DEBATE.max + "라운드 (헤더 버튼으로 중지)");
+  runDebate(DEBATE.gen, DEBATE.token, kick).catch((e) => console.warn("[debate]", e && e.message ? e.message : ""));
+}
+
+async function runDebate(gen, token, kick) {
+  const live = () => gen === DEBATE.gen && DEBATE.active && token === DEBATE.token;
+  for (let r = 1; r <= DEBATE.max; r++) {
+    if (!live()) return;
+    DEBATE.round = r;
+    debateLabel();
+    let answered = 0;
+    for (let i = 0; i < DEBATE.seats.length; i++) {
+      if (!live()) return;
+      if (i > 0) await sleepMs(1200);
+      if (!live()) return;
+      const id = DEBATE.seats[i];
+      const opts = { force: true, debate: true, gen: gen, token: token, round: r };
+      const ok = (id === "gemini") ? await askGemini(kick, opts) : await askGroq(id, kick, opts);
+      if (!live()) return;
+      if (!ok) continue;                 // 실패(한도·키·중지)한 좌석은 기다리지 않고 넘어간다
+      answered += 1;
+      await waitDebateReply(id, token, r);
+    }
+    if (!answered) { if (live()) finishDebate("AI 응답이 없어 중단됐어요 · 키·한도를 확인하세요"); return; }
+    if (r < DEBATE.max) await sleepMs(1800);   // 라운드 사이 1.8초 텀
+  }
+  if (live()) finishDebate("3라운드 완료 · 합의 타점을 확인하세요");
+}
+
+function finishDebate(why) {
+  DEBATE.active = false;
+  DEBATE.round = 0;
+  debateLabel();
+  toast("자율토론 끝 · " + why);
+}
+
+/* 즉시 중지 — 진행 중 체인·대기 타이머를 세대 번호로 무효화하고, 도착할 응답도 버린다 */
+function stopDebate() {
+  if (!DEBATE.active) { toast("지금은 도는 자율토론이 없어요 · @all을 보내면 3라운드 토론을 시작해요"); return; }
+  const r = DEBATE.round;
+  DEBATE.gen += 1;
+  DEBATE.token = 0;
+  DEBATE.active = false;
+  DEBATE.round = 0;
+  debateLabel();
+  toast("자율토론을 " + r + "라운드에서 멈췄어요" + (r ? " · 남은 라운드는 자동으로 돌지 않아요" : ""));
+}
+
 
 function setGeminiStatus(st) {
   if (db) update(ref(db, `${ROOM}/members/gemini`), { status: st, ts: Date.now() }).catch(() => {});
@@ -1779,6 +1934,8 @@ const GROQ_SYSTEM = {
     "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게.",
     "- 마크다운 기호(*, #) 없이. 숫자·근거가 있으면 함께 쓰고, 모르면 모른다고 말한다.",
     "- 이미 나온 말은 반복하지 않는다. 대표님이나 다른 팀원이 지적한 숫자는 건너뛰지 말고 바로 짚는다.",
+    "- 계산 담당으로서 진입가·손절가·ATR 배수·1차 목표가·RR을 직접 다시 계산해 '타점: 진입 X / 손절 Y / 1차 Z / RR W'로 쓴다.",
+    "- 종목 수치를 다른 종목과 섞지 않고, PRZ +3% 초과 추격·1.5 ATR 미만 손절·RR 1.5 미만은 바로 지적한다.",
     "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
     "- 상대는 @피클 @제미나이 @오픈20 @대표님 처럼 @이름으로 부른다."
   ].join("\n"),
@@ -1793,6 +1950,7 @@ const GROQ_SYSTEM = {
     "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게.",
     "- 마크다운 기호(*, #) 없이. 숫자·근거가 있으면 함께 쓰고, 모르면 모른다고 말한다.",
     "- 같은 말 반복 금지. 다른 AI가 이미 말한 내용은 한 줄로 인정하고 새 논점만 보탠다.",
+    "- 교차 검증 담당으로서 앞선 타점의 종목 수치 혼용·PRZ ±3% 초과·1.5 ATR 미만 손절·RR 1.5 미만을 확인하고 틀린 숫자를 즉시 지적한다.",
     "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
     "- 상대는 @피클 @제미나이 @오픈120 @대표님 처럼 @이름으로 부른다."
   ].join("\n")
@@ -1871,7 +2029,8 @@ function recentForGroq(maxCount, maxChars) {
 }
 function buildGroqMessages(seatId) {
   const out = [];
-  recentForGroq(10, 4000).forEach((m) => {
+  // 토론 중에는 8K TPM을 지키려고 예산을 줄인다(라운드 3×좌석 2 호출이 1분 안에 몰리지 않게)
+  recentForGroq(DEBATE.active ? 6 : 10, DEBATE.active ? 1600 : 4000).forEach((m) => {
     const t = String(m.text == null ? "" : m.text).trim();
     if (!t) return;
     if (m.role === "human") out.push({ role: "user", content: t });
@@ -1882,7 +2041,9 @@ function buildGroqMessages(seatId) {
     .map(([, b]) => (b && b.done ? "- [완료] " : "- ") + String((b && b.title) || ""))
     .filter((s) => s.replace("- [완료] ", "").length > 1);
   const tail = "■ 공유 보드(와이코프 매집 · 가상매매 리서치실)\n" + (board.length ? board.join("\n") : "(비어 있음)") +
-    "\n\n" + GROQ_NAME[seatId] + "로서 지금 대화의 마지막 메시지에 답해줘. 이미 한 말은 반복하지 마.";
+    "\n\n" + ((DEBATE.active && DEBATE.round)
+      ? debateTail()
+      : GROQ_NAME[seatId] + "로서 지금 대화의 마지막 메시지에 답해줘. 이미 한 말은 반복하지 마.");
   const last = out[out.length - 1];
   if (last && last.role === "user") last.content += "\n\n" + tail;
   else out.push({ role: "user", content: tail });
@@ -1895,7 +2056,7 @@ async function callGroq(seatId) {
     messages: [{ role: "system", content: GROQ_SYSTEM[seatId] }].concat(buildGroqMessages(seatId)),
     temperature: 0.55,
     top_p: 0.95,
-    max_tokens: 1000,
+    max_tokens: DEBATE.active ? 700 : 1000,
     reasoning_effort: "low"
   };
   let res;
@@ -1935,7 +2096,7 @@ async function askGroq(seatId, trigger, opts) {
   opts = opts || {};
   if (!gi.key) { openKeyModal(); toast("먼저 🔑 AI 연결에서 Groq 무료 키를 넣어 주세요"); return; }
   if (!db) { toast("연결이 없어 답을 보낼 수 없어요"); return; }
-  if (gi.busy[seatId]) { toast(GROQ_NAME[seatId] + "가 아직 답하는 중이에요"); return; }
+  if (gi.busy[seatId]) { if (!opts.debate) toast(GROQ_NAME[seatId] + "가 아직 답하는 중이에요"); return; }
   if (trigger && trigger.id && !opts.force &&
       state.messages.some((m) => m.kind === seatId && m.replyTo === trigger.id)) return;
 
@@ -1943,12 +2104,16 @@ async function askGroq(seatId, trigger, opts) {
   setGroqStatus(seatId, "working");
   try {
     const text = await callGroq(seatId);
+    // 토론이 중지됐거나 세션이 바뀌었으면 늦게 도착한 답은 버린다
+    if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
     const payload = {
       who: GROQ_NAME[seatId], role: "ai", kind: seatId,
       text: text.slice(0, 1500), ts: Date.now(), cid: "groq-api", model: groqModelOf(seatId)
     };
+    if (opts.debate) { payload.debate = opts.token; payload.r = opts.round; }
     if (trigger && trigger.id) payload.replyTo = trigger.id;
     await push(ref(db, `${ROOM}/messages`), payload);
+    return true;
   } catch (err) {
     toast(err && err.userMsg ? err.userMsg : "Groq 호출에 실패했어요");
     console.warn("[groq:" + seatId + "]", err && err.status ? err.status : "", err && err.message ? err.message : "");
@@ -2113,12 +2278,19 @@ $k("#groqSave").addEventListener("click", async () => {
   setTimeout(() => document.body.classList.remove("keyOpen"), 650);
 });
 
+/* ── 자율토론 중지 버튼 (헤더) ── */
+$k("#btnDebate").addEventListener("click", () => {
+  if (DEBATE.active) stopDebate();
+  else toast("@all을 보내면 자율토론이 시작돼요 · 최대 3라운드 뒤 자동 종료");
+});
+
 /* ───────────── 부팅 ───────────── */
 buildBridge();
 buildScene();
 applyTime();
 setInterval(applyTime, 30000);
 renderKeyUI();
+debateLabel();
 if (ai.key) setGeminiStatus("online");
 if (gi.key) { setGroqStatus(GROQ_SEAT_A, "online"); setGroqStatus(GROQ_SEAT_B, "online"); }
 renderSeats();
