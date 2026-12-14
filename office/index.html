@@ -728,7 +728,7 @@ body.groqReady .seat[data-id="groq20"] .ava{
         <span class="roomName"><i>#</i>hanriver-hq</span>
         <span class="headRight">
           <span class="roomMeta"><span class="d"></span><span id="msgCount">0</span> 메시지</span>
-          <button class="debateBtn" id="btnDebate" type="button" aria-pressed="false" title="@all을 보내면 최대 3라운드 자율토론"><i class="sp"></i><span class="db">자율토론 3R</span><span class="dbs">3R</span></button>
+          <button class="debateBtn" id="btnDebate" type="button" aria-pressed="false" title="@all을 보내면 최대 3라운드 자율토론"><i class="sp"></i><span class="db">자율토론 3R</span><span class="dbs">토론 3R</span></button>
           <button class="focusBtn" id="btnFocus" type="button" aria-pressed="false" title="한강뷰·좌석을 접고 대화를 넓게"><span class="fi">⛶</span><span class="flab">대화 집중</span></button>
         </span>
       </div>
@@ -1804,7 +1804,7 @@ function debateLabel() {
   const long = b.querySelector(".db");
   const short = b.querySelector(".dbs");
   if (long) long.textContent = on ? "■ 토론 중지 " + frac : "자율토론 3R";
-  if (short) short.textContent = on ? "■ " + frac : "3R";
+  if (short) short.textContent = on ? "■ 중지 " + frac : "토론 3R";
   b.title = on
     ? "자율토론 " + frac + "라운드 진행 중 · 누르면 바로 멈춰요"
     : "@all을 보내면 제미나이·오픈120·오픈20이 최대 3라운드 자율토론(타점 검증)을 해요";
