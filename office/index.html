@@ -67,7 +67,7 @@ button{cursor:pointer;border:0;background:none}
   overflow:hidden; position:relative;
 }
 body.sim .office{
-  width:390px; height:812px; min-height:0; border-radius:34px;
+  width:390px; height:812px; min-height:0; border-radius:34px; padding:9px 9px 8px;
   border:1px solid rgba(255,255,255,.13);
   box-shadow:0 40px 90px rgba(0,0,0,.65), inset 0 0 0 6px rgba(0,0,0,.35);
   background:rgba(6,10,18,.6);
@@ -565,13 +565,11 @@ body.groqReady .seat[data-id="groq20"] .ava{
   .liveChip{display:none}
   .stage{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr);gap:7px}
   .leftCol{display:contents}
-  .windowCard{grid-row:1;flex:none;height:78px;padding:5px 5px 4px}
+  .windowCard{grid-row:1;flex:none;height:72px;padding:5px 5px 4px}
   .windowFrame{border-radius:10px}
-  .windowMeta{font-size:9px;padding:3px 2px 0}
+  .windowMeta{display:none}
   .deskCard{grid-row:2;flex:none;padding:5px 9px 0}
-  .deskHead{font-size:9.5px}
-  .deskHead b{font-size:10.5px}
-  .deskHead .hint{display:none}
+  .deskHead{display:none}
   .seats{padding:22px 6px 5px;gap:3px}
   .seat{gap:3px}
   .seat .ava{width:30px;height:30px;font-size:12.5px}
@@ -601,7 +599,7 @@ body.groqReady .seat[data-id="groq20"] .ava{
   .dayline{font-size:10.5px}
   .composer{padding:8px 10px 9px}
   .chips{margin-bottom:7px;gap:5px}
-  .chips button{font-size:11.5px;padding:6px 9px;min-height:30px}
+  .chips button{font-size:11px;padding:6px 8px;min-height:28px}
   #input{min-height:44px;font-size:14.5px;padding:11px 12px;border-radius:13px}
   .sendBtn{height:44px;padding:0 14px;font-size:12.5px;border-radius:13px}
   .composerFoot{margin-top:6px;font-size:10px}
