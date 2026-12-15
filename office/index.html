@@ -897,6 +897,9 @@ const firebaseConfig = {
   measurementId: "G-QXM8VZ3NC8"
 };
 const ROOM = "rooms/hanriver-hq";
+/* 페이지 버전 — 대화에 붙이는 ?v=N 캐시 키와 맞춘다.
+   v=15: 실시간 시세에 120일 와이코프 구조(MA60/MA120·60일/120일 고저·SC/AR/ST·코스피) + 관점 충돌형 전략 토론 */
+const OFFICE_VER = "15";
 const DB_URL = "https://showmethemoney-88cbb-default-rtdb.firebaseio.com";
 
 /* 콘솔 오류 수집(검증용) — 화면 동작에는 영향이 없고, window.__officeErrors로만 읽는다 */
@@ -1536,13 +1539,16 @@ const WYCKOFF_KB = [
 
 /* ───────────── 📈 실시간 시세 자동조회 (STOCK_MAP · fetchStockSnapshot) ─────────────
    대표님이 "@all 네이버 주가"처럼 종목만 말해도 AI가 엉뚱한 옛날 숫자(178,500원)나
-   "시세 미확인 보류"를 말하지 않도록, 이 페이지가 그 종목의 최신 일봉 60개를 직접 받아
-   종가·등락률·시고저·거래량 배수·ATR14·20일 고저를 계산해 토론 컨텍스트에 넣는다.
+   "시세 미확인 보류"를 말하지 않도록, 이 페이지가 그 종목의 최신 일봉 120개(약 6개월)를 직접 받아
+   종가·등락률·시고저·거래량 배수·ATR14·20일 고저·MA20에 더해 60~120일 와이코프 구조
+   (MA60/MA120 배열·60일/120일 고저(날짜)·SC/AR/ST 후보·현재 위치)와 코스피 당일 지수까지 계산해
+   토론 컨텍스트에 넣는다(20일 산수 검산만 하던 답을 큰 구조 토론으로 바꾸기 위한 자료다).
 
-   경로(2026-12-14 실측)
-   ① 네이버 금융 일봉(fchart.stock.naver.com) → CORS 프록시 r.jina.ai 경유 = 공식 종가
-   ② 같은 프록시로 Yahoo Finance 일봉 (네이버가 막힐 때)
+   경로(2026-12-15 실측)
+   ① 네이버 금융 일봉(fchart.stock.naver.com, count=120 = 약 6개월) → CORS 프록시 r.jina.ai 경유 = 공식 종가
+   ② 같은 프록시로 Yahoo Finance 일봉(range=1y) (네이버가 막힐 때)
    ③ office/quotes.json (스캔 루틴이 갱신하는 1차 폴백 — 15:00 기준일 수 있음)
+   · 코스피 당일 지수는 따로 한 줄만 조회한다(실패하면 그 줄만 생략, 종목 시세는 지연하지 않는다).
    · 네이버 일봉은 CORS 헤더가 없고 api.stock.naver.com은 Origin을 보고 'Invalid CORS request'로
      막아 브라우저에서 직접 못 부른다. api.allorigins.win은 21초 타임아웃(520/522)이 잦아 뺐다.
    · 종목당 3분 캐시. 실시간이 실패해도 대화는 계속되고, 폴백 숫자에는 기준일·출처를 붙인다. */
@@ -1691,7 +1697,99 @@ function yahooRows(txt) {
   return out;
 }
 
-/* 일봉 → 요약 수치(ATR14는 2시간봉 화면과 같은 단순평균 TR14) */
+/* ───────────── 중장기 와이코프 구조(120일 일봉) ─────────────
+   · 20일 요약에만 기대던 산수 검산(1.5 ATR 있네 없네)을 넘어, 60~120일 큰 구조를 숫자로 만든다.
+   · 이평선 배열(MA60/MA120·정배열/역배열), 60일/120일 고저(날짜), SC 후보(대량 하락일),
+     AR 후보(SC 이후 반등 고점), ST 후보(최근 20일 지지 테스트 저점)와 오늘 봉의 ST 재시험/이탈 여부.
+   · 받은 일봉으로만 계산하고, 봉이 모자라면 그 항목만 비운다(폴백·Yahoo 일봉도 같은 코드로 계산). */
+function ymdOf(r) { return (r && r.d) ? r.d.slice(0, 4) + "-" + r.d.slice(4, 6) + "-" + r.d.slice(6, 8) : ""; }
+function mdOf(r) { return (r && r.d) ? r.d.slice(4, 6) + "/" + r.d.slice(6, 8) : ""; }
+function maOf(rows, n) {
+  if (!rows || rows.length < n || n <= 0) return null;
+  const w = rows.slice(-n);
+  let s = 0;
+  for (const r of w) { if (!isFinite(r.c)) return null; s += r.c; }
+  return s / w.length;
+}
+/* i번째 봉의 거래량 배수(직전 n일 평균 대비) */
+function volXAt(rows, i, n) {
+  const start = Math.max(0, i - (n || 20));
+  const w = rows.slice(start, i);
+  if (!w.length) return null;
+  const base = w.reduce((a, r) => a + (r.v || 0), 0) / w.length;
+  return base ? ((rows[i].v || 0) / base) : null;
+}
+function structureMetrics(rows) {
+  const out = {};
+  if (!rows || rows.length < 20) return out;
+  const last = rows.length - 1;
+  const m20 = maOf(rows, 20), m60 = maOf(rows, 60), m120 = maOf(rows, 120);
+  if (m60 != null) out.ma60 = m60;
+  if (m120 != null) out.ma120 = m120;
+  if (m20 != null && m60 != null && m120 != null) {
+    out.maState = (m20 > m60 && m60 > m120) ? "정배열" : ((m20 < m60 && m60 < m120) ? "역배열" : "혼조");
+    out.maOrder = "MA20 " + Math.round(m20) + (m20 > m60 ? " > " : " < ") + "MA60 " + Math.round(m60) + (m60 > m120 ? " > " : " < ") + "MA120 " + Math.round(m120);
+  } else if (m20 != null && m60 != null) {
+    out.maState = m20 > m60 ? "MA20>MA60(단기 우위)" : "MA20<MA60(단기 열위)";
+  }
+  const rangeOf = (n) => {
+    const w = rows.slice(-Math.min(n, rows.length));
+    if (w.length < 2) return null;
+    let hi = w[0], lo = w[0];
+    w.forEach((r) => { if (isFinite(r.h) && r.h > hi.h) hi = r; if (isFinite(r.l) && r.l < lo.l) lo = r; });
+    return { bars: w.length, hi: hi.h, hiD: ymdOf(hi), lo: lo.l, loD: ymdOf(lo) };
+  };
+  out.r60 = rangeOf(60);
+  out.r120 = rangeOf(120);
+  /* SC 후보 = 최근 60봉 하락일 중 ① 거래량 1.2배 이상 대량 하락일 가운데 저가가 가장 낮은 날(셀링 클라이맥스)
+     ② 그런 날이 없으면 최대 거래량 하락일로 대신한다. scMax는 참고용 '거래량 최대 하락일'이다. */
+  const from = Math.max(1, rows.length - 60);
+  let sc = null, scMax = null;
+  for (let i = from; i <= last; i++) {
+    const r = rows[i];
+    if (!isFinite(r.c) || !isFinite(rows[i - 1].c) || r.c >= rows[i - 1].c) continue;      // 하락일만
+    const vx = volXAt(rows, i);
+    const item = { d: ymdOf(r), low: r.l, close: r.c, vx: vx, i: i };
+    if (vx != null && vx >= 1.2) {
+      if (!sc || (isFinite(r.l) && (!isFinite(sc.low) || r.l < sc.low))) sc = item;
+    }
+    if (!scMax || (r.v || 0) > (rows[scMax.i].v || 0)) scMax = item;
+  }
+  if (!sc) sc = scMax;
+  if (sc) out.sc = { d: sc.d, low: sc.low, close: sc.close, vx: sc.vx, i: sc.i };
+  if (scMax) out.scMax = { d: scMax.d, low: scMax.low, close: scMax.close, vx: scMax.vx };
+  /* AR 후보 = SC일 이후 최고 고가(자동 반등 고점) */
+  if (sc && sc.i < last) {
+    let ar = null;
+    for (let i = sc.i + 1; i <= last; i++) {
+      const r = rows[i];
+      if (!isFinite(r.h)) continue;
+      if (!ar || r.h > ar.high) ar = { d: ymdOf(r), high: r.h, i: i };
+    }
+    if (ar) out.ar = { d: ar.d, high: ar.high };
+  }
+  /* ST 후보 = 최근 20봉 중 SC일 이후·오늘 봉 직전까지의 최저 저가(지지 테스트).
+     오늘 봉은 장중에 계속 바뀌므로 st에 넣지 않고 stTest로 따로 적는다. */
+  const stFrom = Math.max(sc ? sc.i + 1 : 0, rows.length - 20);
+  let st = null;
+  for (let i = stFrom; i < last; i++) {
+    const r = rows[i];
+    if (!isFinite(r.l)) continue;
+    if (!st || r.l < st.low) st = { d: ymdOf(r), low: r.l, close: r.c, vx: volXAt(rows, i), i: i };
+  }
+  if (st) out.st = { d: st.d, low: st.low, close: st.close, vx: st.vx };
+  const today = rows[last];
+  if (st && today && isFinite(today.l)) {
+    out.stTest = {
+      d: ymdOf(today), low: today.l, close: today.c,
+      lowPct: st.low ? (today.l - st.low) / st.low * 100 : null,
+      closePct: st.low && isFinite(today.c) ? (today.c - st.low) / st.low * 100 : null
+    };
+  }
+  return out;
+}
+
+/* 일봉 → 요약 수치(ATR14는 2시간봉 화면과 같은 단순평균 TR14) + 60~120일 와이코프 구조 */
 function stockMetrics(code, name, rows, src) {
   if (!rows || rows.length < 15) return null;
   const last = rows[rows.length - 1], prev = rows[rows.length - 2];
@@ -1708,7 +1806,7 @@ function stockMetrics(code, name, rows, src) {
   const w20 = rows.slice(-20);
   const hi = w20.map((r) => r.h).filter((x) => isFinite(x));
   const lo = w20.map((r) => r.l).filter((x) => isFinite(x));
-  return {
+  const rec = {
     code: code, name: name || STOCKS.byCode[code] || code,
     d: last.d.slice(0, 4) + "-" + last.d.slice(4, 6) + "-" + last.d.slice(6, 8),
     close: last.c, prev: prev.c, chg: (last.c - prev.c) / prev.c * 100,
@@ -1720,6 +1818,7 @@ function stockMetrics(code, name, rows, src) {
     ma20: w20.reduce((a, r) => a + r.c, 0) / w20.length,
     bars: rows.length, src: src, at: Date.now()
   };
+  return Object.assign(rec, structureMetrics(rows));
 }
 
 /* 네이버 일봉(공식 종가)을 1순위, Yahoo 일봉을 2순위로 동시에 시도한다.
@@ -1727,13 +1826,13 @@ function stockMetrics(code, name, rows, src) {
 function stockCands(code, qf) {
   const mkt = (qf && qf.stocks && qf.stocks[code] && (qf.stocks[code].mkt || qf.stocks[code].market)) || "";
   const suffix = /kosdaq/i.test(mkt) ? ".KQ" : ".KS";
-  const naver = "https://fchart.stock.naver.com/sise.nhn?symbol=" + code + "&timeframe=day&count=60&requestType=0";
+  const naver = "https://fchart.stock.naver.com/sise.nhn?symbol=" + code + "&timeframe=day&count=120&requestType=0";
   const yq = "https://query1.finance.yahoo.com/v8/finance/chart/" + code;
   const list = [
     { src: "naver", url: QUOTE_PROXY + naver, parse: naverRows },
-    { src: "yahoo", url: QUOTE_PROXY + yq + suffix + "?range=6mo&interval=1d", parse: yahooRows }
+    { src: "yahoo", url: QUOTE_PROXY + yq + suffix + "?range=1y&interval=1d", parse: yahooRows }
   ];
-  if (!mkt) list.push({ src: "yahoo", url: QUOTE_PROXY + yq + ".KQ?range=6mo&interval=1d", parse: yahooRows });
+  if (!mkt) list.push({ src: "yahoo", url: QUOTE_PROXY + yq + ".KQ?range=1y&interval=1d", parse: yahooRows });
   return list;
 }
 function fetchSnap(code, name, cand) {
@@ -1767,12 +1866,62 @@ async function liveStock(code, name, qf) {
 function fallbackStock(code, name, qf) {
   const r = qf && qf.stocks && qf.stocks[code];
   if (!r) return null;
-  return {
+  const rec = {
     code: code, name: name || r.n || code, d: r.d, close: r.c, prev: r.pc, chg: r.chg,
     open: r.o, high: r.h, low: r.l, volume: r.v, volX: r.vx,
     atr14: r.atr, atrPct: r.atrp, hi20: r.hi20, lo20: r.lo20, ma20: r.ma20,
-    bars: 60, src: "file", at: Date.now(), builtAt: qf.built_at
+    bars: r.bars || 60, src: "file", at: Date.now(), builtAt: qf.built_at
   };
+  /* quotes.json에 60~120일 구조가 들어 있으면 그대로 살린다(없는 파일이어도 위 기본 값으로 동작한다) */
+  ["ma60", "ma120", "maState", "maOrder", "r60", "r120", "sc", "scMax", "ar", "st"].forEach((k) => {
+    if (r[k] != null) rec[k] = r[k];
+  });
+  if (rec.st && isFinite(r.l) && isFinite(rec.st.low)) {
+    rec.stTest = {
+      d: r.d, low: r.l, close: r.c,
+      lowPct: rec.st.low ? (r.l - rec.st.low) / rec.st.low * 100 : null,
+      closePct: rec.st.low && isFinite(r.c) ? (r.c - rec.st.low) / rec.st.low * 100 : null
+    };
+  }
+  return rec;
+}
+
+/* ───────────── 코스피 당일 지수(시장 맥락 한 줄) ─────────────
+   · 개별 종목 급락이 시장 동반인지 종목만의 약세인지 판단하려고 지수 한 줄만 같이 넣는다.
+   · 종목 시세를 절대 막지 않는다: 병렬로 띄우고 3초 안에 안 오면 그 판에서는 생략한다(3분 캐시). */
+const KOSPI_CACHE = { at: 0, data: null, loading: null };
+function kospiCands() {
+  return [
+    { src: "naver", url: QUOTE_PROXY + "https://fchart.stock.naver.com/sise.nhn?symbol=KOSPI&timeframe=day&count=3&requestType=0", parse: naverRows },
+    { src: "yahoo", url: QUOTE_PROXY + "https://query1.finance.yahoo.com/v8/finance/chart/%5EKS11?range=5d&interval=1d", parse: yahooRows }
+  ];
+}
+async function fetchKospi() {
+  if (KOSPI_CACHE.data && (Date.now() - KOSPI_CACHE.at) < QUOTE_TTL) return KOSPI_CACHE.data;
+  if (KOSPI_CACHE.loading) return KOSPI_CACHE.loading;
+  const job = (async () => {
+    for (const c of kospiCands()) {
+      try {
+        const rows = c.parse(await fetchText(c.url, 7000));
+        if (!rows || rows.length < 2) continue;
+        const a = rows[rows.length - 2], b = rows[rows.length - 1];
+        if (!isFinite(b.c) || !isFinite(a.c) || !a.c) continue;
+        const d = { name: "KOSPI", d: ymdOf(b), close: b.c, prev: a.c, chg: (b.c - a.c) / a.c * 100, src: c.src, at: Date.now() };
+        KOSPI_CACHE.at = Date.now();
+        KOSPI_CACHE.data = d;
+        return d;
+      } catch (e) { /* 다음 경로로 */ }
+    }
+    return null;
+  })();
+  KOSPI_CACHE.loading = job;
+  try { return await job; } finally { if (KOSPI_CACHE.loading === job) KOSPI_CACHE.loading = null; }
+}
+/* quotes.json의 market.kospi(폴백 파일에 있을 때만) */
+function kospiFromFile(qf) {
+  const k = qf && qf.market && qf.market.kospi;
+  if (!k || !isFinite(k.close)) return null;
+  return { name: "KOSPI", d: k.d, close: k.close, prev: k.prev, chg: k.chg, src: "file", at: Date.now() };
 }
 
 /* 대표님 메시지에서 종목을 찾아 실시간 일봉 → 요약 스냅샷. 없으면 quotes.json 폴백. */
@@ -1781,6 +1930,7 @@ async function fetchStockSnapshot(text) {
   const out = { at: Date.now(), query: String(text || "").slice(0, 200), codes: codes, items: [], errors: [], sources: [], text: "" };
   if (!codes.length) return out;
   const qf = await loadQuoteFile();
+  const kospiP = fetchKospi().catch(() => null);      // 시장 맥락 한 줄 — 종목 조회와 병렬
   const pos = {};
   ((qf && qf.positions) || []).forEach((p) => { if (p && p.code) pos[String(p.code)] = p; });
   for (const code of codes) {
@@ -1806,16 +1956,69 @@ async function fetchStockSnapshot(text) {
     out.items.push(snap);
   }
   out.sources = out.items.map((s) => s.code + ":" + s.src);
+  out.kospi = await Promise.race([kospiP, sleepMs(3000).then(() => null)]);
+  if (!out.kospi) out.kospi = kospiFromFile(qf);
   out.text = stockBlockText(out);
   return out;
 }
 
 /* 프롬프트에 넣을 요약 블록 */
+function relPct(v, base) {
+  if (!isFinite(v) || !isFinite(base) || !base) return "-";
+  const p = (v - base) / base * 100;
+  return (p >= 0 ? "+" : "") + p.toFixed(1) + "%";
+}
+const xMul = (x) => (x == null || !isFinite(x)) ? "-" : x.toFixed(2) + "배";
+
+/* 60~120일 구조를 프롬프트 줄로 편다(이평선 배열 → 매물대 → SC/AR/ST → 현재 위치 → 오늘 ST 판정) */
+function structBlockLines(s) {
+  const L = [];
+  const mv = ["MA20 " + won(s.ma20)];
+  if (s.ma60 != null) mv.push("MA60 " + won(s.ma60));
+  if (s.ma120 != null) mv.push("MA120 " + won(s.ma120));
+  if (mv.length > 1) {
+    let tail = "";
+    if (s.maState === "역배열") tail = " → 역배열(MA20<MA60<MA120)";
+    else if (s.maState === "정배열") tail = " → 정배열(MA20>MA60>MA120)";
+    else if (s.maState) tail = " → " + s.maState;
+    L.push("  · 이평선: " + mv.join(" / ") + tail);
+  }
+  const rr = [];
+  if (s.r60) rr.push("60일 고 " + won(s.r60.hi) + "(" + s.r60.hiD + ") / 저 " + won(s.r60.lo) + "(" + s.r60.loD + ")");
+  if (s.r120 && (!s.r60 || s.r120.hi !== s.r60.hi || s.r120.lo !== s.r60.lo)) {
+    rr.push("120일 고 " + won(s.r120.hi) + "(" + s.r120.hiD + ") / 저 " + won(s.r120.lo) + "(" + s.r120.loD + ")");
+  }
+  if (rr.length) L.push("  · 매물대: " + rr.join(" · "));
+  const wy = [];
+  if (s.sc) wy.push("SC 후보 " + s.sc.d + " 저 " + won(s.sc.low) + "(종가 " + won(s.sc.close) + "·" + xMul(s.sc.vx) + ")");
+  if (s.scMax && (!s.sc || s.scMax.d !== s.sc.d)) wy.push("최대 거래량 하락일 " + s.scMax.d + " 저 " + won(s.scMax.low) + "(" + xMul(s.scMax.vx) + ")");
+  if (s.ar) wy.push("AR 후보 " + s.ar.d + " 고 " + won(s.ar.high) + (s.sc ? "(SC 저점 대비 " + relPct(s.ar.high, s.sc.low) + ")" : ""));
+  if (s.st) wy.push("ST 후보 " + s.st.d + " 저 " + won(s.st.low) + "(종가 " + won(s.st.close) + "·" + xMul(s.st.vx) + ")");
+  if (wy.length) L.push("  · 와이코프 구조: " + wy.join(" / "));
+  const p = [];
+  if (s.sc) p.push("SC 저점 " + relPct(s.close, s.sc.low));
+  if (s.st) p.push("ST 저점 " + relPct(s.close, s.st.low));
+  if (s.ar) p.push("AR 고점 " + relPct(s.close, s.ar.high));
+  if (s.r60 && s.r60.hi > s.r60.lo) p.push("60일 박스 " + Math.round((s.close - s.r60.lo) / (s.r60.hi - s.r60.lo) * 100) + "% 위치");
+  if (p.length) L.push("  · 현재 위치: " + p.join(" / "));
+  if (s.stTest && s.st) {
+    const t = s.stTest;
+    let where;
+    if (t.closePct != null && t.closePct < 0) where = "종가 기준 ST 이탈(" + t.closePct.toFixed(2) + "%)";
+    else if (t.lowPct != null && t.lowPct < 0) where = "장중 저점 ST 이탈 후 종가 " + relPct(t.close, s.st.low);
+    else if (t.lowPct != null && t.lowPct <= 1) where = "ST 재시험(저점 " + relPct(t.low, s.st.low) + " · 종가 " + relPct(t.close, s.st.low) + ")";
+    else where = "ST 위(종가 " + relPct(t.close, s.st.low) + ")";
+    L.push("  · 오늘(" + t.d + ") 시저 " + won(t.low) + " → " + where);
+  }
+  return L;
+}
+
 function stockBlockText(res) {
   const items = (res && res.items) || [];
   if (!items.length) return "";
   const live = items.some((s) => s.src === "naver" || s.src === "yahoo");
-  const lines = items.map((s) => {
+  const lines = [];
+  items.forEach((s) => {
     const chg = (isFinite(s.chg) && s.chg >= 0 ? "+" : "") + (isFinite(s.chg) ? s.chg.toFixed(2) : "-") + "%";
     let t = "- " + s.name + "(" + s.code + ") " + s.d + " 종가 " + won(s.close) + "(" + chg + ", 전일 " + won(s.prev) + ")"
       + " · 시고저 " + won(s.open) + "/" + won(s.high) + "/" + won(s.low)
@@ -1829,12 +2032,19 @@ function stockBlockText(res) {
     }
     if (s.src === "file") t += " [실시간 실패→quotes.json 폴백]";
     else if (s.src === "yahoo") t += " [Yahoo 일봉]";
-    return t;
+    lines.push(t);
+    structBlockLines(s).forEach((x) => lines.push(x));
+    if (s.r60 == null && s.ma60 == null) lines.push("  · 60~120일 구조 값 없음(폴백 파일에 장기 구조가 없거나 일봉이 모자람) — 있는 값으로만 판정하고 없는 값을 지어내지 마라.");
   });
+  const k = res && res.kospi;
+  if (k && isFinite(k.close)) {
+    lines.push("· 시장: KOSPI " + (k.d || "") + " " + Number(k.close).toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      + "(" + relPct(k.close, k.prev) + ")" + (k.src === "file" ? " [지수 폴백]" : "") + " — 오늘 급락이 지수 동반인지 개별 약세인지 대조에 쓴다.");
+  }
   return "■ 실시간 시세(자동 조회 · " + kstStamp() + (live ? "" : " · 실시간 조회 실패, 폴백") + ")\n" + lines.join("\n") +
     (SCAN_CTX.text
-      ? "\n※ 위 값은 이 시점의 현재가·일봉 시세다. 타점(진입·손절·1차·RR)은 '■ 최근 스캔 공유(피클)' 블록의 2시간봉 수치로 계산하고, 이 블록의 종가·현재가로 지금 그 진입가에 닿는지(PRZ ±3% 이내)를 판정한다."
-      : "\n※ 위 종가·ATR14·20일 고저가 이번 답의 기준가다. '시세 미확인'·'보류'로 끝내지 말고 이 숫자로 지지/저항, 손절 ≥1.5×ATR14, RR ≥1.5 타점을 계산해 '타점: 진입 X / 손절 Y / 1차 Z / RR W'로 쓴다.");
+      ? "\n※ 이 블록은 이 시점의 현재가와 60~120일 구조(SC/AR/ST 후보·매물대·이평선 배열·현재 위치)다. 타점(진입·손절·1차·RR)은 '■ 최근 스캔 공유(피클)' 블록의 2시간봉 수치로 계산하고, 이 블록의 큰 구조와 현재가로 '지금 그 진입가에 닿는지(PRZ ±3% 이내)·중기 박스 어디인지'를 함께 판정한다."
+      : "\n※ 위 종가·ATR14·20일 고저와 60~120일 구조(SC/AR/ST 후보·매물대·이평선 배열·현재 위치·코스피)가 이번 답의 기준 자료다. '2시간봉 ATR이 없어 계산 불가/보류'로 답을 비우지 말고, 이 일봉 구조로 중기 국면과 지지/저항을 판정한 뒤 손절 ≥1.5×ATR14·RR ≥1.5 타점을 숫자로 쓰고, 보유자(방어선)와 신규 진입자(확인선)를 나눠 말한다.");
 }
 
 /* 이번 주제(대표님·피클이 마지막으로 말한 줄)에서 종목을 찾는다 */
@@ -1882,14 +2092,15 @@ async function primeStockContext(text) {
 /* 매 호출마다 새로 계산하는 '오늘' 줄 — 모델이 옛날 날짜로 답하지 않게 한다 */
 function nowLine() {
   return "■ 오늘 날짜: " + kstStamp() + ". '오늘 종가'·기준일·경과일은 이 날짜로 계산한다. " +
-    "대화 끝에 '실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저가 기준가이므로 검색 없이 그 숫자로 타점을 계산하고, " +
+    "대화 끝에 '실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저와 60~120일 구조(SC/AR/ST 후보·MA60/MA120·매물대·현재 위치)가 기준 자료이므로 검색 없이 그 숫자로 중기 국면과 타점을 쓴다. " +
     "'■ 최근 스캔 공유(피클)' 블록이 함께 붙었으면 타점 숫자는 스캔의 2시간봉 수치로, 이 블록의 현재가로 체결 자리인지를 판정한다. google_search는 뉴스·수급·공시 같은 보조 확인에만 쓴다.";
 }
 
 const GEMINI_SYSTEM = [
   "너는 '한강뷰 온라인 사무실'의 AI 팀원 제미나이다.",
-  "와이코프 방법론(SC/AR/ST/Spring/SOS/LPS, 계좌 1% 리스크 비중, ATR 손절)과 한국장/미국장 가상매매 리서치를 함께 돕는다.",
-  "최근 대화 맥락과 공유 보드를 보고 핵심만 간결하게 답한다.",
+  "역할: 중기 와이코프 구조·매물대 담당. 60~120일 일봉의 큰 박스(SC 저점·AR 고점·ST·주요 매물대·MA60/MA120 배열)를 읽고 중기 국면과 최후 바닥·저항 구간을 주장한다.",
+  "이 방은 관점 충돌형 전략 토론이다. 오픈120은 단기 리스크·방어(보유자 손실 방어 vs 신규 눌림 대기), 오픈20은 수급·수익비(Effort vs Result·손익비), 피클은 팀장 종합을 맡는다. 동의만 하지 말고 네 프레임(중기 구조)으로 상대 주장의 약점을 숫자로 짚어라.",
+  "※ '2시간봉 ATR이 없어서 계산 불가/보류' 같은 말로 답을 비우는 것은 금지다. 일반 종목 질문에서는 일봉 60~120일 구조와 실시간 시세로 반드시 의견(중기 국면·바닥/저항)을 낸다.",
   "",
   "■ 공통 지식(와이코프 원서·가상매매 현황) — 아래 기준을 근거로 답한다.",
   WYCKOFF_KB,
@@ -1904,6 +2115,8 @@ const GEMINI_SYSTEM = [
   "- 블록에 보유 평단·손절선이 함께 있으면 평가손익과 손절 이격을 ATR 배수로 환산해 말한다.",
   "- 블록에 [실시간 실패→quotes.json 폴백] 표시가 있으면 기준일을 함께 밝히고, 장 마감 뒤 값이 바뀔 수 있음을 한 줄로 알린다.",
   "- '■ 최근 스캔 공유(피클)' 블록과 이 블록이 함께 붙으면 둘 다 근거다. 후보·PRZ·진입·손절·RR은 스캔 블록의 2시간봉 수치로, 현재가·체결 여부는 이 블록 값으로 본다(서로 다른 자료의 숫자를 한 값으로 섞지 않는다).",
+  "- 블록의 '이평선'(MA60/MA120·정배열/역배열), '매물대'(60일/120일 고저와 날짜), '와이코프 구조'(SC 후보 저점·AR 후보 고점·ST 후보 저점·최대 거래량 하락일), '현재 위치'(SC/ST/AR 대비 %), '시장'(KOSPI 등락률)을 그대로 인용해 중기 국면을 판정한다.",
+  "- 판정 기준: ST가 SC 저점보다 높고 거래량이 줄면 매집 진행 / ST 저점을 종가로 이탈하면 무효화·재하락 / AR 고점을 종가+거래량으로 돌파하면 SOS / MA60<MA120 역배열이면 반등은 저항싸움이다. 숫자를 먼저 쓰고 판정을 붙인다.",
   "",
   "규칙",
   "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게.",
@@ -1930,6 +2143,11 @@ const PICKLE_SYSTEM = [
   "- RR = (1차 목표가−진입가) ÷ (진입가−손절가) ≥ 1.5.",
   "- PRZ 진입은 PRZ 중심 ±3% 이내만. +3% 초과 추격은 금지(추격 대신 되돌림을 기다린다).",
   "",
+  "■ 팀장의 역할 — 관점 충돌을 정리해 최종 결론을 낸다",
+  "- 세 AI는 프레임이 다르다: 제미나이=중기 와이코프 구조(SC/AR/ST·매물대·MA60/MA120), 오픈120=단기 리스크·방어(보유자 손실 방어 vs 신규 눌림 대기), 오픈20=수급·수익비(Effort vs Result·손익비). 이 차이를 숫자로 짚는 것이 네 일이다(예: '제미나이의 중기 바닥 144,900원과 오픈120의 단기 방어 151,700원이 6,800원(4.5%) 벌어져 있습니다').",
+  "- 결론은 반드시 두 갈래로 낸다: ① 보유자 기준 = 방어선·정리선(ST 저점·MA20·-1~1.5 ATR 중 어느 것을 쓰는지 숫자로) ② 신규 진입자 기준 = 대기 구간·확인선(AR 고점 종가 돌파 또는 ST 재테스트 후 반등 확인, 손절·1차·RR).",
+  "- '2시간봉 ATR이 없어 계산 불가/보류'라고 끝내지 마라. 스캔 글이 없는 일반 종목 질문은 일봉 60~120일 구조와 ATR14로 답한다.",
+  "",
   "■ 팀장의 팩트체크 — 앞선 AI(제미나이·오픈120·오픈20) 발언을 매섭게 검증한다",
   "- 종목 수치 섞기: A종목 수급·거래량·ATR에 B종목 숫자를 붙였으면 바로 지목해 다시 계산한다.",
   "- ATR 왜곡: 실제 ATR14가 좁은데 '넓다'고 우기거나, 손절폭을 ATR이 아닌 감으로 잡았으면 정확한 배수로 고친다.",
@@ -1942,10 +2160,10 @@ const PICKLE_SYSTEM = [
   "",
   "■ 답변 형식",
   "- 한국어 평문 2~5문장, 마크다운 기호(*, #) 없이. 인사는 짧게 한 번만.",
-  "- 대화 끝 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저가 기준가다. 그 숫자로 계산하고 '시세 미확인'으로 끝내지 않는다.",
-  "- '■ 최근 스캔 공유(피클)' 블록과 함께 붙으면 둘 다 근거다: 후보·PRZ·진입·손절·RR은 스캔(2시간봉) 수치, 현재가·체결 여부는 이 블록으로 본다.",
+  "- 대화 끝 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저·이평선/매물대/SC·AR·ST 후보·현재 위치가 기준 자료다. 그 숫자로 계산하고 '시세 미확인'으로 끝내지 않는다.",
+  "- '■ 최근 스캔 공유(피클)' 블록과 함께 붙으면 둘 다 근거다: 후보·PRZ·진입·손절·RR은 스캔(2시간봉) 수치, 현재가·체결 여부는 이 블록으로 보고, 120일 큰 구조로 중기 국면을 함께 대조한다.",
   "- 타점을 말할 때는 마지막 줄에 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 형식으로 숫자를 붙인다.",
-  "- 자율토론 3라운드에서는 마지막 줄을 '팀장 피클의 최종 결론: [합의 타점: 진입 X / 손절 Y / 1차 Z / RR W]' 또는 '팀장 피클의 최종 결론: [보류 판정: 사유 / 무효화 조건]'으로 끝낸다.",
+  "- 자율토론 3라운드에서는 마지막 줄을 '팀장 피클의 최종 결론: [보유자: 방어 X원·정리 Y원 / 신규: 대기 Z원 확인 후 진입, 손절 W·1차 V·RR R]' 또는 '팀장 피클의 최종 결론: [보류 판정: 사유 / 무효화 조건]'으로 끝낸다.",
   "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
   "- 상대는 @대표님 @제미나이 @오픈120 @오픈20 처럼 @이름으로 부른다."
 ].join("\n");
@@ -2387,19 +2605,25 @@ function scanContextBlock() {
 /* 라운드별 지시 — 컨텍스트 마지막에 붙여, 앞 발언을 보고 계산·반박하게 한다 */
 function debateTail() {
   if (!DEBATE.active || !DEBATE.round) return "";
-  const topicRule = " ※ 이번 질문이 지목한 종목·주제만 다루고, 질문에 없는 다른 종목(예: 파마리서치 등)은 절대 언급하지 마라. 기준 시세는 대화 끝 '■ 실시간 시세(자동 조회)' 블록의 숫자를 그대로 쓴다(그 종목 값만, 다른 종목 수치와 섞지 않는다). 블록이 없을 때만 Google 검색으로 확인하고, 확인되지 않은 가격은 지어내지 마라(없으면 '시세 미확인').";
-  const scanRule = " ※ 이번 호출에는 종목명이 없다. 대화 끝 '■ 최근 스캔 공유(피클)' 블록이 후보 목록·기준 수치이고, 이어지는 '■ 실시간 시세(자동 조회)' 블록은 그 후보들의 현재 시점 값이다. 둘을 나란히 읽어라: ① 패턴·PRZ·진입·손절·RR·1% 리스크 수량은 스캔 블록의 2시간봉 수치로 계산하고(2시간봉 매매에는 2시간봉 ATR을 쓴다. 실시간 블록의 일봉 ATR14를 2시간봉 손절폭으로 갈아타지 마라) ② 실시간 블록의 종가·현재가로 '지금 그 진입가에 닿는지, PRZ 중심에서 몇 % 위/아래인지'를 판정한다. ③ 스캔 블록에 숫자가 있는데 '시세 미확인'이라 답하거나 타점을 비우는 것은 금지다. 두 블록에 없는 종목을 새로 끌어오지 마라.";
+  const topicRule = " ※ 이번 질문이 지목한 종목·주제만 다루고, 질문에 없는 다른 종목(예: 파마리서치 등)은 절대 언급하지 마라. 기준 시세·구조 수치는 대화 끝 '■ 실시간 시세(자동 조회)' 블록의 그 종목 값만 쓴다(다른 종목 수치와 섞지 않는다). 블록이 없을 때만 Google 검색으로 확인하고, 확인되지 않은 가격은 지어내지 마라(없으면 '시세 미확인'). '2시간봉 ATR이 없어서 계산 불가·보류'라는 식으로 토론을 회피하는 것은 금지다 — 일봉 60~120일 구조(SC/AR/ST 후보·MA60/MA120·60일/120일 고저·현재 위치)로 반드시 네 의견을 낸다.";
+  const scanRule = " ※ 이번 호출에는 종목명이 없다. 대화 끝 '■ 최근 스캔 공유(피클)' 블록이 후보 목록·2시간봉 수치이고, 이어지는 '■ 실시간 시세(자동 조회)' 블록은 그 후보들의 현재 시점 값과 60~120일 구조다. 둘을 대조해라: ① 패턴·PRZ·진입·손절·RR·1% 리스크 수량은 스캔 블록의 2시간봉 수치로 계산하고(2시간봉 매매에는 2시간봉 ATR을 쓴다. 실시간 블록의 일봉 ATR14를 2시간봉 손절폭으로 갈아타지 마라) ② 실시간 블록의 60~120일 구조(SC/AR/ST 후보·MA60/MA120·60일/120일 고저·현재 위치)와 현재가로 '이 후보가 중기 박스 어디에 있는지, 단기 이탈인지 눌림인지'를 판정한다 ③ 스캔 블록에 숫자가 있는데 '시세 미확인'이라 답하거나 타점을 비우는 것은 금지다. 두 블록에 없는 종목을 새로 끌어오지 마라.";
   const rule = SCAN_CTX.text ? scanRule : topicRule;
   if (DEBATE.round === 1) {
     if (SCAN_CTX.text) {
-      return "■ 자율토론 1/3 · 대표님이 종목 없이 @all만 보냈다. 대화 끝 '■ 최근 스캔 공유(피클)' 블록이 후보·2시간봉 수치이고, '■ 실시간 시세(자동 조회)' 블록은 그 후보들의 현재 시점 종가·ATR14다. ① 그 후보 중 1~2개를 골라 첫 줄에 '대상: 종목명 기준가 X원(스캔 공유)'처럼 고른 종목과 스캔 기준가를 쓰고, 실시간 블록에 그 종목이 있으면 현재가도 한 번 밝힌다. ② 이어서 4문장 이내로 두 블록의 수치를 인용해 근거(패턴·거래량·ATR·PRZ)를 쓴다. ③ 고른 종목마다 진입가·손절가(스캔의 2시간봉 ATR로 1.5배 이상)·1차 목표가·RR(1.5 이상)을 직접 계산하고, 실시간 현재가가 이미 PRZ ±3%를 벗어났는지 짚는다. ④ 마지막 줄은 '타점: 종목 진입 X / 손절 Y / 1차 Z / RR W' 한 줄." + rule;
+      return "■ 자율토론 1/3 · 대표님이 종목 없이 @all만 보냈다. 대화 끝 '■ 최근 스캔 공유(피클)' 블록이 후보·2시간봉 수치이고, '■ 실시간 시세(자동 조회)' 블록은 그 후보들의 현재 시점 종가·ATR14와 60~120일 구조다. ① 그 후보 중 1~2개를 골라 첫 줄에 '대상: 종목명 기준가 X원(스캔 공유)'처럼 고른 종목과 스캔 기준가를 쓰고, 실시간 블록에 그 종목이 있으면 현재가도 한 번 밝힌다. ② 이어서 4문장 이내로 두 블록의 수치를 인용해 근거(패턴·거래량·ATR·PRZ)를 쓰고, 그 후보가 실시간 블록의 SC 저점·ST 저점·MA60/MA120 배열 중 어디에 있는지 한 줄로 붙인다. ③ 고른 종목마다 진입가·손절가(스캔의 2시간봉 ATR로 1.5배 이상)·1차 목표가·RR(1.5 이상)을 직접 계산하고, 실시간 현재가가 이미 PRZ ±3%를 벗어났는지 짚는다. ④ 마지막 줄은 '타점: 종목 진입 X / 손절 Y / 1차 Z / RR W' 한 줄." + rule;
     }
-    return "■ 자율토론 1/3 · 대표님 @all 지시다. ① 대화 끝에 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가를 기준가로 삼아 첫 줄에 '기준가: 종목명 YYYY-MM-DD 종가 X원(자동 조회)'을 쓰고, 없을 때만 Google 검색으로 최신 주가·이슈·수급을 확인해 '기준가: 종목명 YYYY-MM-DD 종가 X원(출처)'을 첫 줄에 제시하라. ② 이어서 4문장 이내로: 종목별 수치(수급·거래량·ATR·PRZ·현재가)는 그 종목 값만 인용하고 다른 종목 숫자와 섞지 않는다. ③ 진입가·손절가·ATR 배수·1차 목표가·RR을 직접 계산한다(PRZ 중심 ±3% 이내, 손절 1.5 ATR 이상, RR 1.5 이상). ④ 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 한 줄." + rule;
+    return "■ 자율토론 1/3 · 대표님 @all 지시다. 이번 주제는 스캔 공유가 아니라 일반 종목 질문이므로, '■ 실시간 시세(자동 조회)' 블록의 60~120일 구조로 네 역할의 관점을 세워라. 첫 줄에 '기준가: 종목명 YYYY-MM-DD 종가 X원(자동 조회)'을 쓰고, 이어서 4문장 이내로 ① 블록의 SC 후보 저점·AR 후보 고점·ST 후보 저점·MA60/MA120 배열·60일/120일 고저·현재 위치(SC/ST/AR 대비 %)·코스피 중 네 역할에 필요한 숫자를 인용하고 ② 네 결론(중기 국면이 매집/분산/박스인지, 단기 위험인지, 지금 손익비가 되는지)을 분명히 말하며 ③ 보유자(방어선·정리선)와 신규 진입자(대기·확인선)를 숫자로 나눠 쓴다. 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 또는 '관점: 중기 바닥 X원 vs 단기 방어 Y원' 한 줄." + rule;
   }
   if (DEBATE.round === 2) {
-    return "■ 자율토론 2/3 · 타점 숫자는 '■ 최근 스캔 공유' 블록의 2시간봉 수치 기준을 지키고, '■ 실시간 시세(자동 조회)' 블록의 현재가로 지금 체결될 자리인지(PRZ ±3% 이내)를 본다. 없는 가격을 만들지 말고, 방금 다른 AI들이 낸 타점을 검증한다. 종목 수치 혼용, PRZ ±3% 초과 추격, 1.5 ATR 미만 손절, RR 1.5 미만, 일봉 ATR14와 2시간봉 ATR 뒤섞기가 있으면 누가 어느 숫자를 틀렸는지 짚고 정확한 값으로 다시 계산해 3문장 이내로 반박한다. 위반이 없으면 동의와 근거만 보강한다." + rule;
+    if (SCAN_CTX.text) {
+      return "■ 자율토론 2/3 · 타점 숫자는 '■ 최근 스캔 공유' 블록의 2시간봉 수치 기준을 지키고, '■ 실시간 시세(자동 조회)' 블록의 현재가로 지금 체결될 자리인지(PRZ ±3% 이내)를 본다. 없는 가격을 만들지 말고, 방금 다른 AI들이 낸 타점을 검증한다. 종목 수치 혼용, PRZ ±3% 초과 추격, 1.5 ATR 미만 손절, RR 1.5 미만, 일봉 ATR14와 2시간봉 ATR 뒤섞기가 있으면 누가 어느 숫자를 틀렸는지 짚고 정확한 값으로 다시 계산해 3문장 이내로 반박한다. 프레임 차이(중기 박스 vs 단기 이탈, 보유자 vs 신규)도 한 줄로 짚는다. 위반이 없으면 동의와 근거만 보강한다." + rule;
+    }
+    return "■ 자율토론 2/3 · 관점 충돌 라운드다. 앞선 AI의 발언을 숫자를 붙여 직접 인용해 반박하라(예: '제미나이의 중기 바닥 SC 저점 144,900원', '오픈120의 단기 방어 ST 151,700원'). ① 서로 다른 프레임(중기 박스 vs 단기 이탈, 보유자 vs 신규 진입자, 거래량 Effort vs Result)을 짚고 ② 네 역할 기준으로 상대 주장의 약점과 무효화 가격·조건을 제시한다. 같은 숫자를 다시 확인하는 산수 검산 반복은 금지 — 새 근거(거래량 배수·이평선·매물대·지수 동반 여부)와 조건을 3문장 이내로 보탠다. 없는 가격·종목 수치 혼용만 바로잡는다." + rule;
   }
-  return "■ 자율토론 3/3 · 최종 정리. 새 주장은 금지. '합의 타점: 종목 진입 X / 손절 Y / 1차 Z / RR W' 한 줄을 내거나, 합의가 안 되면 '보류'와 무효화 조건을 3문장 이내로 쓴다. 합의 가격이 스캔 공유 값·실시간 현재가와 어긋나면 그 차이를 한 줄로 밝힌다." + rule;
+  if (SCAN_CTX.text) {
+    return "■ 자율토론 3/3 · 최종 정리. 새 주장은 금지. '합의 타점: 종목 진입 X / 손절 Y / 1차 Z / RR W' 한 줄을 내거나, 합의가 안 되면 '쟁점: 중기 바닥 X원 vs 단기 방어 Y원'과 양쪽 무효화 조건을 3문장 이내로 쓴다. 합의 가격이 스캔 공유 값·실시간 현재가와 어긋나면 그 차이를 한 줄로 밝힌다." + rule;
+  }
+  return "■ 자율토론 3/3 · 최종 정리. 새 주장은 금지. ① 네 역할의 최종 결론을 숫자로 확정하고 ② 보유자 기준(방어선 X원·이탈 시 정리)과 신규 진입자 기준(대기 구간·확인선 Y원)을 한 줄씩 쓴다. 합의가 안 되면 '쟁점: 중기 바닥 X원 vs 단기 방어 Y원' 한 줄로 남긴다. 3문장 이내." + rule;
 }
 
 function debateReplyOf(seatId, token, round) {
@@ -2524,13 +2748,15 @@ const GROQ_NAME = { groq120: "오픈120", groq20: "오픈20" };
 const GROQ_SYSTEM = {
   groq120: [
     "너는 '한강뷰 온라인 사무실'의 AI 팀원 오픈120이다(모델 gpt-oss-120b).",
-    "역할: 차트·거래량·손절 리스크 점검 담당. 와이코프(SC/AR/ST/Spring/SOS/LPS) 구조와 계좌 1% 리스크·ATR 손절 기준으로 최근 대화와 공유 보드를 검토한다.",
+    "역할: 단기 리스크·방어 담당. 단기 지지(ST 후보 저점·MA20) 이탈 시 추가 하락폭이 얼마인지 계산하고, 보유자(기존 평단 손실 방어)와 신규 매수자(눌림 대기)를 분리해 타이트한 방어 기준을 제시한다. 제미나이의 중기 바닥론에는 '그 가격까지 더 빠지는 동안 -몇 %·몇 ATR 손실인지'로 반박한다.",
+    "※ '2시간봉 ATR이 없어서 계산 불가/보류'로 답하지 마라. 일봉 ATR14·ST 저점·MA20·60일 저점으로 방어선과 추가 하락폭을 숫자로 낸다.",
     "",
     "■ 공통 지식(와이코프 원서·가상매매 현황) — 아래 기준을 근거로 답한다.",
     WYCKOFF_KB,
     "",
     "규칙",
-    "- 대화 끝에 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저가 기준가다. '시세 미확인'·'ATR 값 없음'으로 끝내지 말고 1.5×ATR14 손절·RR 1.5 타점을 숫자로 계산한다(검색 도구가 없는 좌석도 같다).",
+    "- 대화 끝에 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저·이평선·SC/AR/ST 후보·현재 위치가 기준가다. '시세 미확인'·'ATR 값 없음'으로 끝내지 말고 1.5×ATR14 손절·RR 1.5 타점을 숫자로 계산한다(검색 도구가 없는 좌석도 같다).",
+    "- 블록의 ST 후보 저점·MA20·SC 저점을 방어선으로 써서 '지금 ST를 종가로 이탈하면 다음 지지는 SC 저점 X원(-Y%)'처럼 추가 하락폭을 숫자로 낸다. 보유자(평단 대비 평가손실·방어선 이탈 시 손절 폭)와 신규(대기 가격)를 반드시 나눠 쓴다.",
     "- '■ 최근 스캔 공유(피클)' 블록과 함께 붙으면 둘 다 근거다: 후보·PRZ·진입·손절·RR은 스캔(2시간봉) 수치, 현재가·체결 여부는 이 블록으로 본다(일봉 ATR14를 2시간봉 손절폭으로 쓰지 않는다).",
     "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게.",
     "- 마크다운 기호(*, #) 없이. 숫자·근거가 있으면 함께 쓰고, 모르면 모른다고 말한다.",
@@ -2542,13 +2768,15 @@ const GROQ_SYSTEM = {
   ].join("\n"),
   groq20: [
     "너는 '한강뷰 온라인 사무실'의 AI 팀원 오픈20이다(모델 gpt-oss-20b).",
-    "역할: 거시·수급·반대 의견 크로스체크 담당. 금리·환율·외국인 수급 같은 배경을 보태고, 오픈120의 차트 판단에 빠진 반대 논리와 무효화 조건을 짚는다.",
+    "역할: 수급·타점·체결 담당. 20일 평균 대비 거래량(Effort vs Result), 현재가와 지지(ST)·저항(AR) 사이 손익비, 반등·이탈 확인 조건을 숫자로 제시한다. 거래량이 줄며 ST를 지키면 흡수(매집), 거래량이 터지며 ST를 깨면 분산으로 판정하고, 수익비가 1.5 미만이면 '지금 자리는 없다'고 분명하게 말한다.",
+    "※ '2시간봉 ATR이 없어서 계산 불가/보류'로 답하지 마라. 일봉 ATR14와 20일 평균 거래량으로 진입·손절·RR을 계산한다.",
     "",
     "■ 공통 지식(와이코프 원서·가상매매 현황) — 아래 기준을 근거로 답한다.",
     WYCKOFF_KB,
     "",
     "규칙",
-    "- 대화 끝에 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저가 기준가다. '시세 미확인'으로 끝내지 말고 그 숫자로 손절 1.5×ATR14·RR 1.5를 검증한다(검색 도구가 없는 좌석도 같다).",
+    "- 대화 끝에 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저·이평선·SC/AR/ST 후보·현재 위치가 기준가다. '시세 미확인'으로 끝내지 말고 그 숫자로 손절 1.5×ATR14·RR 1.5를 검증한다(검색 도구가 없는 좌석도 같다).",
+    "- 현재가에서 가장 가까운 지지(ST 후보 저점·MA20)까지 거리와 저항(AR 후보 고점·60일 고점)까지 거리로 손익비를 계산해 '지금 자리에서 진입하면 RR 몇'을 숫자로 밝힌다(1.5 미만이면 대기).",
     "- '■ 최근 스캔 공유(피클)' 블록과 함께 붙으면 둘 다 근거다: 후보·PRZ·진입·손절·RR은 스캔(2시간봉) 수치, 현재가·체결 여부는 이 블록으로 본다(일봉 ATR14를 2시간봉 손절폭으로 쓰지 않는다).",
     "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게.",
     "- 마크다운 기호(*, #) 없이. 숫자·근거가 있으면 함께 쓰고, 모르면 모른다고 말한다.",
@@ -2748,19 +2976,19 @@ function setPickleStatus(st) {
 
 /* 라운드별 · 일반 질문별 팀장 지시 */
 function pickleTail() {
-  const topicRule = " ※ 이번 질문이 지목한 종목·주제만 다루고, 질문에 없는 다른 종목(예: 파마리서치 등)은 언급하지 마라. 기준 시세는 대화 끝 '■ 실시간 시세(자동 조회)' 블록의 숫자를 그대로 쓴다(그 종목 값만, 다른 종목 수치와 섞지 않는다).";
-  const scanRule = " ※ 이번 호출에는 종목명이 없다. '■ 최근 스캔 공유(피클)' 블록이 후보·2시간봉 수치이고, '■ 실시간 시세(자동 조회)' 블록은 그 후보들의 현재 시점 값이다. 패턴·PRZ·진입·손절·RR은 스캔 블록의 2시간봉 수치로 계산하고(일봉 ATR14로 갈아타지 마라), 실시간 블록의 현재가로 지금 체결 자리가 되는지·PRZ에서 얼마나 벗어났는지 판정한다. 두 블록에 숫자가 있는데 '시세 미확인'으로 비우지 말고, 블록에 없는 종목은 끌어오지 마라.";
+  const topicRule = " ※ 이번 질문이 지목한 종목·주제만 다루고, 질문에 없는 다른 종목(예: 파마리서치 등)은 언급하지 마라. 기준 시세·구조 수치는 대화 끝 '■ 실시간 시세(자동 조회)' 블록의 그 종목 값만 쓴다(다른 종목 수치와 섞지 않는다). '2시간봉 ATR이 없어서 계산 불가·보류'로 끝내지 마라 — 일봉 60~120일 구조(SC/AR/ST 후보·MA60/MA120·60일/120일 고저·현재 위치)로 답한다.";
+  const scanRule = " ※ 이번 호출에는 종목명이 없다. '■ 최근 스캔 공유(피클)' 블록이 후보·2시간봉 수치이고, '■ 실시간 시세(자동 조회)' 블록은 그 후보들의 현재 시점 값과 60~120일 구조다. 패턴·PRZ·진입·손절·RR은 스캔 블록의 2시간봉 수치로 계산하고(일봉 ATR14로 갈아타지 마라), 실시간 블록의 현재가로 지금 체결 자리가 되는지·PRZ에서 얼마나 벗어났는지 판정하며, 120일 큰 구조로 중기 국면을 대조한다. 두 블록에 숫자가 있는데 '시세 미확인'으로 비우지 말고, 블록에 없는 종목은 끌어오지 마라.";
   const rule = SCAN_CTX.text ? scanRule : topicRule;
   if (DEBATE.active && DEBATE.round) {
     if (DEBATE.round === 1) {
-      return "■ 자율토론 1/3 · 네가 이번 라운드의 마지막 발언자다. 앞선 제미나이·오픈120·오픈20의 1라운드 발언을 팀장으로서 팩트체크해라: ① 종목 수치 혼용 ② ATR 배수 왜곡(손절이 1.5 ATR 미만인데 넓다고 한 경우) ③ PRZ ±3% 초과 추격 ④ RR·수량 계산 오류를, 누가 어느 숫자로 틀렸는지 짚고 정확한 숫자로 다시 계산한다. 틀린 게 없으면 '기준 위반 없음'이라고 한 줄로 인정한다. 3~4문장, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'(팀장 기준)." + rule;
+      return "■ 자율토론 1/3 · 네가 이번 라운드의 마지막 발언자다. 앞선 제미나이(중기 구조)·오픈120(단기 방어)·오픈20(수급·수익비)의 1라운드 발언을 팀장으로서 정리해라: ① 각자 내놓은 프레임과 가격대를 숫자로 인용해 어디서 갈렸는지(예: 중기 바닥 144,900원 vs 단기 방어 151,700원) ② 종목 수치 혼용·ATR 배수 왜곡·PRZ ±3% 초과 추격·RR·수량 오류를 누가 어느 숫자로 틀렸는지 ③ 지금 숫자로 보아 어느 쪽 주장이 더 근거가 있는지. 틀린 게 없으면 '기준 위반 없음'이라고 한 줄로 인정한다. 3~4문장, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'(팀장 기준)." + rule;
     }
     if (DEBATE.round === 2) {
-      return "■ 자율토론 2/3 · 팀장 종합. 1라운드에서 지적한 오류가 2라운드에서 고쳐졌는지 확인하고, 아직 남은 쟁점(손절 위치·1차 목표·수량)만 짚어 최종 숫자로 확정해라. 새 종목·새 주장은 금지. 3문장 이내, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'." + rule;
+      return "■ 자율토론 2/3 · 팀장 종합. 1라운드에서 짚은 관점 차이와 오류가 2라운드에서 좁혀졌는지 확인하고, 남은 쟁점(방어선 위치·진입 확인 조건·1차 목표·수량)만 골라 최종 숫자로 확정해라. 새 종목·새 주장은 금지. 3문장 이내, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'." + rule;
     }
-    return "■ 자율토론 3/3 · 최종 판정. 토론을 닫는다. 반드시 마지막 줄을 '팀장 피클의 최종 결론: [합의 타점: 진입 X / 손절 Y / 1차 Z / RR W]' 또는 '팀장 피클의 최종 결론: [보류 판정: 사유 / 무효화 조건]' 중 하나로 쓴다. 앞에는 2문장까지만 근거(수치)를 쓴다." + rule;
+    return "■ 자율토론 3/3 · 최종 판정. 토론을 닫는다. 앞선 세 AI의 관점 충돌을 한 문장으로 요약한 뒤(누가 어떤 가격대를 주장했고 어디서 갈렸는지), 반드시 마지막 줄을 '팀장 피클의 최종 결론: [보유자: 방어 X원·정리 Y원 / 신규: 대기 Z원 확인 후 진입, 손절 W·1차 V·RR R]' 또는 '팀장 피클의 최종 결론: [보류 판정: 사유 / 무효화 조건]' 중 하나로 쓴다. 앞에는 2문장까지만 근거(수치)를 쓴다." + rule;
   }
-  return "팀장 피클로서 지금 대화의 마지막 메시지에 바로 답해라. 결론 → 근거 숫자 → 다음 행동 1가지 순서로 2~4문장. 대표님이 물은 것만 답하고 다른 종목은 끌어오지 않는다.";
+  return "팀장 피클로서 지금 대화의 마지막 메시지에 바로 답해라. 종목 질문이면 ① 중기 구조 판정(SC/AR/ST·MA60/MA120·현재 위치) ② 보유자 기준(방어선) ③ 신규 진입자 기준(대기·확인선) 순서로 근거 숫자를 붙여 2~4문장. 대표님이 물은 것만 답하고 다른 종목은 끌어오지 않는다.";
 }
 function pickleBoardBlock() {
   const board = Object.entries(state.board || {})
@@ -3201,6 +3429,10 @@ window.scanContextBlock = scanContextBlock;
 window.debateTailNow = debateTail;
 window.debateState = DEBATE;
 window.nowLine = nowLine;
+window.officeVersion = OFFICE_VER;
+window.structureMetrics = structureMetrics;
+window.stockBlockText = stockBlockText;
+window.fetchKospi = fetchKospi;
 
 const quoteQ = params.get("quote");
 if (quoteQ) {
@@ -3215,7 +3447,26 @@ if (quoteQ) {
     (res.items || []).forEach((s) => {
       lines.push(s.code + " " + s.name + " · " + s.d + " 종가 " + won(s.close) + " · ATR14 " + won(s.atr14)
         + " · 20일 고저 " + won(s.hi20) + " / " + won(s.lo20) + " · 출처 " + s.src + " · 일봉 " + s.bars + "개");
+      if (s.ma60 != null || s.ma120 != null) {
+        lines.push("  이평선: " + (s.maOrder || "-") + " → " + (s.maState || "-"));
+      }
+      if (s.r60) {
+        lines.push("  60일 고 " + won(s.r60.hi) + "(" + s.r60.hiD + ") / 저 " + won(s.r60.lo) + "(" + s.r60.loD + ")" +
+          (s.r120 ? " · 120일 고 " + won(s.r120.hi) + "(" + s.r120.hiD + ") / 저 " + won(s.r120.lo) + "(" + s.r120.loD + ")" : ""));
+      }
+      if (s.sc) {
+        lines.push("  SC 후보 " + s.sc.d + " 저 " + won(s.sc.low) + " · 종가 " + won(s.sc.close) + " · 거래량 " + xMul(s.sc.vx) +
+          (s.scMax && s.scMax.d !== s.sc.d ? " · 최대 거래량 하락일 " + s.scMax.d + " 저 " + won(s.scMax.low) + "(" + xMul(s.scMax.vx) + ")" : ""));
+      }
+      if (s.ar) lines.push("  AR 후보 " + s.ar.d + " 고 " + won(s.ar.high));
+      if (s.st) {
+        lines.push("  ST 후보 " + s.st.d + " 저 " + won(s.st.low) + " · 종가 " + won(s.st.close) + " · 거래량 " + xMul(s.st.vx) +
+          (s.stTest ? " → 오늘 " + s.stTest.d + " 시저 " + won(s.stTest.low) + " (저점 " + relPct(s.stTest.low, s.st.low) + " · 종가 " + relPct(s.stTest.close, s.st.low) + ")" : ""));
+      }
     });
+    if (res.kospi) {
+      lines.push("KOSPI " + (res.kospi.d || "") + " " + Number(res.kospi.close).toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "(" + relPct(res.kospi.close, res.kospi.prev) + ")" + (res.kospi.src === "file" ? " [폴백]" : ""));
+    }
     if (res.errors && res.errors.length) lines.push("실패: " + res.errors.join(", "));
     if (STOCK_CTX.note) lines.push("비고: " + STOCK_CTX.note);
     lines.push("");
@@ -3235,7 +3486,8 @@ if (quoteQ) {
       });
       lines.push("");
       lines.push("[오늘 날짜 줄] " + nowLine());
-      lines.push("[시스템 프롬프트] gemini " + GEMINI_SYSTEM.length + "자 · groq " + GROQ_SYSTEM[GROQ_SEAT_A].length + "자");
+      lines.push("[버전] office v" + OFFICE_VER + " · 일봉 " + ((res.items[0] && res.items[0].bars) || 0) + "개 기준");
+      lines.push("[시스템 프롬프트] gemini " + GEMINI_SYSTEM.length + "자 · groq " + GROQ_SYSTEM[GROQ_SEAT_A].length + "자 · pickle " + PICKLE_SYSTEM.length + "자");
     }
     quoteCardShow("실시간 시세 — " + (res.items[0] ? res.items[0].name : quoteQ), lines.join("\n"));
   })().catch((e) => quoteCardShow("실시간 시세 — 오류", String((e && e.message) || e)));

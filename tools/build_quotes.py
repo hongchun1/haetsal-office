@@ -7,7 +7,7 @@
   python3 tools/build_quotes.py --2h-only  # 네이버 조회 없이 2시간봉 CSV 집계만
 
 데이터 출처
-  1차: 네이버 금융 일봉 60개(fchart.stock.naver.com) — 공식 종가·시고저·거래량
+  1차: 네이버 금융 일봉 120개(fchart.stock.naver.com) — 공식 종가·시고저·거래량
   2차: work/harmonic-trading/data/2h/{code}.csv (2시간봉) → 일봉으로 집계
        · 2시간봉은 15:00~15:30 동시호가가 빠져 있어 종가가 공식 종가와 조금 다를 수 있다.
 
@@ -15,6 +15,11 @@
   n 이름 · d 기준일 · c 종가 · pc 전일 종가 · chg 등락률(%) · o/h/l 시고저
   v 거래량 · vx 거래량 배수(직전 20일 평균 대비) · atr ATR14 · atrp ATR/종가(%)
   hi20/lo20 최근 20일 고점/저점 · ma20 20일 이동평균 · src 출처(naver|2h)
+  bars 일봉 개수 · ma60/ma120 60·120일 이동평균 · maState 정배열/역배열/혼조 · maOrder 배열 문자열
+  r60/r120 60·120일 고저(hi/hiD/lo/loD 날짜 포함)
+  sc SC 후보(대량 하락일 중 최저가: d/low/close/vx) · scMax 최대 거래량 하락일
+  ar AR 후보(SC 이후 반등 고점: d/high) · st ST 후보(최근 20일 지지 테스트 저점)
+  market.kospi 코스피 당일 지수(d/close/prev/chg)
 """
 import argparse
 import concurrent.futures as cf
@@ -37,7 +42,7 @@ OUT = os.path.join(BASE, 'office', 'quotes.json')
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/131.0 Safari/537.36')
 FCHART = ('https://fchart.stock.naver.com/sise.nhn?symbol={code}'
-          '&timeframe=day&count=60&requestType=0')
+          '&timeframe=day&count=120&requestType=0')
 ITEM = re.compile(r'data="(\d{8})\|([\d.]+)\|([\d.]+)\|([\d.]+)\|([\d.]+)\|(\d+)"')
 NAME = re.compile(r'<chartdata[^>]*symbol="(\d{6})"[^>]*name="([^"]*)"')
 
@@ -132,9 +137,88 @@ def metrics(rows, name, src, market=''):
         atr=round(atr, 1), atrp=round(atr / c * 100, 2) if c else 0,
         hi20=round(max(x[2] for x in w20), 2), lo20=round(min(x[3] for x in w20), 2),
         ma20=round(sum(x[4] for x in w20) / len(w20), 1),
+        bars=len(rows),
         src=src,
     )
+    rec.update(structure(rows))
     return rec
+
+
+def ymd(d):
+    return f'{d[:4]}-{d[4:6]}-{d[6:]}'
+
+
+def volx_at(rows, i, n=20):
+    w = rows[max(0, i - n):i]
+    if not w:
+        return None
+    base = sum(x[5] for x in w) / len(w)
+    return (rows[i][5] / base) if base else None
+
+
+def structure(rows):
+    """60~120일 와이코프 구조 — office/index.html의 structureMetrics()와 같은 규칙."""
+    if not rows or len(rows) < 20:
+        return {}
+    out = {}
+    closes = [r[4] for r in rows]
+
+    def ma(n):
+        return sum(closes[-n:]) / n if len(closes) >= n else None
+
+    m20, m60, m120 = ma(20), ma(60), ma(120)
+    if m60 is not None:
+        out['ma60'] = round(m60, 1)
+    if m120 is not None:
+        out['ma120'] = round(m120, 1)
+    if None not in (m20, m60, m120):
+        out['maState'] = '정배열' if (m20 > m60 > m120) else ('역배열' if (m20 < m60 < m120) else '혼조')
+        out['maOrder'] = (f'MA20 {round(m20)} ' + ('> ' if m20 > m60 else '< ') + f'MA60 {round(m60)} ' +
+                          ('> ' if m60 > m120 else '< ') + f'MA120 {round(m120)}')
+
+    def rng(n):
+        w = rows[-min(n, len(rows)):]
+        if len(w) < 2:
+            return None
+        hi = max(w, key=lambda x: x[2])
+        lo = min(w, key=lambda x: x[3])
+        return dict(bars=len(w), hi=hi[2], hiD=ymd(hi[0]), lo=lo[3], loD=ymd(lo[0]))
+
+    out['r60'] = rng(60)
+    out['r120'] = rng(120)
+    last = len(rows) - 1
+    sc = sc_max = None
+    for i in range(max(1, len(rows) - 60), len(rows)):
+        d, o, h, l, c, v = rows[i]
+        if c >= rows[i - 1][4]:
+            continue                                   # 하락일만
+        vx = volx_at(rows, i)
+        item = dict(d=ymd(d), low=l, close=c, vx=round(vx, 2) if vx else None, i=i)
+        if vx is not None and vx >= 1.2:
+            if sc is None or l < sc['low']:
+                sc = item
+        if sc_max is None or v > rows[sc_max['i']][5]:
+            sc_max = item
+    if sc is None:
+        sc = sc_max
+    if sc:
+        out['sc'] = {k: sc[k] for k in ('d', 'low', 'close', 'vx')}
+    if sc_max:
+        out['scMax'] = {k: sc_max[k] for k in ('d', 'low', 'close', 'vx')}
+    if sc and sc['i'] < last:
+        after = rows[sc['i'] + 1:]
+        ar = max(after, key=lambda x: x[2])
+        out['ar'] = dict(d=ymd(ar[0]), high=ar[2])
+    start = max(sc['i'] + 1 if sc else 0, len(rows) - 20)
+    st = None
+    for i in range(start, last):
+        d, o, h, l, c, v = rows[i]
+        if st is None or l < st['low']:
+            vx = volx_at(rows, i)
+            st = dict(d=ymd(d), low=l, close=c, vx=round(vx, 2) if vx else None)
+    if st:
+        out['st'] = st
+    return out
 
 
 def load_universe():
@@ -210,6 +294,13 @@ def main():
             market = json.load(f)
     except Exception:                             # noqa: BLE001
         pass
+    kp = naver_daily('KOSPI', tries=2)            # 코스피 당일 지수(한 줄 맥락)
+    if kp and len(kp[0]) >= 2:
+        rows_k = kp[0]
+        a, b = rows_k[-2], rows_k[-1]
+        if b[4] and a[4]:
+            market['kospi'] = dict(d=ymd(b[0]), close=b[4], prev=a[4],
+                                   chg=round((b[4] - a[4]) / a[4] * 100, 2))
 
     dates = sorted({r['d'] for r in recs.values()})
     out = dict(
