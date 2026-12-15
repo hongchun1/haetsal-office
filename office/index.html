@@ -3153,7 +3153,7 @@ async function callMuse() {
     model: museModelId(),
     messages: [{ role: insRole, content: MUSE_SYSTEM + "\n\n" + nowLine() }].concat(buildMuseMessages()),
     temperature: 0.55,
-    max_tokens: DEBATE.active ? 2200 : 2600
+    max_tokens: DEBATE.active ? 4000 : 4000
   };
   if (provider === "meta") body.reasoning_effort = "low";   // Meta 기본값이 max라 토론에서는 낮춰 응답 지연을 줄인다
   else if (provider === "openrouter") body.reasoning = { effort: "low" };  // OpenRouter 추론 모델 reasoning 토큰 과다 소모 방지
