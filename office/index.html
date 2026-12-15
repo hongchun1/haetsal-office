@@ -1845,8 +1845,9 @@ function stockTopicText() {
   return parts.join("\n").slice(-2500);
 }
 async function primeStockContext(text) {
-  // 스캔 공유를 기준으로 잡은 토론에서는 스캔 수치가 단일 기준이다(중간에 일봉 시세로 갈아타지 않게)
-  if (SCAN_CTX.text) { STOCK_CTX.codes = ""; STOCK_CTX.block = ""; return STOCK_CTX; }
+  // 스캔 공유를 기준으로 잡은 토론에서는 스캔 수치가 단일 기준이다(라운드 중간에 일봉 시세로 갈아타지 않게).
+  // 단 종목을 직접 지목한 호출처럼 text가 넘어온 경우에는 기존처럼 실시간 시세를 붙인다.
+  if (SCAN_CTX.text && text == null) { STOCK_CTX.codes = ""; STOCK_CTX.block = ""; return STOCK_CTX; }
   const src = (text == null) ? stockTopicText() : String(text);
   const codes = detectStocks(src).join(",");
   if (!codes) { STOCK_CTX.codes = ""; STOCK_CTX.block = ""; return STOCK_CTX; }
