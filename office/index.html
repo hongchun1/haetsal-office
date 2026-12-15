@@ -1571,10 +1571,11 @@ const QUOTE_PROXY = "https://r.jina.ai/";
 const QUOTE_TTL = 3 * 60 * 1000;
 const STOCK_CACHE = {};                                   // code -> { at, snap }
 const STOCK_FILE = { at: 0, data: null, loading: null };   // quotes.json
-const STOCK_CTX = { codes: "", block: "", at: 0, snap: null, note: "" };
-/* 종목 없는 '@all' 호출에서 직전 피클 '스캔 공유' 글을 토론 기준 문맥으로 잠아 두는 자리(토론 시작 때 채운다) */
-const SCAN_CTX = { id: null, text: "", at: 0 };
-const SCAN_TTL = 15 * 60 * 1000;
+const STOCK_CTX = { codes: "", block: "", at: 0, snap: null, note: "", pending: null };
+/* 종목 없는 '@all' 호출에서 직전 피클 '스캔 공유' 글을 토론 기준 문맥으로 잡아 두는 자리(토론 시작 때 채운다)
+   · 오전 09시 스캔 글을 오후 15시 토론까지 기억하도록 6시간을 유지하고, 그 글 안의 종목은 현재 시세로 다시 조회한다. */
+const SCAN_CTX = { id: null, text: "", at: 0, quote: null };
+const SCAN_TTL = 6 * 60 * 60 * 1000;        // 6시간 — 오전·오후 장중 내내 직전 스캔 공유를 기억한다
 const SCAN_MAX = 1800;                      // Groq 8K TPM을 지키려고 블록 길이를 자른다
 
 function kstParts(d) {
@@ -1831,7 +1832,9 @@ function stockBlockText(res) {
     return t;
   });
   return "■ 실시간 시세(자동 조회 · " + kstStamp() + (live ? "" : " · 실시간 조회 실패, 폴백") + ")\n" + lines.join("\n") +
-    "\n※ 위 종가·ATR14·20일 고저가 이번 답의 기준가다. '시세 미확인'·'보류'로 끝내지 말고 이 숫자로 지지/저항, 손절 ≥1.5×ATR14, RR ≥1.5 타점을 계산해 '타점: 진입 X / 손절 Y / 1차 Z / RR W'로 쓴다.";
+    (SCAN_CTX.text
+      ? "\n※ 위 값은 이 시점의 현재가·일봉 시세다. 타점(진입·손절·1차·RR)은 '■ 최근 스캔 공유(피클)' 블록의 2시간봉 수치로 계산하고, 이 블록의 종가·현재가로 지금 그 진입가에 닿는지(PRZ ±3% 이내)를 판정한다."
+      : "\n※ 위 종가·ATR14·20일 고저가 이번 답의 기준가다. '시세 미확인'·'보류'로 끝내지 말고 이 숫자로 지지/저항, 손절 ≥1.5×ATR14, RR ≥1.5 타점을 계산해 '타점: 진입 X / 손절 Y / 1차 Z / RR W'로 쓴다.");
 }
 
 /* 이번 주제(대표님·피클이 마지막으로 말한 줄)에서 종목을 찾는다 */
@@ -1845,32 +1848,42 @@ function stockTopicText() {
   return parts.join("\n").slice(-2500);
 }
 async function primeStockContext(text) {
-  // 스캔 공유를 기준으로 잡은 토론에서는 스캔 수치가 단일 기준이다(라운드 중간에 일봉 시세로 갈아타지 않게).
-  // 단 종목을 직접 지목한 호출처럼 text가 넘어온 경우에는 기존처럼 실시간 시세를 붙인다.
-  if (SCAN_CTX.text && text == null) { STOCK_CTX.codes = ""; STOCK_CTX.block = ""; return STOCK_CTX; }
-  const src = (text == null) ? stockTopicText() : String(text);
-  const codes = detectStocks(src).join(",");
-  if (!codes) { STOCK_CTX.codes = ""; STOCK_CTX.block = ""; return STOCK_CTX; }
-  if (STOCK_CTX.codes === codes && (Date.now() - STOCK_CTX.at) < QUOTE_TTL) return STOCK_CTX;
-  try {
+  // 실시간 시세 블록은 주제에 종목이 있으면 그 종목으로, 없으면(종목 없는 @all) 직전 스캔 공유 글의 종목으로 만든다.
+  // 스캔 문맥(SCAN_CTX)과 실시간 시세는 서로 다른 자료이므로 둘 다 프롬프트에 나란히 붙는다.
+  let src = (text == null) ? stockTopicText() : String(text);
+  let codes = detectStocks(src);
+  if (!codes.length && SCAN_CTX.text) { src = SCAN_CTX.text; codes = detectStocks(src); }
+  if (!codes.length) { STOCK_CTX.codes = ""; STOCK_CTX.block = ""; return STOCK_CTX; }
+  const key = codes.join(",");
+  if (STOCK_CTX.codes === key && (Date.now() - STOCK_CTX.at) < QUOTE_TTL) return STOCK_CTX;
+  // 같은 종목 조회가 이미 돌고 있으면(좌석들이 동시에 부를 때) 그 약속을 같이 기다린다
+  if (STOCK_CTX.pending && STOCK_CTX.pending.key === key) return STOCK_CTX.pending.p;
+  const job = (async () => {
     const res = await fetchStockSnapshot(src);
     STOCK_CTX.snap = res;
     STOCK_CTX.block = stockBlockText(res);
-    STOCK_CTX.codes = codes;
+    STOCK_CTX.codes = key;
     STOCK_CTX.at = Date.now();
+    return STOCK_CTX;
+  })();
+  STOCK_CTX.pending = { key: key, p: job };
+  try {
+    return await job;
   } catch (e) {
     STOCK_CTX.block = "";
     STOCK_CTX.codes = "";
     STOCK_CTX.note = String((e && e.message) || e);
+    return STOCK_CTX;
+  } finally {
+    if (STOCK_CTX.pending && STOCK_CTX.pending.p === job) STOCK_CTX.pending = null;
   }
-  return STOCK_CTX;
 }
 
 /* 매 호출마다 새로 계산하는 '오늘' 줄 — 모델이 옛날 날짜로 답하지 않게 한다 */
 function nowLine() {
   return "■ 오늘 날짜: " + kstStamp() + ". '오늘 종가'·기준일·경과일은 이 날짜로 계산한다. " +
     "대화 끝에 '실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저가 기준가이므로 검색 없이 그 숫자로 타점을 계산하고, " +
-    "google_search는 뉴스·수급·공시 같은 보조 확인에만 쓴다.";
+    "'■ 최근 스캔 공유(피클)' 블록이 함께 붙었으면 타점 숫자는 스캔의 2시간봉 수치로, 이 블록의 현재가로 체결 자리인지를 판정한다. google_search는 뉴스·수급·공시 같은 보조 확인에만 쓴다.";
 }
 
 const GEMINI_SYSTEM = [
@@ -1890,6 +1903,7 @@ const GEMINI_SYSTEM = [
   "- 그 블록이 있으면 '시세 미확인'·'보류'·'타점 X'로 끝내지 않는다. 기준가에서 지지(20일 저점·MA20)와 저항(20일 고점)을 잡고, 손절은 1.5×ATR14 이상, RR 1.5 이상이 되도록 진입가를 정해 '타점: 진입 X / 손절 Y / 1차 Z / RR W'를 숫자로 낸다.",
   "- 블록에 보유 평단·손절선이 함께 있으면 평가손익과 손절 이격을 ATR 배수로 환산해 말한다.",
   "- 블록에 [실시간 실패→quotes.json 폴백] 표시가 있으면 기준일을 함께 밝히고, 장 마감 뒤 값이 바뀔 수 있음을 한 줄로 알린다.",
+  "- '■ 최근 스캔 공유(피클)' 블록과 이 블록이 함께 붙으면 둘 다 근거다. 후보·PRZ·진입·손절·RR은 스캔 블록의 2시간봉 수치로, 현재가·체결 여부는 이 블록 값으로 본다(서로 다른 자료의 숫자를 한 값으로 섞지 않는다).",
   "",
   "규칙",
   "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게.",
@@ -1929,6 +1943,7 @@ const PICKLE_SYSTEM = [
   "■ 답변 형식",
   "- 한국어 평문 2~5문장, 마크다운 기호(*, #) 없이. 인사는 짧게 한 번만.",
   "- 대화 끝 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저가 기준가다. 그 숫자로 계산하고 '시세 미확인'으로 끝내지 않는다.",
+  "- '■ 최근 스캔 공유(피클)' 블록과 함께 붙으면 둘 다 근거다: 후보·PRZ·진입·손절·RR은 스캔(2시간봉) 수치, 현재가·체결 여부는 이 블록으로 본다.",
   "- 타점을 말할 때는 마지막 줄에 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 형식으로 숫자를 붙인다.",
   "- 자율토론 3라운드에서는 마지막 줄을 '팀장 피클의 최종 결론: [합의 타점: 진입 X / 손절 Y / 1차 Z / RR W]' 또는 '팀장 피클의 최종 결론: [보류 판정: 사유 / 무효화 조건]'으로 끝낸다.",
   "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
@@ -2307,10 +2322,11 @@ function debateLabel() {
     : "@all을 보내면 제미나이·오픈120·오픈20과 팀장 피클이 최대 3라운드 자율토론(타점 검증)을 해요";
 }
 
-/* ───────────── 종목 없는 '@all' 호출 → 직전 스캔 공유 글을 기준 문맥으로 ─────────────
+/* ───────────── 종목 없는 '@all' 호출 → 직전 스캔 공유 글 + 그 종목의 현재 시세 ─────────────
    · 대표님이 '@all'만 치면 kick 메시지에 종목·가격이 없어 AI들이 '시세 미확인'만 반복했다.
-   · 15분 이내에 피클이 올린 '스캔 공유' 글이 있으면 그 후보·수치를 토론 프롬프트의 기준 자료로 붙인다.
-   · 종목명이 들어간 호출(예: '네이버주가', '파마리서치')은 기존처럼 실시간 시세(injectQuotes) 경로를 그대로 쓴다. */
+   · 6시간(오전 09시 스캔 → 오후 15시 토론까지) 이내에 피클이 올린 '스캔 공유' 글이 있으면 그 후보·수치를 토론 프롬프트의 기준 자료로 붙인다.
+   · 동시에 그 글에 적힌 종목을 detectStocks로 감지해 현재 시점 실시간 시세 블록도 함께 만든다(두 블록 병기).
+   · 종목명이 들어간 호출(예: '네이버주가', '파마리서치')은 기존처럼 그 종목의 실시간 시세 경로를 그대로 쓴다. */
 
 /* 종목명 없이 부른 호출인가(@all · '전체 토론' 등) */
 function bareKickText(last) {
@@ -2327,7 +2343,7 @@ function isScanShareText(text) {
   return t.includes("스캔") && /진입|후보|ATR/.test(t);
 }
 
-/* 15분 이내에 피클이 올린 '스캔 공유' 글 중 가장 최근 것(list는 검증용으로 직접 넘길 수 있다) */
+/* 6시간 이내에 피클이 올린 '스캔 공유' 글 중 가장 최근 것(list는 검증용으로 직접 넘길 수 있다) */
 function recentScanShare(last, list) {
   const now = Date.now();
   const msgs = list || state.messages || [];
@@ -2348,12 +2364,15 @@ function primeScanContext(kick, list) {
   SCAN_CTX.id = null;
   SCAN_CTX.text = "";
   SCAN_CTX.at = 0;
+  SCAN_CTX.quote = null;
   if (!kick || !bareKickText(kick)) return SCAN_CTX;
   const scan = recentScanShare(kick, list);
   if (!scan) return SCAN_CTX;
   SCAN_CTX.id = scan.id;
   SCAN_CTX.at = scan.ts || 0;
   SCAN_CTX.text = String(scan.text || "").trim().slice(0, SCAN_MAX);
+  /* 스캔 글에 적힌 종목을 detectStocks로 감지해 지금 시세 블록도 미리 조회해 둔다(좌석들은 같은 약속을 같이 기다린다) */
+  SCAN_CTX.quote = primeStockContext(SCAN_CTX.text).catch(() => null);
   return SCAN_CTX;
 }
 
@@ -2361,7 +2380,7 @@ function primeScanContext(kick, list) {
 function scanContextBlock() {
   if (!SCAN_CTX.text) return "";
   const mins = SCAN_CTX.at ? Math.max(0, Math.round((Date.now() - SCAN_CTX.at) / 60000)) : 0;
-  return "■ 최근 스캔 공유(피클 · " + mins + "분 전) — 이번 토론의 후보 목록·기준 수치다. 아래 숫자를 그대로 근거로 쓴다\n" +
+  return "■ 최근 스캔 공유(피클 · " + mins + "분 전) — 이번 토론의 후보 목록·2시간봉 기준 수치다. 바로 아래 '■ 실시간 시세' 블록의 현재가와 함께 읽는다\n" +
     SCAN_CTX.text + "\n\n";
 }
 
@@ -2369,18 +2388,18 @@ function scanContextBlock() {
 function debateTail() {
   if (!DEBATE.active || !DEBATE.round) return "";
   const topicRule = " ※ 이번 질문이 지목한 종목·주제만 다루고, 질문에 없는 다른 종목(예: 파마리서치 등)은 절대 언급하지 마라. 기준 시세는 대화 끝 '■ 실시간 시세(자동 조회)' 블록의 숫자를 그대로 쓴다(그 종목 값만, 다른 종목 수치와 섞지 않는다). 블록이 없을 때만 Google 검색으로 확인하고, 확인되지 않은 가격은 지어내지 마라(없으면 '시세 미확인').";
-  const scanRule = " ※ 이번 호출에는 종목명이 없다. 대화 끝 '■ 최근 스캔 공유(피클)' 블록의 후보·수치가 기준 자료이므로, 그 블록에 적힌 숫자(종가·ATR·거래량·PRZ·RR)를 그대로 인용해 계산하라. 블록에 숫자가 있는데 '시세 미확인'이라 답하거나 타점을 비우는 것은 금지다. 블록에 없는 값만 '미확인'으로 두고, 블록에 없는 종목을 새로 끌어오지 마라.";
+  const scanRule = " ※ 이번 호출에는 종목명이 없다. 대화 끝 '■ 최근 스캔 공유(피클)' 블록이 후보 목록·기준 수치이고, 이어지는 '■ 실시간 시세(자동 조회)' 블록은 그 후보들의 현재 시점 값이다. 둘을 나란히 읽어라: ① 패턴·PRZ·진입·손절·RR·1% 리스크 수량은 스캔 블록의 2시간봉 수치로 계산하고(2시간봉 매매에는 2시간봉 ATR을 쓴다. 실시간 블록의 일봉 ATR14를 2시간봉 손절폭으로 갈아타지 마라) ② 실시간 블록의 종가·현재가로 '지금 그 진입가에 닿는지, PRZ 중심에서 몇 % 위/아래인지'를 판정한다. ③ 스캔 블록에 숫자가 있는데 '시세 미확인'이라 답하거나 타점을 비우는 것은 금지다. 두 블록에 없는 종목을 새로 끌어오지 마라.";
   const rule = SCAN_CTX.text ? scanRule : topicRule;
   if (DEBATE.round === 1) {
     if (SCAN_CTX.text) {
-      return "■ 자율토론 1/3 · 대표님이 종목 없이 @all만 보냈다. 대화 끝 '■ 최근 스캔 공유(피클)' 블록이 이번 토론의 기준 자료다. ① 그 블록의 후보 중 1~2개를 골라 첫 줄에 '대상: 종목명 기준가 X원(스캔 공유)'처럼 고른 종목과 기준가를 쓴다. ② 이어서 4문장 이내로 블록의 수치만 인용해 근거(패턴·거래량·ATR·PRZ)를 쓴다. ③ 고른 종목마다 진입가·손절가(1.5 ATR 이상)·1차 목표가·RR(1.5 이상)을 직접 계산한다. ④ 마지막 줄은 '타점: 종목 진입 X / 손절 Y / 1차 Z / RR W' 한 줄." + rule;
+      return "■ 자율토론 1/3 · 대표님이 종목 없이 @all만 보냈다. 대화 끝 '■ 최근 스캔 공유(피클)' 블록이 후보·2시간봉 수치이고, '■ 실시간 시세(자동 조회)' 블록은 그 후보들의 현재 시점 종가·ATR14다. ① 그 후보 중 1~2개를 골라 첫 줄에 '대상: 종목명 기준가 X원(스캔 공유)'처럼 고른 종목과 스캔 기준가를 쓰고, 실시간 블록에 그 종목이 있으면 현재가도 한 번 밝힌다. ② 이어서 4문장 이내로 두 블록의 수치를 인용해 근거(패턴·거래량·ATR·PRZ)를 쓴다. ③ 고른 종목마다 진입가·손절가(스캔의 2시간봉 ATR로 1.5배 이상)·1차 목표가·RR(1.5 이상)을 직접 계산하고, 실시간 현재가가 이미 PRZ ±3%를 벗어났는지 짚는다. ④ 마지막 줄은 '타점: 종목 진입 X / 손절 Y / 1차 Z / RR W' 한 줄." + rule;
     }
     return "■ 자율토론 1/3 · 대표님 @all 지시다. ① 대화 끝에 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가를 기준가로 삼아 첫 줄에 '기준가: 종목명 YYYY-MM-DD 종가 X원(자동 조회)'을 쓰고, 없을 때만 Google 검색으로 최신 주가·이슈·수급을 확인해 '기준가: 종목명 YYYY-MM-DD 종가 X원(출처)'을 첫 줄에 제시하라. ② 이어서 4문장 이내로: 종목별 수치(수급·거래량·ATR·PRZ·현재가)는 그 종목 값만 인용하고 다른 종목 숫자와 섞지 않는다. ③ 진입가·손절가·ATR 배수·1차 목표가·RR을 직접 계산한다(PRZ 중심 ±3% 이내, 손절 1.5 ATR 이상, RR 1.5 이상). ④ 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 한 줄." + rule;
   }
   if (DEBATE.round === 2) {
-    return "■ 자율토론 2/3 · 기준 가격은 '■ 실시간 시세(자동 조회)' 블록(없으면 '■ 최근 스캔 공유' 블록)의 최신 종가다. 없는 가격을 만들지 말고, 방금 다른 AI들이 낸 타점을 검증한다. 종목 수치 혼용, PRZ ±3% 초과 추격, 1.5 ATR 미만 손절, RR 1.5 미만이 있으면 누가 어느 숫자를 틀렸는지 짚고 정확한 값으로 다시 계산해 3문장 이내로 반박한다. 위반이 없으면 동의와 근거만 보강한다." + rule;
+    return "■ 자율토론 2/3 · 타점 숫자는 '■ 최근 스캔 공유' 블록의 2시간봉 수치 기준을 지키고, '■ 실시간 시세(자동 조회)' 블록의 현재가로 지금 체결될 자리인지(PRZ ±3% 이내)를 본다. 없는 가격을 만들지 말고, 방금 다른 AI들이 낸 타점을 검증한다. 종목 수치 혼용, PRZ ±3% 초과 추격, 1.5 ATR 미만 손절, RR 1.5 미만, 일봉 ATR14와 2시간봉 ATR 뒤섞기가 있으면 누가 어느 숫자를 틀렸는지 짚고 정확한 값으로 다시 계산해 3문장 이내로 반박한다. 위반이 없으면 동의와 근거만 보강한다." + rule;
   }
-  return "■ 자율토론 3/3 · 최종 정리. 새 주장은 금지. '합의 타점: 종목 진입 X / 손절 Y / 1차 Z / RR W' 한 줄을 내거나, 합의가 안 되면 '보류'와 무효화 조건을 3문장 이내로 쓴다. 합의 가격이 기준 시세(스캔 공유 값)와 어긋나면 그 차이를 한 줄로 밝힌다." + rule;
+  return "■ 자율토론 3/3 · 최종 정리. 새 주장은 금지. '합의 타점: 종목 진입 X / 손절 Y / 1차 Z / RR W' 한 줄을 내거나, 합의가 안 되면 '보류'와 무효화 조건을 3문장 이내로 쓴다. 합의 가격이 스캔 공유 값·실시간 현재가와 어긋나면 그 차이를 한 줄로 밝힌다." + rule;
 }
 
 function debateReplyOf(seatId, token, round) {
@@ -2425,11 +2444,11 @@ function startDebate(kick) {
   DEBATE.seats = seats;
   DEBATE.startedAt = Date.now();
   DEBATE.kick = kick || null;
-  // 종목 없는 @all이면 15분 이내 피클의 '스캔 공유' 글을 기준 문맥으로 붙인다
+  // 종목 없는 @all이면 6시간 이내 피클의 '스캔 공유' 글을 기준 문맥으로 붙이고, 그 종목의 지금 시세도 함께 조회한다
   primeScanContext(kick);
   debateLabel();
   toast("자율토론 시작 · " + seats.length + "인 릴레이 · 최대 " + DEBATE.max + "라운드"
-    + (SCAN_CTX.text ? " · 스캔 공유 후보 기준" : "") + " (헤더 버튼으로 중지)");
+    + (SCAN_CTX.text ? " · 스캔 공유 후보 + 실시간 시세 기준" : "") + " (헤더 버튼으로 중지)");
   runDebate(DEBATE.gen, DEBATE.token, kick).catch((e) => console.warn("[debate]", e && e.message ? e.message : ""));
 }
 
@@ -2463,7 +2482,7 @@ async function runDebate(gen, token, kick) {
 function finishDebate(why) {
   DEBATE.active = false;
   DEBATE.round = 0;
-  SCAN_CTX.id = null; SCAN_CTX.text = ""; SCAN_CTX.at = 0;
+  SCAN_CTX.id = null; SCAN_CTX.text = ""; SCAN_CTX.at = 0; SCAN_CTX.quote = null;
   debateLabel();
   toast("자율토론 끝 · " + why);
 }
@@ -2476,7 +2495,7 @@ function stopDebate() {
   DEBATE.token = 0;
   DEBATE.active = false;
   DEBATE.round = 0;
-  SCAN_CTX.id = null; SCAN_CTX.text = ""; SCAN_CTX.at = 0;
+  SCAN_CTX.id = null; SCAN_CTX.text = ""; SCAN_CTX.at = 0; SCAN_CTX.quote = null;
   debateLabel();
   toast("자율토론을 " + r + "라운드에서 멈췄어요" + (r ? " · 남은 라운드는 자동으로 돌지 않아요" : ""));
 }
@@ -2512,6 +2531,7 @@ const GROQ_SYSTEM = {
     "",
     "규칙",
     "- 대화 끝에 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저가 기준가다. '시세 미확인'·'ATR 값 없음'으로 끝내지 말고 1.5×ATR14 손절·RR 1.5 타점을 숫자로 계산한다(검색 도구가 없는 좌석도 같다).",
+    "- '■ 최근 스캔 공유(피클)' 블록과 함께 붙으면 둘 다 근거다: 후보·PRZ·진입·손절·RR은 스캔(2시간봉) 수치, 현재가·체결 여부는 이 블록으로 본다(일봉 ATR14를 2시간봉 손절폭으로 쓰지 않는다).",
     "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게.",
     "- 마크다운 기호(*, #) 없이. 숫자·근거가 있으면 함께 쓰고, 모르면 모른다고 말한다.",
     "- 이미 나온 말은 반복하지 않는다. 대표님이나 다른 팀원이 지적한 숫자는 건너뛰지 말고 바로 짚는다.",
@@ -2529,6 +2549,7 @@ const GROQ_SYSTEM = {
     "",
     "규칙",
     "- 대화 끝에 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저가 기준가다. '시세 미확인'으로 끝내지 말고 그 숫자로 손절 1.5×ATR14·RR 1.5를 검증한다(검색 도구가 없는 좌석도 같다).",
+    "- '■ 최근 스캔 공유(피클)' 블록과 함께 붙으면 둘 다 근거다: 후보·PRZ·진입·손절·RR은 스캔(2시간봉) 수치, 현재가·체결 여부는 이 블록으로 본다(일봉 ATR14를 2시간봉 손절폭으로 쓰지 않는다).",
     "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게.",
     "- 마크다운 기호(*, #) 없이. 숫자·근거가 있으면 함께 쓰고, 모르면 모른다고 말한다.",
     "- 같은 말 반복 금지. 다른 AI가 이미 말한 내용은 한 줄로 인정하고 새 논점만 보탠다.",
@@ -2728,7 +2749,7 @@ function setPickleStatus(st) {
 /* 라운드별 · 일반 질문별 팀장 지시 */
 function pickleTail() {
   const topicRule = " ※ 이번 질문이 지목한 종목·주제만 다루고, 질문에 없는 다른 종목(예: 파마리서치 등)은 언급하지 마라. 기준 시세는 대화 끝 '■ 실시간 시세(자동 조회)' 블록의 숫자를 그대로 쓴다(그 종목 값만, 다른 종목 수치와 섞지 않는다).";
-  const scanRule = " ※ 이번 호출에는 종목명이 없다. 대화 끝 '■ 최근 스캔 공유(피클)' 블록의 후보·수치가 기준 자료이므로, 그 블록의 숫자를 그대로 인용해 계산하고 블록에 없는 종목은 끌어오지 마라. 블록에 숫자가 있는데 '시세 미확인'으로 비우지 마라.";
+  const scanRule = " ※ 이번 호출에는 종목명이 없다. '■ 최근 스캔 공유(피클)' 블록이 후보·2시간봉 수치이고, '■ 실시간 시세(자동 조회)' 블록은 그 후보들의 현재 시점 값이다. 패턴·PRZ·진입·손절·RR은 스캔 블록의 2시간봉 수치로 계산하고(일봉 ATR14로 갈아타지 마라), 실시간 블록의 현재가로 지금 체결 자리가 되는지·PRZ에서 얼마나 벗어났는지 판정한다. 두 블록에 숫자가 있는데 '시세 미확인'으로 비우지 말고, 블록에 없는 종목은 끌어오지 마라.";
   const rule = SCAN_CTX.text ? scanRule : topicRule;
   if (DEBATE.active && DEBATE.round) {
     if (DEBATE.round === 1) {
@@ -2898,10 +2919,13 @@ async function callPickle(opts) {
      기다려 즉답한다. 실시간 조회가 늦거나 실패하면 quotes.json 폴백 블록이라도 넣어
      '시세 미확인'으로 끝나지 않게 한다. */
   const topic = String(opts.srcText || "") || stockTopicText();
-  const codes = detectStocks(topic);
+  /* 종목 없는 @all이면 스캔 공유 글의 종목으로 지금 시세를 조회한다
+     (primeStockContext가 주제에 종목이 없으면 SCAN_CTX.text로 넘어간다). */
+  const srcForQuote = detectStocks(topic).length ? topic : (SCAN_CTX.text || topic);
+  const codes = detectStocks(srcForQuote);
   try { await Promise.race([primeStockContext(topic), sleepMs(opts.debate ? 9000 : (codes.length ? 2500 : 400))]); } catch (e) {}
   if (!STOCK_CTX.block && codes.length) {
-    const fb = await pickleStockFallback(topic);
+    const fb = await pickleStockFallback(srcForQuote);
     if (fb) {
       STOCK_CTX.block = fb;
       STOCK_CTX.codes = codes.join(",");
