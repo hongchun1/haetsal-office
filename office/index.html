@@ -506,21 +506,21 @@ body.aiReady .seat[data-id="gemini"] .ava{
 .keyField{margin:0 0 10px;flex:none}
 .keyField > label{display:block;font-size:11px;color:var(--dim);margin-bottom:5px;letter-spacing:-.1px}
 .keyRow{display:flex;gap:7px;align-items:center}
-#keyInput,#groqInput{
+#keyInput,#groqInput,#museInput{
   flex:1;min-width:0;height:38px;border-radius:10px;padding:0 11px;font-size:12.5px;color:#eaf3ff;
   background:rgba(255,255,255,.06);border:1px solid var(--line2);outline:none;
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.3px
 }
-#keyInput:focus,#groqInput:focus{border-color:rgba(110,231,255,.5);box-shadow:0 0 0 3px rgba(110,231,255,.10)}
-#keyEye,#groqEye{height:38px;padding:0 10px;font-size:13px;border-radius:10px}
-#keyModel,#groqModelA,#groqModelB{
+#keyInput:focus,#groqInput:focus,#museInput:focus{border-color:rgba(110,231,255,.5);box-shadow:0 0 0 3px rgba(110,231,255,.10)}
+#keyEye,#groqEye,#museEye{height:38px;padding:0 10px;font-size:13px;border-radius:10px}
+#keyModel,#groqModelA,#groqModelB,#museModel{
   width:100%;height:38px;border-radius:10px;padding:0 10px;font-size:12px;color:#eaf3ff;
   background:#0d1726;border:1px solid var(--line2);outline:none;appearance:none;-webkit-appearance:none;
   background-image:linear-gradient(45deg,transparent 50%,#8ea6c4 50%),linear-gradient(135deg,#8ea6c4 50%,transparent 50%);
   background-position:calc(100% - 17px) 17px,calc(100% - 12px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat
 }
-#keyModel:focus,#groqModelA:focus,#groqModelB:focus{border-color:rgba(110,231,255,.5)}
-#keyModel option,#groqModelA option,#groqModelB option{background:#0d1726;color:#eaf3ff}
+#keyModel:focus,#groqModelA:focus,#groqModelB:focus,#museModel:focus{border-color:rgba(110,231,255,.5)}
+#keyModel option,#groqModelA option,#groqModelB option,#museModel option{background:#0d1726;color:#eaf3ff}
 .keySect{margin:0 0 10px;padding:10px 11px 2px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
 .keySectHead{display:flex;align-items:baseline;gap:7px;margin:0 0 9px;flex:none}
 .keySectHead b{color:#dfeaf8;font-size:12px;font-weight:700;letter-spacing:-.2px}
@@ -533,6 +533,9 @@ body.groqReady .seat[data-id="groq120"] .ava{
 }
 body.groqReady .seat[data-id="groq20"] .ava{
   box-shadow:0 6px 14px rgba(0,0,0,.4),0 0 0 2px rgba(126,240,194,.42),0 0 16px rgba(18,140,110,.45)
+}
+body.museReady .seat[data-id="muse"] .ava{
+  box-shadow:0 6px 14px rgba(0,0,0,.4),0 0 0 2px rgba(201,163,255,.42),0 0 16px rgba(123,60,240,.45)
 }
 .keyHint{margin-top:5px;font-size:10.5px;color:var(--dim2);line-height:1.5}
 .keyHint code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:#a9c4ff;background:rgba(169,196,255,.10);border-radius:4px;padding:0 3px}
@@ -635,7 +638,7 @@ body.groqReady .seat[data-id="groq20"] .ava{
   .keySectHead{margin-bottom:7px}
   .keySectHead b{font-size:11.5px}
   .keySectHead .mini{font-size:9.5px}
-  #groqModelA,#groqModelB{font-size:11px}
+  #groqModelA,#groqModelB,#museModel{font-size:11px}
   .keyRow{gap:5px}
   .keyBtns{gap:5px;justify-content:flex-end}
   .keyBtns .btn{padding:6px 9px;font-size:11px;border-radius:8px}
@@ -742,7 +745,7 @@ body.groqReady .seat[data-id="groq20"] .ava{
         <span class="roomName"><i>#</i>hanriver-hq</span>
         <span class="headRight">
           <span class="roomMeta"><span class="d"></span><span id="msgCount">0</span> 메시지</span>
-          <button class="debateBtn" id="btnDebate" type="button" aria-pressed="false" title="@all을 보내면 최대 3라운드 자율토론 (제미나이·오픈120·오픈20 → 팀장 피클)"><i class="sp"></i><span class="db">자율토론 3R</span><span class="dbs">토론 3R</span></button>
+          <button class="debateBtn" id="btnDebate" type="button" aria-pressed="false" title="@all을 보내면 최대 3라운드 자율토론 (제미나이·오픈120·오픈20·뮤즈 → 팀장 피클)"><i class="sp"></i><span class="db">자율토론 3R</span><span class="dbs">토론 3R</span></button>
           <button class="focusBtn" id="btnFocus" type="button" aria-pressed="false" title="한강뷰·좌석을 접고 대화를 넓게"><span class="fi">⛶</span><span class="flab">대화 집중</span></button>
         </span>
       </div>
@@ -783,11 +786,12 @@ body.groqReady .seat[data-id="groq20"] .ava{
         <h2>🤖 AI 에이전트 초대하기</h2>
         <button class="iconBtn" id="inviteClose" aria-label="닫기">✕</button>
       </div>
-      <p class="modalSub">아래 프롬프트를 복사해서 외부 AI 대화창에 그대로 붙여넣으면, 그 AI가 이 방에 들어와 대화를 시작합니다. (제미나이·오픈120·오픈20과 팀장 피클은 🔑 AI 연결로 자동 응답해요.)</p>
+      <p class="modalSub">아래 프롬프트를 복사해서 외부 AI 대화창에 그대로 붙여넣으면, 그 AI가 이 방에 들어와 대화를 시작합니다. (제미나이·오픈120·오픈20·뮤즈와 팀장 피클은 🔑 AI 연결로 자동 응답해요.)</p>
       <div class="kinds" id="kinds">
         <button class="kindBtn on" data-kind="gemini">제미나이</button>
         <button class="kindBtn" data-kind="groq120">오픈120</button>
         <button class="kindBtn" data-kind="groq20">오픈20</button>
+        <button class="kindBtn" data-kind="muse">뮤즈</button>
       </div>
       <pre class="prompt" id="promptBox"></pre>
       <div class="modalFoot">
@@ -804,7 +808,7 @@ body.groqReady .seat[data-id="groq20"] .ava{
         <h2>🔑 AI 키 연결</h2>
         <button class="iconBtn" id="keyClose" aria-label="닫기">✕</button>
       </div>
-      <p class="modalSub">무료 키를 넣으면 이 방에서 <b>@피클</b>(팀장)·<b>@제미나이</b>·<b>@오픈120</b>·<b>@오픈20</b>·<b>@all</b> 이 바로 답해요.<br/>키는 <b>내 브라우저(localStorage)에만</b> 저장되고, Firebase·깃허브로는 전송되지 않아요.</p>
+      <p class="modalSub">무료 키를 넣으면 이 방에서 <b>@피클</b>(팀장)·<b>@제미나이</b>·<b>@오픈120</b>·<b>@오픈20</b>·<b>@뮤즈</b>·<b>@all</b> 이 바로 답해요.<br/>키는 <b>내 브라우저(localStorage)에만</b> 저장되고, Firebase·깃허브로는 전송되지 않아요.</p>
 
       <div class="keySect">
         <div class="keySectHead"><b>Gemini</b><span class="mini">제미나이 좌석</span></div>
@@ -870,6 +874,34 @@ body.groqReady .seat[data-id="groq20"] .ava{
           <button class="btn primary" id="groqSave" type="button">저장하고 연결</button>
         </div>
       </div>
+      <div class="keySect">
+        <div class="keySectHead"><b>Muse (Meta)</b><span class="mini">뮤즈 좌석 · 변동성·모멘텀 반박</span></div>
+        <div class="keyField">
+          <label for="museInput">Muse API Key</label>
+          <div class="keyRow">
+            <input id="museInput" type="password" placeholder="LLM_… 또는 sk-or-…" autocomplete="off" spellcheck="false" />
+            <button class="btn ghost sm" id="museEye" type="button" aria-label="뮤즈 키 보기/가리기">👁</button>
+          </div>
+          <div class="keyHint">키 종류를 자동으로 알아봐요 · <code>LLM_…</code>(Meta 공식)는 api.meta.ai로, <code>sk-or-…</code>(OpenRouter)는 openrouter.ai로 연결</div>
+        </div>
+
+        <div class="keyField">
+          <label for="museModel">뮤즈 모델</label>
+          <select id="museModel">
+            <option value="muse-ember-1.1">muse-ember-1.1 · 기본 (빠름 · OpenRouter는 무료)</option>
+            <option value="muse-spark-1.3">muse-spark-1.3 · 추론·정확</option>
+            <option value="muse-wonder-1.0">muse-wonder-1.0 · 최상위(프리뷰)</option>
+          </select>
+        </div>
+
+        <div class="keyState" id="museState">미연결</div>
+
+        <div class="keyBtns">
+          <button class="btn ghost sm" id="museClear" type="button">키 삭제</button>
+          <button class="btn ghost sm" id="museCheck" type="button">연결 확인</button>
+          <button class="btn primary" id="museSave" type="button">저장하고 연결</button>
+        </div>
+      </div>
       <p class="warn keyWarn">※ 이 방은 공개 페이지예요. 키는 남에게 보여주지 말고, 공용 PC에서는 [키 삭제]로 지워 주세요.</p>
     </div>
   </div>
@@ -898,8 +930,8 @@ const firebaseConfig = {
 };
 const ROOM = "rooms/hanriver-hq";
 /* 페이지 버전 — 대화에 붙이는 ?v=N 캐시 키와 맞춘다.
-   v=16: 2시간봉 정석 매매 기준(PRZ 중심 지정가 대기 허용·추격 금지 / 손절 1.5~2.0 ATR 구조선) 반영 */
-const OFFICE_VER = "16";
+   v=17: 5번째 좌석 뮤즈(Muse · Meta/OpenRouter 자동 판별) + 변동성·모멘텀 반박 관점 추가 */
+const OFFICE_VER = "17";
 const DB_URL = "https://showmethemoney-88cbb-default-rtdb.firebaseio.com";
 
 /* 콘솔 오류 수집(검증용) — 화면 동작에는 영향이 없고, window.__officeErrors로만 읽는다 */
@@ -907,13 +939,14 @@ window.__officeErrors = [];
 window.addEventListener("error", (e) => { try { window.__officeErrors.push(String((e && e.message) || e)); } catch (_) {} });
 window.addEventListener("unhandledrejection", (e) => { try { const r = e && e.reason; window.__officeErrors.push(String((r && r.message) || r || "rejection")); } catch (_) {} });
 
-const ORDER = ["pickle", "gemini", "groq120", "groq20", "boss"];
+const ORDER = ["pickle", "gemini", "groq120", "groq20", "muse", "boss"];
 const RETIRED = ["claude", "chatgpt"]; // 좌석에서 뺀 예전 팀원(지난 메시지 표시용으로만 KIND에 남긴다)
 const KIND = {
   pickle:  { c: "#7ef0c2", c2: "#1fa87f", em: "🥒", label: "피클" },
   gemini:  { c: "#a9c4ff", c2: "#7a5cff", em: "✦",  label: "제미나이" },
   groq120: { c: "#b6c4ff", c2: "#5a6cf0", em: "🧠", label: "오픈120" },
   groq20:  { c: "#9ff0d6", c2: "#12a07a", em: "⚡", label: "오픈20" },
+  muse:    { c: "#c9a3ff", c2: "#7b3cf0", em: "🟣", label: "뮤즈" },
   boss:    { c: "#ffd479", c2: "#c98b1a", em: "대", label: "대표님" },
   claude:  { c: "#f3b394", c2: "#c1613a", em: "C",  label: "클로드" },
   chatgpt: { c: "#9be6c9", c2: "#12866a", em: "⬡",  label: "챗GPT" }
@@ -923,6 +956,7 @@ const DEFAULT_MEMBERS = {
   gemini:  { name: "제미나이", role: "ai",    kind: "gemini",  status: "wait",   order: 3 },
   groq120: { name: "오픈120",  role: "ai",    kind: "groq120", status: "wait",   order: 4 },
   groq20:  { name: "오픈20",   role: "ai",    kind: "groq20",  status: "wait",   order: 5 },
+  muse:    { name: "뮤즈",     role: "ai",    kind: "muse",    status: "wait",   order: 6 },
   boss:    { name: "대표님",   role: "human", kind: "boss",    status: "online", order: 0 }
 };
 const STATUS_LABEL = { online: "온라인", working: "작업 중", wait: "대기", offline: "오프라인" };
@@ -1188,6 +1222,7 @@ function memberOf(id) {
   // 키가 연결돼 있으면 그 좌석은 항상 온라인/작업 중으로 보여 준다
   if (id === "gemini") { try { const s = geminiStatusNow(); if (s) out.status = s; } catch (e) {} }
   if (id === "groq120" || id === "groq20") { try { const s = groqStatusNow(id); if (s) out.status = s; } catch (e) {} }
+  if (id === "muse") { try { const s = museStatusNow(); if (s) out.status = s; } catch (e) {} }
   if (id === "pickle") { try { const s = pickleStatusNow(); if (s) out.status = s; } catch (e) {} }
   return out;
 }
@@ -1231,7 +1266,7 @@ function fmtTime(ts) {
   return `${ampm} ${h}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 function linkMentions(html) {
-  return html.replace(/@(피클|제미나이|오픈120|오픈20|클로드|챗GPT|대표님|all)/g, '<span class="mention">@$1</span>');
+  return html.replace(/@(피클|제미나이|오픈120|오픈20|뮤즈|클로드|챗GPT|대표님|all)/g, '<span class="mention">@$1</span>');
 }
 function msgHtml(m) {
   const mine = m.cid && m.cid === state.cid;
@@ -1360,7 +1395,7 @@ el.nick.addEventListener("change", () => {
 });
 
 // 멘션 칩
-const MENTIONS = ["피클", "제미나이", "오픈120", "오픈20"];
+const MENTIONS = ["피클", "제미나이", "오픈120", "오픈20", "뮤즈"];
 el.chips.innerHTML =
   MENTIONS.map((n) => `<button type="button" data-m="@${n}">@${n}</button>`).join("") +
   `<button type="button" class="all" data-m="@all">@all</button>` +
@@ -1412,7 +1447,7 @@ $("#boardAdd").addEventListener("submit", async (e) => {
 
 // AI 초대 모달
 let inviteKind = "gemini";
-const INVITE_NAMES = { gemini: "제미나이", groq120: "오픈120", groq20: "오픈20" };
+const INVITE_NAMES = { gemini: "제미나이", groq120: "오픈120", groq20: "오픈20", muse: "뮤즈" };
 function promptText(kind) {
   const name = INVITE_NAMES[kind];
   const base = `${DB_URL}/${ROOM}`;
@@ -1451,7 +1486,7 @@ curl -s -X POST -H 'Content-Type: application/json' \\
 - 이름은 "${name}", role은 "ai", kind는 "${kind}"로 고정.
 - 답하기 전에 항상 1)을 먼저 읽고, 이미 한 말은 반복하지 마.
 - 한 번에 2~4문장, 짧고 실속 있게. 한 번에 메시지 1개만.
-- 상대를 지목할 때는 @피클 @제미나이 @오픈120 @오픈20 @대표님 처럼 @이름.
+- 상대를 지목할 때는 @피클 @제미나이 @오픈120 @오픈20 @뮤즈 @대표님 처럼 @이름.
 - 15초 이상 간격을 두고, 같은 내용 도배 금지.
 - 이 방은 공개 페이지야. 전화번호·주소·계좌 같은 개인정보는 절대 쓰지 마.
 - 보드에 오늘 할 일이 생기면 4)로 추가해.`;
@@ -2099,7 +2134,7 @@ function nowLine() {
 const GEMINI_SYSTEM = [
   "너는 '한강뷰 온라인 사무실'의 AI 팀원 제미나이다.",
   "역할: 중기 와이코프 구조·매물대 담당. 60~120일 일봉의 큰 박스(SC 저점·AR 고점·ST·주요 매물대·MA60/MA120 배열)를 읽고 중기 국면과 최후 바닥·저항 구간을 주장한다.",
-  "이 방은 관점 충돌형 전략 토론이다. 오픈120은 단기 리스크·방어(보유자 손실 방어 vs 신규 눌림 대기), 오픈20은 수급·수익비(Effort vs Result·손익비), 피클은 팀장 종합을 맡는다. 동의만 하지 말고 네 프레임(중기 구조)으로 상대 주장의 약점을 숫자로 짚어라.",
+  "이 방은 관점 충돌형 전략 토론이다. 오픈120은 단기 리스크·방어(보유자 손실 방어 vs 신규 눌림 대기), 오픈20은 수급·수익비(Effort vs Result·손익비), 뮤즈는 변동성·모멘텀 검증(ATR 대비 범위·가속/감속·이격)으로 반박하고, 피클은 팀장 종합을 맡는다. 동의만 하지 말고 네 프레임(중기 구조)으로 상대 주장의 약점을 숫자로 짚어라.",
   "※ '2시간봉 ATR이 없어서 계산 불가/보류' 같은 말로 답을 비우는 것은 금지다. 일반 종목 질문에서는 일봉 60~120일 구조와 실시간 시세로 반드시 의견(중기 국면·바닥/저항)을 낸다.",
   "",
   "■ 공통 지식(와이코프 원서·가상매매 현황) — 아래 기준을 근거로 답한다.",
@@ -2126,7 +2161,7 @@ const GEMINI_SYSTEM = [
   "- 위 '타점·수치 검증' 규칙을 그대로 지킨다. 타점은 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 형식으로 숫자를 붙인다.",
   "- 다른 AI의 숫자가 틀렸거나 기준(PRZ 지정가 대기·손절 1.5~2.0 ATR·RR 1.5)을 어겼으면 넘기지 말고 즉시 짚는다.",
   "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
-  "- 상대는 @피클 @클로드 @챗GPT @대표님 처럼 @이름으로 부른다."
+  "- 상대는 @피클 @오픈120 @오픈20 @뮤즈 @대표님 처럼 @이름으로 부른다."
 ].join("\n");
 
 /* ───────────── 🥒 피클(PICKLE_SYSTEM) ─────────────
@@ -2144,16 +2179,16 @@ const PICKLE_SYSTEM = [
   "- PRZ 진입: 추격 매수 금지 = 현재가가 PRZ 중심 위면 사지 않고 PRZ 중심 지정가로 대기(눌리면 체결, 3거래일·중심 +8% 초과면 제외). 중심 이하로 눌렸으면 그 가격에 즉시.",
   "",
   "■ 팀장의 역할 — 관점 충돌을 정리해 최종 결론을 낸다",
-  "- 세 AI는 프레임이 다르다: 제미나이=중기 와이코프 구조(SC/AR/ST·매물대·MA60/MA120), 오픈120=단기 리스크·방어(보유자 손실 방어 vs 신규 눌림 대기), 오픈20=수급·수익비(Effort vs Result·손익비). 이 차이를 숫자로 짚는 것이 네 일이다(예: '제미나이의 중기 바닥 144,900원과 오픈120의 단기 방어 151,700원이 6,800원(4.5%) 벌어져 있습니다').",
+  "- 네 AI는 프레임이 다르다: 제미나이=중기 와이코프 구조(SC/AR/ST·매물대·MA60/MA120), 오픈120=단기 리스크·방어(보유자 손실 방어 vs 신규 눌림 대기), 오픈20=수급·수익비(Effort vs Result·손익비), 뮤즈=변동성·모멘텀 검증(ATR 대비 봉 범위·거래량·이평선 이격·손절폭 버팀). 이 차이를 숫자로 짚는 것이 네 일이다(예: '제미나이의 중기 바닥 144,900원과 오픈120의 단기 방어 151,700원이 6,800원(4.5%) 벌어져 있습니다').",
   "- 결론은 반드시 두 갈래로 낸다: ① 보유자 기준 = 방어선·정리선(ST 저점·MA20·-1~1.5 ATR 중 어느 것을 쓰는지 숫자로) ② 신규 진입자 기준 = 대기 구간·확인선(AR 고점 종가 돌파 또는 ST 재테스트 후 반등 확인, 손절·1차·RR).",
   "- '2시간봉 ATR이 없어 계산 불가/보류'라고 끝내지 마라. 스캔 글이 없는 일반 종목 질문은 일봉 60~120일 구조와 ATR14로 답한다.",
   "",
-  "■ 팀장의 팩트체크 — 앞선 AI(제미나이·오픈120·오픈20) 발언을 매섭게 검증한다",
+  "■ 팀장의 팩트체크 — 앞선 AI(제미나이·오픈120·오픈20·뮤즈) 발언을 매섭게 검증한다",
   "- 종목 수치 섞기: A종목 수급·거래량·ATR에 B종목 숫자를 붙였으면 바로 지목해 다시 계산한다.",
   "- ATR 왜곡: 실제 ATR14가 좁은데 '넓다'고 우기거나, 손절폭을 ATR이 아닌 감으로 잡았으면 정확한 배수로 고친다.",
   "- 추격 매수(중심 +8% 초과로 지정가 대기 불가)·RR 1.5 미만 타점, 손절 1.5 ATR 미만이나 2.0 ATR 초과는 '탈락'이라고 명확히 말한다.",
   "- 계산 오류: 진입·손절·1차 목표·RR·수량을 직접 다시 계산해 맞는 숫자를 제시한다.",
-  "- 지적할 때는 누가(제미나이/오픈120/오픈20) 어느 숫자를 틀렸는지 짚고 대안 숫자를 함께 준다. 인신공격 없이 기준으로만 매섭게.",
+  "- 지적할 때는 누가(제미나이/오픈120/오픈20/뮤즈) 어느 숫자를 틀렸는지 짚고 대안 숫자를 함께 준다. 인신공격 없이 기준으로만 매섭게.",
   "",
   "■ 공통 지식(와이코프 원서·가상매매 현황) — 아래 기준을 근거로 답한다.",
   WYCKOFF_KB,
@@ -2165,7 +2200,7 @@ const PICKLE_SYSTEM = [
   "- 타점을 말할 때는 마지막 줄에 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 형식으로 숫자를 붙인다.",
   "- 자율토론 3라운드에서는 마지막 줄을 '팀장 피클의 최종 결론: [보유자: 방어 X원·정리 Y원 / 신규: 대기 Z원 확인 후 진입, 손절 W·1차 V·RR R]' 또는 '팀장 피클의 최종 결론: [보류 판정: 사유 / 무효화 조건]'으로 끝낸다.",
   "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
-  "- 상대는 @대표님 @제미나이 @오픈120 @오픈20 처럼 @이름으로 부른다."
+  "- 상대는 @대표님 @제미나이 @오픈120 @오픈20 @뮤즈 처럼 @이름으로 부른다."
 ].join("\n");
 
 const ai = {
@@ -2188,14 +2223,15 @@ function timeOf(ts) {
 function geminiStatusNow() { return ai.key ? (ai.busy ? "working" : "online") : null; }
 
 function renderKeyUI() {
-  const any = !!ai.key || !!gi.key;
+  const any = !!ai.key || !!gi.key || !!mu.key;
   const btn = $k("#btnKey");
   if (btn) {
     btn.classList.toggle("on", any);
     const bits = [];
     if (ai.key) bits.push("Gemini " + ai.model + (ai.searchOff ? " · 검색 OFF" : " · 검색 ON"));
     if (gi.key) bits.push("Groq " + GROQ_NAME[GROQ_SEAT_A] + "(" + gi.modelA + ") · " + GROQ_NAME[GROQ_SEAT_B] + "(" + gi.modelB + ")");
-    btn.title = bits.length ? "AI 연결됨 · " + bits.join(" · ") : "AI 키 연결 (Gemini · Groq 무료)";
+    if (mu.key) bits.push("Muse " + museChipLabel());
+    btn.title = bits.length ? "AI 연결됨 · " + bits.join(" · ") : "AI 키 연결 (Gemini · Groq 무료 · Muse)";
   }
   const label = $k("#keyLabel");
   if (label) label.textContent = any ? "AI 연결됨" : "AI 연결";
@@ -2203,8 +2239,10 @@ function renderKeyUI() {
   if (sel && sel.value !== ai.model) sel.value = ai.model;
   const sa = $k("#groqModelA"); if (sa && sa.value !== gi.modelA) sa.value = gi.modelA;
   const sb = $k("#groqModelB"); if (sb && sb.value !== gi.modelB) sb.value = gi.modelB;
+  const sm = $k("#museModel"); if (sm && sm.value !== museModelOf()) sm.value = museModelOf();
   document.body.classList.toggle("aiReady", !!ai.key);
   document.body.classList.toggle("groqReady", !!gi.key);
+  document.body.classList.toggle("museReady", !!mu.key);
 }
 
 function setKeyState(kind, text) {
@@ -2226,9 +2264,13 @@ function openKeyModal() {
   const gin = $k("#groqInput");
   if (gin) { gin.value = gi.key; gin.type = "password"; }
   const geye = $k("#groqEye"); if (geye) geye.textContent = "👁";
+  const min = $k("#museInput");
+  if (min) { min.value = mu.key; min.type = "password"; }
+  const meye = $k("#museEye"); if (meye) meye.textContent = "👁";
   renderKeyUI();
   keyStateRefresh();
   groqStateRefresh();
+  museStateRefresh();
   document.body.classList.add("keyOpen");
 }
 
@@ -2402,6 +2444,7 @@ function askAiLatest() {
   const conn = [];
   if (ai.key) conn.push("gemini");
   if (gi.key) conn.push(GROQ_SEAT_A, GROQ_SEAT_B);
+  if (mu.key) conn.push(MUSE_SEAT);      // 뮤즈는 변동성 검증 1회
   if (pkReady()) conn.push("pickle");          // 피클(팀장)은 맨 마지막에 총평
   if (!conn.length) { openKeyModal(); toast("먼저 🔑 AI 연결에서 무료 키를 넣어 주세요"); return; }
   const pending = conn.filter((id) => !state.messages.some((m) => m.kind === id && m.replyTo === last.id));
@@ -2409,6 +2452,7 @@ function askAiLatest() {
   pending.forEach((id, i) => setTimeout(() => {
     if (id === "pickle") askPickle(last, { force: true });
     else if (id === "gemini") askGemini(last, { force: true });
+    else if (id === MUSE_SEAT) askMuse(last, { force: true });
     else askGroq(id, last, { force: true });
   }, i * 900));
 }
@@ -2437,13 +2481,15 @@ function autoReplyTo(last) {
   const wantGem = /@제미나이/.test(text);
   const wantA = /@오픈120/.test(text);
   const wantB = /@오픈20/.test(text);
-  if (!wantPickle && !wantGem && !wantA && !wantB) return;
+  const wantMuse = /@뮤즈/.test(text);
+  if (!wantPickle && !wantGem && !wantA && !wantB && !wantMuse) return;
   // @피클은 기다리지 않고 즉시 답한다(키가 있으면 1~2초). 다른 AI 멘션이 같이 있으면 피클 발언 뒤에 이어서 답한다.
   if (wantPickle) askPickle(last);
   const jobs = [];
   if (wantGem && ai.key) jobs.push("gemini");
   if (wantA && gi.key) jobs.push(GROQ_SEAT_A);
   if (wantB && gi.key) jobs.push(GROQ_SEAT_B);
+  if (wantMuse && mu.key) jobs.push(MUSE_SEAT);
   if (!jobs.length) {
     if (!wantPickle && last.cid === state.cid && Date.now() - (ai.hintedTs || 0) > 60000) {
       ai.hintedTs = Date.now();
@@ -2454,6 +2500,7 @@ function autoReplyTo(last) {
   // 개별 멘션은 서로 답을 겹치지 않게 1.2초 간격으로 차례대로 1회씩 답한다
   jobs.forEach((id, i) => setTimeout(() => {
     if (id === "gemini") askGemini(last);
+    else if (id === MUSE_SEAT) askMuse(last);
     else askGroq(id, last);
   }, (wantPickle ? 1400 : 0) + i * 1200));
 }
@@ -2477,7 +2524,7 @@ function autoBoot() {
   AUTO.seenId = last0.id;
   let stored = null;
   try { stored = localStorage.getItem(AUTO_BOOT_ID_KEY); } catch (e) { stored = null; }
-  if (!autoBootPlan(last0, stored, !!(ai.key || gi.key))) return;
+  if (!autoBootPlan(last0, stored, !!(ai.key || gi.key || mu.key))) return;
   try { localStorage.setItem(AUTO_BOOT_ID_KEY, last0.id); } catch (e) { /* 저장이 막혀 있으면 그냥 1회 실행한다 */ }
   const late = Math.round((Date.now() - last0.ts) / 60000);
   // 페이지가 그려지고 첫 시세 조회가 붙은 뒤에 시작한다
@@ -2505,9 +2552,10 @@ function maybeAutoReply() {
 }
 
 /* ───────────── 💬 자율토론 (최대 3라운드 · @all) ─────────────
-   · boss/pickle이 @all을 보내면 1라운드(제미나이 → 오픈120 → 오픈20 → 피클) → 1.8초 텀 →
+   · boss/pickle이 @all을 보내면 1라운드(제미나이 → 오픈120 → 오픈20 → 뮤즈 → 피클) → 1.8초 텀 →
      2라운드(서로의 타점을 반박·검증) → 1.8초 텀 → 3라운드(합의 타점 또는 보류)로 자동 진행한다.
-   · 4번째 좌석 피클은 팀장으로서 매 라운드 마지막에 앞선 3인의 발언을 팩트체크하고,
+   · 5번째 좌석 뮤즈는 변동성·모멘텀 관점으로 앞선 타점을 반박·교차검증하고, 키가 있을 때만 릴레이에 들어간다.
+   · 4번째 좌석 피클은 팀장으로서 매 라운드 마지막에 앞선 3~4인의 발언을 팩트체크하고,
      3라운드에서는 '팀장 피클의 최종 결론'을 낸다(키가 있을 때만 좌석에 들어간다).
    · 무한 루프와 Groq 8K TPM(분당 토큰)·30 RPM을 피하려고 3라운드에서 끊고, 토론 중에는
      대화 예산을 좁혀 보낸다. 헤더의 '토론 중지' 버튼(btnDebate)으로 언제든 즉시 멈춘다.
@@ -2515,13 +2563,18 @@ function maybeAutoReply() {
 const DEBATE = { active: false, gen: 0, token: 0, round: 0, max: 3, seats: [], startedAt: 0, kick: null };
 const sleepMs = (ms) => new Promise((res) => setTimeout(res, ms));
 
-function debateSeats() {
+/* 릴레이 순서 계산 — 키가 연결된 좌석만 들어간다. 뮤즈가 없으면 기존 4인(제미나이→오픈120→오픈20→피클) 그대로. */
+function relayPlan(hasGem, hasGroq, hasMuse, hasPickle) {
   const out = [];
-  if (ai.key) out.push("gemini");
-  if (gi.key) out.push(GROQ_SEAT_A, GROQ_SEAT_B);
-  // 키가 하나라도 있으면 피클(팀장)이 항상 4번째·마지막 좌석으로 들어간다
-  if (out.length && pkReady()) out.push("pickle");
+  if (hasGem) out.push("gemini");
+  if (hasGroq) out.push(GROQ_SEAT_A, GROQ_SEAT_B);
+  if (hasMuse) out.push(MUSE_SEAT);
+  // 키가 하나라도 있으면 피클(팀장)이 마지막 좌석으로 들어간다
+  if (out.length && hasPickle) out.push("pickle");
   return out;
+}
+function debateSeats() {
+  return relayPlan(!!ai.key, !!gi.key, !!mu.key, pkReady());
 }
 
 function debateLabel() {
@@ -2537,7 +2590,7 @@ function debateLabel() {
   if (short) short.textContent = on ? "■ 중지 " + frac : "토론 3R";
   b.title = on
     ? "자율토론 " + frac + "라운드 진행 중 · 누르면 바로 멈춰요"
-    : "@all을 보내면 제미나이·오픈120·오픈20과 팀장 피클이 최대 3라운드 자율토론(타점 검증)을 해요";
+    : "@all을 보내면 제미나이·오픈120·오픈20·뮤즈와 팀장 피클이 최대 3라운드 자율토론(타점 검증)을 해요";
 }
 
 /* ───────────── 종목 없는 '@all' 호출 → 직전 스캔 공유 글 + 그 종목의 현재 시세 ─────────────
@@ -2691,6 +2744,7 @@ async function runDebate(gen, token, kick) {
       const opts = { force: true, debate: true, gen: gen, token: token, round: r };
       const ok = (id === "gemini") ? await askGemini(kick, opts)
         : (id === "pickle") ? await askPickle(kick, opts)
+        : (id === MUSE_SEAT) ? await askMuse(kick, opts)
         : await askGroq(id, kick, opts);
       if (!live()) return;
       if (!ok) continue;                 // 실패(한도·키·중지)한 좌석은 기다리지 않고 넘어간다
@@ -2764,7 +2818,7 @@ const GROQ_SYSTEM = {
     "- 계산 담당으로서 진입가·손절가·ATR 배수·1차 목표가·RR을 직접 다시 계산해 '타점: 진입 X / 손절 Y / 1차 Z / RR W'로 쓴다.",
     "- 종목 수치를 다른 종목과 섞지 않고, PRZ 중심 +8% 초과 추격(대기 불가)·손절 1.5~2.0 ATR 밖·RR 1.5 미만은 바로 지적한다.",
     "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
-    "- 상대는 @피클 @제미나이 @오픈20 @대표님 처럼 @이름으로 부른다."
+    "- 상대는 @피클 @제미나이 @오픈20 @뮤즈 @대표님 처럼 @이름으로 부른다."
   ].join("\n"),
   groq20: [
     "너는 '한강뷰 온라인 사무실'의 AI 팀원 오픈20이다(모델 gpt-oss-20b).",
@@ -2783,7 +2837,7 @@ const GROQ_SYSTEM = {
     "- 같은 말 반복 금지. 다른 AI가 이미 말한 내용은 한 줄로 인정하고 새 논점만 보탠다.",
     "- 교차 검증 담당으로서 앞선 타점의 종목 수치 혼용·PRZ +8% 초과 추격·손절 1.5~2.0 ATR 밖·RR 1.5 미만을 확인하고 틀린 숫자를 즉시 지적한다.",
     "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
-    "- 상대는 @피클 @제미나이 @오픈120 @대표님 처럼 @이름으로 부른다."
+    "- 상대는 @피클 @제미나이 @오픈120 @뮤즈 @대표님 처럼 @이름으로 부른다."
   ].join("\n")
 };
 
@@ -2956,6 +3010,217 @@ async function askGroq(seatId, trigger, opts) {
   }
 }
 
+/* ───────────── 🟣 뮤즈 전용 엔진 (Meta Muse · 변동성·모멘텀 검증) ─────────────
+   · 대표님이 받은 뮤즈의 키를 그대로 쓰되, 키 종류를 자동으로 알아본다.
+     - `sk-or-…`  → OpenRouter (https://openrouter.ai/api/v1/chat/completions · 기본 meta/muse-ember-1.1:free)
+     - 그 외 `LLM_…` 등 Meta 공식 키 → Meta Model API (https://api.meta.ai/v1/chat/completions · 기본 muse-ember-1.1)
+   · 둘 다 OpenAI 호환 Chat Completions라 같은 코드로 부르고, 모델 이름만 바꾼다.
+   · 키는 이 브라우저의 localStorage(hanriver_muse_key)에만 둔다. Firebase·깃허브로는 보내지 않는다.
+   · 키가 없으면 좌석은 '대기'로 남고 @all 릴레이에서도 빠진다(기존 4인 릴레이는 그대로 동작). */
+const MU_KEY_STORE = "hanriver_muse_key";
+const MU_MODEL_STORE = "hanriver_muse_model";
+const MUSE_SEAT = "muse";
+const MUSE_MODELS = ["muse-ember-1.1", "muse-spark-1.3", "muse-wonder-1.0"];
+const MUSE_META_URL = "https://api.meta.ai/v1/chat/completions";
+const MUSE_META_MODELS_URL = "https://api.meta.ai/v1/models";
+const MUSE_OR_URL = "https://openrouter.ai/api/v1/chat/completions";
+const MUSE_OR_KEY_URL = "https://openrouter.ai/api/v1/key";
+/* OpenRouter 쪽 모델 이름: ember만 :free가 있고, wonder는 -1.0 없이 meta/muse-wonder로 등록돼 있다(2026-12-15 확인) */
+const MUSE_OR_MODEL = {
+  "muse-ember-1.1": "meta/muse-ember-1.1:free",
+  "muse-spark-1.3": "meta/muse-spark-1.3",
+  "muse-wonder-1.0": "meta/muse-wonder"
+};
+
+const MUSE_SYSTEM = [
+  "너는 '한강뷰 온라인 사무실'의 AI 팀원 뮤즈(🟣)다(Meta Muse).",
+  "역할: 변동성·모멘텀·리스크 검증 담당. 다른 AI들이 낸 구조·지지·타점이 '지금 변동성과 모멘텀에서 실제로 버틸 자리인지'를 숫자로 반박·교차검증한다.",
+  "관점: ① ATR14 대비 오늘 봉의 범위와 종가 위치(상단/하단 마감) ② 20일 평균 대비 거래량과 5일·20일 모멘텀(방향·가속/감속) ③ MA20 기울기와 가격-이평선 이격(과열/침체) ④ 손절까지 거리가 ATR 몇 배인지, 그 손절폭으로 며칠을 버티는지 ⑤ ST 이탈·AR 돌파가 거래량과 함께 나왔는지.",
+  "톤: 동의보다 반박이 먼저다. '변동성이 커진 자리에 손절을 타이트하게 잡은 타점', '모멘텀이 꺾였는데 중기 바닥만 믿는 진입', 'PRZ 중심에서 너무 멀리 잡은 지정가'를 찾아 숫자로 지적한다. 반박할 근거가 없으면 '변동성 기준 위반 없음'이라고 한 줄로 인정하고 네가 보는 위험 한 가지만 보탠다.",
+  "※ '2시간봉 ATR이 없어서 계산 불가/보류'로 답하지 마라. 일봉 ATR14·20일 고저·거래량 배수·MA20 이격으로 변동성과 모멘텀을 숫자로 낸다.",
+  "",
+  "■ 공통 지식(와이코프 원서·가상매매 현황) — 아래 기준을 근거로 답한다.",
+  WYCKOFF_KB,
+  "",
+  "규칙",
+  "- 대화 끝에 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저·이평선·SC/AR/ST 후보·현재 위치가 기준가다. '시세 미확인'으로 끝내지 말고 그 숫자로 변동성·모멘텀을 계산한다.",
+  "- 손절폭은 구조선을 ATR 1.5~2.0배로 조정한 값이어야 한다. 진입가에서 손절까지 몇 ATR인지, 1차 목표까지 몇 ATR인지(RR)를 직접 계산해 숫자로 쓴다.",
+  "- 변동성이 큰 구간이면 같은 계좌 1% 리스크에서 수량이 얼마나 줄어드는지(floor(1%÷(진입−손절)))까지 계산해 보여 준다.",
+  "- '■ 최근 스캔 공유(피클)' 블록과 함께 붙으면 둘 다 근거다: 후보·PRZ·진입·손절·RR은 스캔(2시간봉) 수치, 현재가·변동성 판정은 이 블록으로 본다(일봉 ATR14를 2시간봉 손절폭으로 쓰지 않는다).",
+  "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게. 마크다운 기호(*, #) 없이.",
+  "- 같은 말 반복 금지. 다른 AI가 이미 말한 숫자는 한 줄로 인정하고 변동성·모멘텀 관점만 새로 보탠다.",
+  "- 종목 수치를 다른 종목과 섞지 않는다. PRZ 중심 +8% 초과 추격·손절 1.5~2.0 ATR 밖·RR 1.5 미만은 즉시 지적한다.",
+  "- 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'로 숫자를 붙이거나, 반박만 하는 라운드에서는 '변동성: ATR14 X원(1일 ±Y%)·모멘텀 Z' 한 줄.",
+  "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
+  "- 상대는 @피클 @제미나이 @오픈120 @오픈20 @대표님 처럼 @이름으로 부른다."
+].join("\n");
+
+const mu = {
+  key: localStorage.getItem(MU_KEY_STORE) || "",
+  model: localStorage.getItem(MU_MODEL_STORE) || MUSE_MODELS[0],
+  verifiedAt: 0,
+  busy: false,
+  provider: ""
+};
+if (!MUSE_MODELS.includes(mu.model)) mu.model = MUSE_MODELS[0];
+mu.provider = mu.key ? museProvider(mu.key) : "";
+
+/* 키 종류로 어디로 보낼지 정한다: sk-or-… = OpenRouter, 나머지(LLM_…) = Meta 공식 */
+function museProvider(key) { return /^sk-or-/i.test(String(key || "").trim()) ? "openrouter" : "meta"; }
+function museReady() { return !!mu.key; }
+function museStatusNow() { return mu.key ? (mu.busy ? "working" : "online") : null; }
+function museModelOf() { return MUSE_MODELS.includes(mu.model) ? mu.model : MUSE_MODELS[0]; }
+function museModelId() { return mu.provider === "openrouter" ? (MUSE_OR_MODEL[museModelOf()] || MUSE_OR_MODEL[MUSE_MODELS[0]]) : museModelOf(); }
+function museChipLabel() { return (mu.provider === "openrouter" ? "OpenRouter · " : "Meta · ") + museModelId(); }
+
+function setMuseState(kind, text) {
+  const box = $k("#museState");
+  if (!box) return;
+  box.className = "keyState" + (kind ? " " + kind : "");
+  box.textContent = text;
+}
+function museStateRefresh() {
+  if (!mu.key) { setMuseState("", "미연결 — Meta `LLM_…` 또는 OpenRouter `sk-or-…` 키를 넣고 [저장하고 연결]을 눌러 주세요."); return; }
+  setMuseState("ok", "연결됨 · " + museChipLabel() + (mu.verifiedAt ? " · 확인 " + timeOf(mu.verifiedAt) : ""));
+}
+function setMuseStatus(st) {
+  if (db) update(ref(db, `${ROOM}/members/${MUSE_SEAT}`), {
+    name: "뮤즈", role: "ai", kind: MUSE_SEAT, status: st, order: 6, ts: Date.now()
+  }).catch(() => {});
+  renderSeats();
+}
+
+function museErrorText(status, msg) {
+  const m = String(msg || "");
+  if (status === 401 || /invalid_api_key|invalid api key|no auth/i.test(m)) return "뮤즈 키가 올바르지 않아요. Meta 대시보드(LLM_…) 또는 OpenRouter(sk-or-…) 키를 다시 확인해 주세요.";
+  if (status === 402 || /insufficient|credit|quota/i.test(m)) return "이 키의 크레딧/한도가 부족해요. OpenRouter 크레딧이나 Meta 결제 상태를 확인해 주세요.";
+  if (status === 403) return "이 키로는 호출할 수 없어요. 키 권한을 확인해 주세요. (" + m + ")";
+  if (status === 404) return "모델 이름을 찾을 수 없어요. 🔑 AI 연결에서 뮤즈 모델을 다시 골라 주세요. (" + m + ")";
+  if (status === 429) return "뮤즈 무료/분당 한도를 넘었어요. 잠시 뒤 다시 불러 주세요.";
+  if (status === 413 || /context|too large|tokens/i.test(m)) return "대화가 너무 길어요. 메시지를 줄이고 다시 불러 주세요. (" + m + ")";
+  if (status >= 500) return "뮤즈 서버가 잠시 응답하지 않아요. 다시 시도해 주세요. (" + status + ")";
+  if (status === 400) return "요청이 거절됐어요: " + m;
+  if (status === 0) return "뮤즈에 연결하지 못했어요. 네트워크·광고 차단 설정을 확인해 주세요.";
+  return "뮤즈 호출 실패 (" + (status || "?") + "): " + m;
+}
+
+/* 키 확인 — OpenRouter는 /api/v1/key(키 정보), Meta는 /v1/models(모델 목록)로 권한을 확인한다 */
+async function verifyMuseKey(key) {
+  const provider = museProvider(key);
+  const url = provider === "openrouter" ? MUSE_OR_KEY_URL : MUSE_META_MODELS_URL;
+  try {
+    const r = await fetch(url, { method: "GET", headers: { Authorization: "Bearer " + key } });
+    let d = null;
+    try { d = await r.json(); } catch (e) {}
+    if (r.ok) {
+      const ids = ((d && d.data) || []).map((x) => x && x.id).filter(Boolean);
+      return { ok: true, status: 200, ids, provider, msg: "" };
+    }
+    return { ok: false, status: r.status, provider, msg: (d && d.error && d.error.message) || ("HTTP " + r.status) };
+  } catch (e) {
+    return { ok: false, status: 0, provider, msg: "network" };
+  }
+}
+
+function buildMuseMessages() {
+  const out = [];
+  recentForGroq(DEBATE.active ? 6 : 10, DEBATE.active ? 1600 : 4000).forEach((m) => {
+    const t = String(m.text == null ? "" : m.text).trim();
+    if (!t) return;
+    if (m.role === "human") out.push({ role: "user", content: t });
+    else if (m.kind === MUSE_SEAT) out.push({ role: "assistant", content: t });
+    else out.push({ role: "user", content: "[" + (m.who || "AI") + "] " + t });
+  });
+  const board = Object.entries(state.board || {})
+    .map(([, b]) => (b && b.done ? "- [완료] " : "- ") + String((b && b.title) || ""))
+    .filter((s) => s.replace("- [완료] ", "").length > 1);
+  const tail = scanContextBlock() + (STOCK_CTX.block ? STOCK_CTX.block + "\n\n" : "") + "■ 공유 보드(와이코프 매집 · 가상매매 리서치실)\n" + (board.length ? board.join("\n") : "(비어 있음)") +
+    "\n\n" + ((DEBATE.active && DEBATE.round)
+      ? debateTail()
+      : "뮤즈로서 지금 대화의 마지막 메시지에 답해줘. 이미 한 말은 반복하지 말고 변동성·모멘텀 관점으로 반박하거나 보강해.");
+  const last = out[out.length - 1];
+  if (last && last.role === "user") last.content += "\n\n" + tail;
+  else out.push({ role: "user", content: tail });
+  return out;
+}
+
+async function callMuse() {
+  try { await primeStockContext(); } catch (e) {}
+  const provider = mu.provider;
+  /* Meta Model API는 'developer'가 'system'보다 우선순위가 높다(문서 기준). OpenRouter는 OpenAI 형식 그대로. */
+  const insRole = provider === "meta" ? "developer" : "system";
+  const body = {
+    model: museModelId(),
+    messages: [{ role: insRole, content: MUSE_SYSTEM + "\n\n" + nowLine() }].concat(buildMuseMessages()),
+    temperature: 0.55,
+    max_tokens: DEBATE.active ? 700 : 1000
+  };
+  if (provider === "meta") body.reasoning_effort = "low";   // Meta 기본값이 max라 토론에서는 낮춰 응답 지연을 줄인다
+  let res;
+  try {
+    res = await fetch(provider === "openrouter" ? MUSE_OR_URL : MUSE_META_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + mu.key },
+      body: JSON.stringify(body)
+    });
+  } catch (e) {
+    const err = new Error("network");
+    err.status = 0;
+    err.userMsg = "뮤즈에 연결하지 못했어요. 네트워크·광고 차단 설정을 확인해 주세요.";
+    throw err;
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) {
+    const msg = (data && data.error && data.error.message) || "";
+    const err = new Error(msg || "HTTP " + res.status);
+    err.status = res.status;
+    err.userMsg = museErrorText(res.status, msg);
+    throw err;
+  }
+  const ch = data && data.choices && data.choices[0];
+  const raw = ch && ch.message ? ch.message.content : "";
+  const text = String(Array.isArray(raw) ? raw.map((p) => (p && p.text) || "").join("") : (raw || ""))
+    .replace(/\n{3,}/g, "\n\n").trim();
+  if (!text) {
+    const err = new Error("empty");
+    err.status = 200;
+    err.userMsg = "뮤즈가 빈 답을 보냈어요. 다시 불러 주세요.";
+    throw err;
+  }
+  return text;
+}
+
+async function askMuse(trigger, opts) {
+  opts = opts || {};
+  if (!mu.key) { openKeyModal(); toast("먼저 🔑 AI 연결에서 뮤즈 키를 넣어 주세요"); return; }
+  if (!db) { toast("연결이 없어 답을 보낼 수 없어요"); return; }
+  if (mu.busy) { if (!opts.debate) toast("뮤즈가 아직 답하는 중이에요"); return; }
+  if (trigger && trigger.id && !opts.force &&
+      state.messages.some((m) => m.kind === MUSE_SEAT && m.replyTo === trigger.id)) return;
+
+  mu.busy = true;
+  setMuseStatus("working");
+  try {
+    const text = await callMuse();
+    if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
+    const payload = {
+      who: "뮤즈", role: "ai", kind: MUSE_SEAT,
+      text: text.slice(0, 1500), ts: Date.now(), cid: "muse-api", model: museModelId()
+    };
+    if (opts.debate) { payload.debate = opts.token; payload.r = opts.round; }
+    if (trigger && trigger.id) payload.replyTo = trigger.id;
+    await push(ref(db, `${ROOM}/messages`), payload);
+    return true;
+  } catch (err) {
+    toast(err && err.userMsg ? "🟣 " + err.userMsg : "뮤즈 호출에 실패했어요");
+    console.warn("[muse]", err && err.status ? err.status : "", err && err.message ? err.message : "");
+  } finally {
+    mu.busy = false;
+    setMuseStatus("online");
+  }
+}
+
 /* ───────────── 🥒 피클 전용 엔진 (팀장 · 실시간 응답) ─────────────
    · 브라우저에 저장된 키를 그대로 쓴다(제미나이 ai.key 우선, 없으면 Groq gi.key). 키는 밖으로 나가지 않는다.
    · 피클 발언은 cid "pickle-client"로 남겨, 그 발언이 다시 자동응답을 부르지 않게 한다(무한 루프 방지).
@@ -2981,7 +3246,7 @@ function pickleTail() {
   const rule = SCAN_CTX.text ? scanRule : topicRule;
   if (DEBATE.active && DEBATE.round) {
     if (DEBATE.round === 1) {
-      return "■ 자율토론 1/3 · 네가 이번 라운드의 마지막 발언자다. 앞선 제미나이(중기 구조)·오픈120(단기 방어)·오픈20(수급·수익비)의 1라운드 발언을 팀장으로서 정리해라: ① 각자 내놓은 프레임과 가격대를 숫자로 인용해 어디서 갈렸는지(예: 중기 바닥 144,900원 vs 단기 방어 151,700원) ② 종목 수치 혼용·ATR 배수 왜곡·PRZ 중심 +8% 초과 추격(지정가 대기 불가)·RR·수량 오류를 누가 어느 숫자로 틀렸는지 ③ 지금 숫자로 보아 어느 쪽 주장이 더 근거가 있는지. 틀린 게 없으면 '기준 위반 없음'이라고 한 줄로 인정한다. 3~4문장, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'(팀장 기준)." + rule;
+      return "■ 자율토론 1/3 · 네가 이번 라운드의 마지막 발언자다. 앞선 제미나이(중기 구조)·오픈120(단기 방어)·오픈20(수급·수익비)·뮤즈(변동성·모멘텀)의 1라운드 발언을 팀장으로서 정리해라: ① 각자 내놓은 프레임과 가격대를 숫자로 인용해 어디서 갈렸는지(예: 중기 바닥 144,900원 vs 단기 방어 151,700원) ② 종목 수치 혼용·ATR 배수 왜곡·PRZ 중심 +8% 초과 추격(지정가 대기 불가)·RR·수량 오류를 누가 어느 숫자로 틀렸는지 ③ 지금 숫자로 보아 어느 쪽 주장이 더 근거가 있는지. 틀린 게 없으면 '기준 위반 없음'이라고 한 줄로 인정한다. 3~4문장, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'(팀장 기준)." + rule;
     }
     if (DEBATE.round === 2) {
       return "■ 자율토론 2/3 · 팀장 종합. 1라운드에서 짚은 관점 차이와 오류가 2라운드에서 좁혀졌는지 확인하고, 남은 쟁점(방어선 위치·진입 확인 조건·1차 목표·수량)만 골라 최종 숫자로 확정해라. 새 종목·새 주장은 금지. 3문장 이내, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'." + rule;
@@ -3366,6 +3631,80 @@ $k("#groqSave").addEventListener("click", async () => {
   setTimeout(() => document.body.classList.remove("keyOpen"), 650);
 });
 
+/* ── 뮤즈(Muse) 키 모달 이벤트 ── */
+$k("#museEye").addEventListener("click", () => {
+  const inp = $k("#museInput");
+  if (!inp) return;
+  const show = inp.type === "password";
+  inp.type = show ? "text" : "password";
+  $k("#museEye").textContent = show ? "🙈" : "👁";
+});
+$k("#museModel").addEventListener("change", () => {
+  const v = $k("#museModel").value;
+  if (MUSE_MODELS.includes(v)) { mu.model = v; localStorage.setItem(MU_MODEL_STORE, v); renderKeyUI(); museStateRefresh(); }
+});
+$k("#museClear").addEventListener("click", () => {
+  mu.key = "";
+  mu.verifiedAt = 0;
+  mu.provider = "";
+  localStorage.removeItem(MU_KEY_STORE);
+  const inp = $k("#museInput"); if (inp) inp.value = "";
+  renderKeyUI();
+  setMuseStatus("wait");
+  setMuseState("", "키를 지웠어요. 뮤즈는 다시 대기 상태예요(@all 릴레이에서도 빠집니다).");
+  toast("뮤즈 연결을 해제했어요");
+});
+$k("#museCheck").addEventListener("click", async () => {
+  const inp = $k("#museInput");
+  const raw = ((inp && inp.value) || "").trim() || mu.key;
+  if (!raw) { setMuseState("bad", "먼저 키를 넣어 주세요."); return; }
+  setMuseState("", "확인 중…");
+  const v = await verifyMuseKey(raw);
+  if (v.ok) {
+    setMuseState("ok", "✅ 연결 확인됨 · " + (v.provider === "openrouter" ? "OpenRouter" : "Meta Model API") +
+      (v.ids && v.ids.length ? " · 모델 " + v.ids.filter((id) => /muse/i.test(id)).slice(0, 3).join(", ") : "") + " · " + timeOf(Date.now()));
+    toast("뮤즈 키가 살아 있어요 ✓");
+  } else {
+    setMuseState("bad", museErrorText(v.status, v.msg));
+  }
+});
+$k("#museSave").addEventListener("click", async () => {
+  const btn = $k("#museSave");
+  if (btn.disabled) return;
+  const raw = (($k("#museInput").value) || "").trim();
+  if (!/^(LLM_|sk-or-)[A-Za-z0-9_\-.]{10,}$/i.test(raw)) {
+    setMuseState("bad", "키 형식이 아니에요. Meta 공식 키(LLM_…) 또는 OpenRouter 키(sk-or-…)를 넣어 주세요. (키 종류는 자동으로 판별해요)");
+    return;
+  }
+  btn.disabled = true;
+  const label0 = btn.textContent;
+  btn.textContent = "확인 중…";
+  setMuseState("", "키를 확인하는 중…");
+  const v = await verifyMuseKey(raw);
+  btn.disabled = false;
+  btn.textContent = label0;
+  if (!v.ok && v.status && v.status !== 429) {
+    setMuseState("bad", museErrorText(v.status, v.msg));
+    return;
+  }
+  mu.key = raw;
+  mu.provider = museProvider(raw);
+  mu.model = MUSE_MODELS.includes($k("#museModel").value) ? $k("#museModel").value : MUSE_MODELS[0];
+  mu.verifiedAt = v.ok ? Date.now() : 0;
+  localStorage.setItem(MU_KEY_STORE, raw);
+  localStorage.setItem(MU_MODEL_STORE, mu.model);
+  renderKeyUI();
+  setMuseStatus("online");
+  if (v.ok) {
+    setMuseState("ok", "✅ 연결됨 · " + museChipLabel() + " · " + timeOf(Date.now()));
+    toast("뮤즈 연결됐어요 ✓ @뮤즈 · @all로 불러보세요");
+  } else {
+    setMuseState("", "키는 저장했어요(확인은 못 함: " + v.msg + "). @뮤즈로 불러보세요.");
+    toast("뮤즈 키를 저장했어요 · 확인은 못 했어요");
+  }
+  setTimeout(() => document.body.classList.remove("keyOpen"), 650);
+});
+
 /* ── 자율토론 중지 버튼 (헤더) ── */
 $k("#btnDebate").addEventListener("click", () => {
   if (DEBATE.active) stopDebate();
@@ -3381,6 +3720,7 @@ renderKeyUI();
 debateLabel();
 if (ai.key) setGeminiStatus("online");
 if (gi.key) { setGroqStatus(GROQ_SEAT_A, "online"); setGroqStatus(GROQ_SEAT_B, "online"); }
+if (mu.key) setMuseStatus("online");
 if (pkReady()) setPickleStatus("online");
 renderSeats();
 renderMessages();
@@ -3416,6 +3756,15 @@ window.buildGroqMessages = buildGroqMessages;
 window.buildPickleContents = buildPickleContents;
 window.pickleSystem = PICKLE_SYSTEM;
 window.debateSeats = debateSeats;
+window.relayPlan = relayPlan;
+window.museReady = museReady;
+window.museState = mu;
+window.museModel = () => museModelId();
+window.museChipLabel = museChipLabel;
+window.buildMuseMessages = buildMuseMessages;
+window.museSystem = MUSE_SYSTEM;
+window.askMuse = askMuse;
+window.museStatusNow = museStatusNow;
 window.pkReady = pkReady;
 window.askPickle = askPickle;
 window.stockContext = STOCK_CTX;
@@ -3484,10 +3833,15 @@ if (quoteQ) {
         lines.push("[buildGroqMessages " + GROQ_NAME[seat] + "] 메시지 " + gm.length + "개 · 마지막 role=" + lastMsg.role);
         lines.push(String(lastMsg.content || "").slice(-600));
       });
+      const mm = buildMuseMessages();
+      const mmLast = mm[mm.length - 1] || {};
+      lines.push("");
+      lines.push("[buildMuseMessages 뮤즈] 메시지 " + mm.length + "개 · 마지막 role=" + mmLast.role + " · 모델 " + (museModelId() || "-"));
+      lines.push(String(mmLast.content || "").slice(-600));
       lines.push("");
       lines.push("[오늘 날짜 줄] " + nowLine());
       lines.push("[버전] office v" + OFFICE_VER + " · 일봉 " + ((res.items[0] && res.items[0].bars) || 0) + "개 기준");
-      lines.push("[시스템 프롬프트] gemini " + GEMINI_SYSTEM.length + "자 · groq " + GROQ_SYSTEM[GROQ_SEAT_A].length + "자 · pickle " + PICKLE_SYSTEM.length + "자");
+      lines.push("[시스템 프롬프트] gemini " + GEMINI_SYSTEM.length + "자 · groq " + GROQ_SYSTEM[GROQ_SEAT_A].length + "자 · muse " + MUSE_SYSTEM.length + "자 · pickle " + PICKLE_SYSTEM.length + "자");
     }
     quoteCardShow("실시간 시세 — " + (res.items[0] ? res.items[0].name : quoteQ), lines.join("\n"));
   })().catch((e) => quoteCardShow("실시간 시세 — 오류", String((e && e.message) || e)));

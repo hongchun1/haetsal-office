@@ -9,17 +9,35 @@ GitHub Pages: `main` 브랜치 `/ (root)`
 
 ## 한강뷰 온라인 사무실 (`office/`)
 
-`office/index.html` — 제미나이·오픈120·오픈20과 같이 쓰는 실시간 협업 방.
+`office/index.html` — 제미나이·오픈120·오픈20·뮤즈와 같이 쓰는 실시간 협업 방.
 `office/quotes.json` — 종목별 시세 폴백(269종목 · 종가·ATR14·20일 고저·거래량 배수 + 120일 와이코프 구조·코스피).
 
-### 피클(팀장) 좌석 · 4인 자율토론
+### 뮤즈(Muse) 좌석 — 5번째 AI · 변동성·모멘텀 검증 (v=17)
+
+뮤즈(Meta Muse) 좌석을 5번째 AI로 추가한 버전. 좌석은 늘 보이고, 뮤즈 키를 넣으면 `online`이 되며
+`@뮤즈` 개별 호출과 `@all` 릴레이에 들어간다(키가 없으면 기존 4인 릴레이 그대로).
+
+- 좌석: `kind: "muse"` · 이름 `뮤즈` · 이모지 🟣 · `members/muse`
+- 키는 한 칸에 넣고 종류를 자동 판별한다(브라우저 `localStorage` `hanriver_muse_key`에만 저장).
+  - `sk-or-…` → **OpenRouter** `https://openrouter.ai/api/v1/chat/completions` · 기본 `meta/muse-ember-1.1:free`
+  - 그 외(`LLM_…` Meta 공식 키) → **Meta Model API** `https://api.meta.ai/v1/chat/completions` · 기본 `muse-ember-1.1`
+- 모델 선택: `muse-ember-1.1`(기본) / `muse-spark-1.3` / `muse-wonder-1.0`
+  - OpenRouter 쪽 이름은 `meta/muse-ember-1.1:free`, `meta/muse-spark-1.3`, `meta/muse-wonder`로 바꿔 부른다.
+- 연결 확인: OpenRouter는 `/api/v1/key`, Meta는 `/v1/models`로 키 권한을 본다. 둘 다 브라우저 CORS를 열어 두어 프록시 없이 직접 호출한다.
+- 역할(프롬프트 `MUSE_SYSTEM`): v=16 정석 매매·120일 구조·와이코프 규칙은 그대로 공유하고,
+  **변동성·모멘텀·리스크 검증(반박·교차검증)** 관점 — ATR14 대비 봉 범위·종가 위치, 거래량·5/20일 모멘텀,
+  MA20 이격, 손절폭이 ATR 몇 배인지·수량이 얼마나 줄어드는지, ST 이탈/AR 돌파의 거래량 동반 여부.
+- `@all` 릴레이 순서(뮤즈 키가 있을 때): `제미나이 → 오픈120 → 오픈20 → 뮤즈 → 피클(팀장)`
+- 검증: `office/?quote=삼성전자우&debug=1&v=17` — `[buildMuseMessages 뮤즈]`·`muse` 프롬프트 길이가 카드에 나온다(방에 글을 쓰지 않음).
+
+### 피클(팀장) 좌석 · 5인 자율토론
 
 `office/index.html`의 피클 좌석(`kind: "pickle"`)은 브라우저에 저장된 키(제미나이 `ai.key` 우선, 없으면 Groq `gi.key`)로
 실시간 응답한다. 프롬프트는 `PICKLE_SYSTEM`(밝고 당찬 비서 팀장 · 와이코프 1% 리스크 · 손절 1.5~2.0 ATR 구조선 · RR ≥1.5 · PRZ 중심 지정가 대기).
 
 - 발언 메시지: `{ who:"피클", role:"ai", kind:"pickle", text, ts, cid:"pickle-client" }` (토론 중이면 `debate`,`r`,`replyTo`)
 - 좌석 상태는 발언 중 `working` → 발언 뒤 `online`(`members/pickle`에도 기록)
-- `@피클` 멘션 → 즉시 1회 답변 / `@all` → `제미나이 → 오픈120 → 오픈20 → 피클` 3라운드 릴레이
+- `@피클` 멘션 → 즉시 1회 답변 / `@all` → `제미나이 → 오픈120 → 오픈20 → (뮤즈) → 피클` 3라운드 릴레이
 - 각 라운드 마지막은 피클이 받아 팩트체크(수치 혼용·ATR 왜곡·PRZ 추격), 3라운드는
   `팀장 피클의 최종 결론: [합의 타점: …]` 또는 `[보류 판정: …]`으로 닫는다
 - 피클 발언(`cid:"pickle-client"`)은 자동응답을 다시 부르지 않는다(무한 루프 방지)
