@@ -1572,6 +1572,10 @@ const QUOTE_TTL = 3 * 60 * 1000;
 const STOCK_CACHE = {};                                   // code -> { at, snap }
 const STOCK_FILE = { at: 0, data: null, loading: null };   // quotes.json
 const STOCK_CTX = { codes: "", block: "", at: 0, snap: null, note: "" };
+/* 종목 없는 '@all' 호출에서 직전 피클 '스캔 공유' 글을 토론 기준 문맥으로 잠아 두는 자리(토론 시작 때 채운다) */
+const SCAN_CTX = { id: null, text: "", at: 0 };
+const SCAN_TTL = 15 * 60 * 1000;
+const SCAN_MAX = 1800;                      // Groq 8K TPM을 지키려고 블록 길이를 자른다
 
 function kstParts(d) {
   const out = {};
@@ -1841,6 +1845,8 @@ function stockTopicText() {
   return parts.join("\n").slice(-2500);
 }
 async function primeStockContext(text) {
+  // 스캔 공유를 기준으로 잡은 토론에서는 스캔 수치가 단일 기준이다(중간에 일봉 시세로 갈아타지 않게)
+  if (SCAN_CTX.text) { STOCK_CTX.codes = ""; STOCK_CTX.block = ""; return STOCK_CTX; }
   const src = (text == null) ? stockTopicText() : String(text);
   const codes = detectStocks(src).join(",");
   if (!codes) { STOCK_CTX.codes = ""; STOCK_CTX.block = ""; return STOCK_CTX; }
@@ -2043,7 +2049,7 @@ function buildGeminiContents() {
   const board = Object.entries(state.board || {})
     .map(([, b]) => (b && b.done ? "- [완료] " : "- ") + String((b && b.title) || ""))
     .filter((s) => s.replace("- [완료] ", "").length > 1);
-  const tail = (STOCK_CTX.block ? STOCK_CTX.block + "\n\n" : "") + "■ 공유 보드\n" + (board.length ? board.join("\n") : "(비어 있음)") +
+  const tail = scanContextBlock() + (STOCK_CTX.block ? STOCK_CTX.block + "\n\n" : "") + "■ 공유 보드\n" + (board.length ? board.join("\n") : "(비어 있음)") +
     "\n\n" + ((DEBATE.active && DEBATE.round)
       ? debateTail()
       : "지금 대화의 마지막 메시지에 제미나이로서 답해줘. 이미 한 말은 반복하지 마.");
@@ -2173,26 +2179,25 @@ function askAiLatest() {
   }, i * 900));
 }
 
-/* 새 메시지가 @이름·@all 이면 해당 AI가 자동으로 답한다 (첫 스냅샷·과거 메시지는 무시) */
+/* 새 메시지가 @이름·@all 이면 해당 AI가 자동으로 답한다 (과거 메시지는 무시)
+   · 뒤늦게 방을 연 경우(부팅)에도 10분 이내의 @all·@이름은 자동으로 이어서 답한다 —
+     피클이 서버에서 @all을 먼저 올리고 대표님이 몇 분 뒤 페이지를 열어도 AI들이 답하도록. */
 const AUTO = { booted: false, seenId: null };
-function maybeAutoReply() {
-  // 첫 스냅샷에서는 과거 메시지에 답하지 않는다(방이 비어 있어도 부팅 표시는 남긴다)
-  if (!AUTO.booted) {
-    AUTO.booted = true;
-    const last0 = state.messages[state.messages.length - 1];
-    if (last0) AUTO.seenId = last0.id;
-    return;
-  }
-  const last = state.messages[state.messages.length - 1];
-  if (!last) return;
-  if (last.id === AUTO.seenId) return;
-  AUTO.seenId = last.id;
-  if (last.role !== "human" && last.kind !== "pickle") return;
-  if (last.ts && Date.now() - last.ts > 10 * 60 * 1000) return; // 10분 넘은 과거 메시지에는 답하지 않는다
-  const text = String(last.text || "");
+const AUTO_BOOT_ID_KEY = "office.autoBootId";
+
+/* 자동응답 대상인가: 방 주인(human)·피클 발언 · 10분 이내 · 이 브라우저 피클 발언이 아님 */
+function autoTarget(last) {
+  if (!last) return false;
+  if (last.role !== "human" && last.kind !== "pickle") return false;
+  if (!last.ts || Date.now() - last.ts > 10 * 60 * 1000) return false; // 10분 넘은 과거 메시지에는 답하지 않는다
   // 이 브라우저의 피클 엔진이 쓴 발언으로 다시 자동응답을 돌리지 않는다(무한 루프 방지)
-  if (last.cid === PICKLE_CID) return;
-  // @all = 자율토론 세션(최대 3라운드) · 개별 멘션 = 1회 답변
+  if (last.cid === PICKLE_CID) return false;
+  return true;
+}
+
+/* @all = 자율토론 세션(최대 3라운드) · 개별 멘션 = 1회 답변 */
+function autoReplyTo(last) {
+  const text = String(last.text || "");
   if (/@all/.test(text)) { startDebate(last); return; }
   const wantPickle = /@피클/.test(text) && pkReady();
   const wantGem = /@제미나이/.test(text);
@@ -2217,6 +2222,50 @@ function maybeAutoReply() {
     if (id === "gemini") askGemini(last);
     else askGroq(id, last);
   }, (wantPickle ? 1400 : 0) + i * 1200));
+}
+
+/* 부팅(페이지를 뒤늦게 연) 시점: 마지막 메시지가 10분 이내의 @all·@이름이면 자동으로 이어서 답한다.
+   · 방이 비어 있거나 과거 메시지면 아무것도 하지 않는다(부팅 표시만 남긴다).
+   · 키가 하나도 없으면 답할 좌석이 없으니 기다린다.
+   · 같은 메시지로 새로고침해 토론이 또 돌지 않도록 메시지 ID를 localStorage에 남긴다. */
+function autoBootPlan(last0, storedId, hasKey) {
+  if (!autoTarget(last0)) return false;
+  if (!hasKey) return false;                 // 키가 없으면 답할 좌석이 없다
+  if (storedId === last0.id) return false;   // 같은 메시지로 이미 한 번 돌았다
+  return true;
+}
+
+function autoBoot() {
+  const last0 = state.messages[state.messages.length - 1];
+  if (!last0) return;
+  AUTO.seenId = last0.id;
+  let stored = null;
+  try { stored = localStorage.getItem(AUTO_BOOT_ID_KEY); } catch (e) { stored = null; }
+  if (!autoBootPlan(last0, stored, !!(ai.key || gi.key))) return;
+  try { localStorage.setItem(AUTO_BOOT_ID_KEY, last0.id); } catch (e) { /* 저장이 막혀 있으면 그냥 1회 실행한다 */ }
+  const late = Math.round((Date.now() - last0.ts) / 60000);
+  // 페이지가 그려지고 첫 시세 조회가 붙은 뒤에 시작한다
+  setTimeout(() => {
+    try {
+      toast("뒤늦게 접속 · " + late + "분 전 메시지에 자동으로 이어서 답해요");
+      autoReplyTo(last0);
+    } catch (e) { console.warn("[autoboot]", e && e.message ? e.message : ""); }
+  }, 1500);
+}
+
+function maybeAutoReply() {
+  // 첫 스냅샷: 과거 메시지에 답하지 않되, 방금 올라온 @all·@이름이면 이어서 답한다
+  if (!AUTO.booted) {
+    AUTO.booted = true;
+    autoBoot();
+    return;
+  }
+  const last = state.messages[state.messages.length - 1];
+  if (!last) return;
+  if (last.id === AUTO.seenId) return;
+  AUTO.seenId = last.id;
+  if (!autoTarget(last)) return;
+  autoReplyTo(last);
 }
 
 /* ───────────── 💬 자율토론 (최대 3라운드 · @all) ─────────────
@@ -2255,17 +2304,80 @@ function debateLabel() {
     : "@all을 보내면 제미나이·오픈120·오픈20과 팀장 피클이 최대 3라운드 자율토론(타점 검증)을 해요";
 }
 
+/* ───────────── 종목 없는 '@all' 호출 → 직전 스캔 공유 글을 기준 문맥으로 ─────────────
+   · 대표님이 '@all'만 치면 kick 메시지에 종목·가격이 없어 AI들이 '시세 미확인'만 반복했다.
+   · 15분 이내에 피클이 올린 '스캔 공유' 글이 있으면 그 후보·수치를 토론 프롬프트의 기준 자료로 붙인다.
+   · 종목명이 들어간 호출(예: '네이버주가', '파마리서치')은 기존처럼 실시간 시세(injectQuotes) 경로를 그대로 쓴다. */
+
+/* 종목명 없이 부른 호출인가(@all · '전체 토론' 등) */
+function bareKickText(last) {
+  const t = String((last && last.text) || "");
+  if (!t) return false;
+  if (!/@all|전체\s*(대답|토론)|다\s*같이/i.test(t)) return false;
+  return detectStocks(t).length === 0;
+}
+
+/* 피클의 스캔 요약 글인가 — '스캔 공유' 표기가 기본이고, '스캔 … 후보·진입' 목록 글도 받는다 */
+function isScanShareText(text) {
+  const t = String(text || "");
+  if (t.includes("스캔 공유")) return true;
+  return t.includes("스캔") && /진입|후보|ATR/.test(t);
+}
+
+/* 15분 이내에 피클이 올린 '스캔 공유' 글 중 가장 최근 것(list는 검증용으로 직접 넘길 수 있다) */
+function recentScanShare(last, list) {
+  const now = Date.now();
+  const msgs = list || state.messages || [];
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    const m = msgs[i];
+    if (!m || (last && m.id === last.id)) continue;
+    if (!m.ts) continue;
+    if (now - m.ts > SCAN_TTL) break;        // 더 오래된 글은 시간상 뒤에 있으므로 그만 찾는다
+    if (m.kind !== "pickle") continue;
+    if (!isScanShareText(m.text)) continue;
+    return m;
+  }
+  return null;
+}
+
+/* 토론 시작 시 종목 없는 호출이면 스캔 공유 글을 기준 문맥으로 잡아 둔다 */
+function primeScanContext(kick, list) {
+  SCAN_CTX.id = null;
+  SCAN_CTX.text = "";
+  SCAN_CTX.at = 0;
+  if (!kick || !bareKickText(kick)) return SCAN_CTX;
+  const scan = recentScanShare(kick, list);
+  if (!scan) return SCAN_CTX;
+  SCAN_CTX.id = scan.id;
+  SCAN_CTX.at = scan.ts || 0;
+  SCAN_CTX.text = String(scan.text || "").trim().slice(0, SCAN_MAX);
+  return SCAN_CTX;
+}
+
+/* 프롬프트에 붙일 블록(토론 중일 때만) */
+function scanContextBlock() {
+  if (!SCAN_CTX.text) return "";
+  const mins = SCAN_CTX.at ? Math.max(0, Math.round((Date.now() - SCAN_CTX.at) / 60000)) : 0;
+  return "■ 최근 스캔 공유(피클 · " + mins + "분 전) — 이번 토론의 후보 목록·기준 수치다. 아래 숫자를 그대로 근거로 쓴다\n" +
+    SCAN_CTX.text + "\n\n";
+}
+
 /* 라운드별 지시 — 컨텍스트 마지막에 붙여, 앞 발언을 보고 계산·반박하게 한다 */
 function debateTail() {
   if (!DEBATE.active || !DEBATE.round) return "";
   const topicRule = " ※ 이번 질문이 지목한 종목·주제만 다루고, 질문에 없는 다른 종목(예: 파마리서치 등)은 절대 언급하지 마라. 기준 시세는 대화 끝 '■ 실시간 시세(자동 조회)' 블록의 숫자를 그대로 쓴다(그 종목 값만, 다른 종목 수치와 섞지 않는다). 블록이 없을 때만 Google 검색으로 확인하고, 확인되지 않은 가격은 지어내지 마라(없으면 '시세 미확인').";
+  const scanRule = " ※ 이번 호출에는 종목명이 없다. 대화 끝 '■ 최근 스캔 공유(피클)' 블록의 후보·수치가 기준 자료이므로, 그 블록에 적힌 숫자(종가·ATR·거래량·PRZ·RR)를 그대로 인용해 계산하라. 블록에 숫자가 있는데 '시세 미확인'이라 답하거나 타점을 비우는 것은 금지다. 블록에 없는 값만 '미확인'으로 두고, 블록에 없는 종목을 새로 끌어오지 마라.";
+  const rule = SCAN_CTX.text ? scanRule : topicRule;
   if (DEBATE.round === 1) {
-    return "■ 자율토론 1/3 · 대표님 @all 지시다. ① 대화 끝에 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가를 기준가로 삼아 첫 줄에 '기준가: 종목명 YYYY-MM-DD 종가 X원(자동 조회)'을 쓰고, 없을 때만 Google 검색으로 최신 주가·이슈·수급을 확인해 '기준가: 종목명 YYYY-MM-DD 종가 X원(출처)'을 첫 줄에 제시하라. ② 이어서 4문장 이내로: 종목별 수치(수급·거래량·ATR·PRZ·현재가)는 그 종목 값만 인용하고 다른 종목 숫자와 섞지 않는다. ③ 진입가·손절가·ATR 배수·1차 목표가·RR을 직접 계산한다(PRZ 중심 ±3% 이내, 손절 1.5 ATR 이상, RR 1.5 이상). ④ 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 한 줄." + topicRule;
+    if (SCAN_CTX.text) {
+      return "■ 자율토론 1/3 · 대표님이 종목 없이 @all만 보냈다. 대화 끝 '■ 최근 스캔 공유(피클)' 블록이 이번 토론의 기준 자료다. ① 그 블록의 후보 중 1~2개를 골라 첫 줄에 '대상: 종목명 기준가 X원(스캔 공유)'처럼 고른 종목과 기준가를 쓴다. ② 이어서 4문장 이내로 블록의 수치만 인용해 근거(패턴·거래량·ATR·PRZ)를 쓴다. ③ 고른 종목마다 진입가·손절가(1.5 ATR 이상)·1차 목표가·RR(1.5 이상)을 직접 계산한다. ④ 마지막 줄은 '타점: 종목 진입 X / 손절 Y / 1차 Z / RR W' 한 줄." + rule;
+    }
+    return "■ 자율토론 1/3 · 대표님 @all 지시다. ① 대화 끝에 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가를 기준가로 삼아 첫 줄에 '기준가: 종목명 YYYY-MM-DD 종가 X원(자동 조회)'을 쓰고, 없을 때만 Google 검색으로 최신 주가·이슈·수급을 확인해 '기준가: 종목명 YYYY-MM-DD 종가 X원(출처)'을 첫 줄에 제시하라. ② 이어서 4문장 이내로: 종목별 수치(수급·거래량·ATR·PRZ·현재가)는 그 종목 값만 인용하고 다른 종목 숫자와 섞지 않는다. ③ 진입가·손절가·ATR 배수·1차 목표가·RR을 직접 계산한다(PRZ 중심 ±3% 이내, 손절 1.5 ATR 이상, RR 1.5 이상). ④ 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 한 줄." + rule;
   }
   if (DEBATE.round === 2) {
-    return "■ 자율토론 2/3 · 기준 가격은 '■ 실시간 시세(자동 조회)' 블록의 최신 종가다(없으면 1라운드 검색값). 없는 가격을 만들지 말고, 방금 다른 AI들이 낸 타점을 검증한다. 종목 수치 혼용, PRZ ±3% 초과 추격, 1.5 ATR 미만 손절, RR 1.5 미만이 있으면 누가 어느 숫자를 틀렸는지 짚고 정확한 값으로 다시 계산해 3문장 이내로 반박한다. 위반이 없으면 동의와 근거만 보강한다." + topicRule;
+    return "■ 자율토론 2/3 · 기준 가격은 '■ 실시간 시세(자동 조회)' 블록(없으면 '■ 최근 스캔 공유' 블록)의 최신 종가다. 없는 가격을 만들지 말고, 방금 다른 AI들이 낸 타점을 검증한다. 종목 수치 혼용, PRZ ±3% 초과 추격, 1.5 ATR 미만 손절, RR 1.5 미만이 있으면 누가 어느 숫자를 틀렸는지 짚고 정확한 값으로 다시 계산해 3문장 이내로 반박한다. 위반이 없으면 동의와 근거만 보강한다." + rule;
   }
-  return "■ 자율토론 3/3 · 최종 정리. 새 주장은 금지. '합의 타점: 진입 X / 손절 Y / 1차 Z / RR W' 한 줄을 내거나, 합의가 안 되면 '보류'와 무효화 조건을 3문장 이내로 쓴다. 합의 가격이 검색으로 확인된 최신 시세와 어긋나면 그 차이를 한 줄로 밝힌다." + topicRule;
+  return "■ 자율토론 3/3 · 최종 정리. 새 주장은 금지. '합의 타점: 종목 진입 X / 손절 Y / 1차 Z / RR W' 한 줄을 내거나, 합의가 안 되면 '보류'와 무효화 조건을 3문장 이내로 쓴다. 합의 가격이 기준 시세(스캔 공유 값)와 어긋나면 그 차이를 한 줄로 밝힌다." + rule;
 }
 
 function debateReplyOf(seatId, token, round) {
@@ -2310,8 +2422,11 @@ function startDebate(kick) {
   DEBATE.seats = seats;
   DEBATE.startedAt = Date.now();
   DEBATE.kick = kick || null;
+  // 종목 없는 @all이면 15분 이내 피클의 '스캔 공유' 글을 기준 문맥으로 붙인다
+  primeScanContext(kick);
   debateLabel();
-  toast("자율토론 시작 · " + seats.length + "인 릴레이 · 최대 " + DEBATE.max + "라운드 (헤더 버튼으로 중지)");
+  toast("자율토론 시작 · " + seats.length + "인 릴레이 · 최대 " + DEBATE.max + "라운드"
+    + (SCAN_CTX.text ? " · 스캔 공유 후보 기준" : "") + " (헤더 버튼으로 중지)");
   runDebate(DEBATE.gen, DEBATE.token, kick).catch((e) => console.warn("[debate]", e && e.message ? e.message : ""));
 }
 
@@ -2345,6 +2460,7 @@ async function runDebate(gen, token, kick) {
 function finishDebate(why) {
   DEBATE.active = false;
   DEBATE.round = 0;
+  SCAN_CTX.id = null; SCAN_CTX.text = ""; SCAN_CTX.at = 0;
   debateLabel();
   toast("자율토론 끝 · " + why);
 }
@@ -2357,6 +2473,7 @@ function stopDebate() {
   DEBATE.token = 0;
   DEBATE.active = false;
   DEBATE.round = 0;
+  SCAN_CTX.id = null; SCAN_CTX.text = ""; SCAN_CTX.at = 0;
   debateLabel();
   toast("자율토론을 " + r + "라운드에서 멈췄어요" + (r ? " · 남은 라운드는 자동으로 돌지 않아요" : ""));
 }
@@ -2503,7 +2620,7 @@ function buildGroqMessages(seatId) {
   const board = Object.entries(state.board || {})
     .map(([, b]) => (b && b.done ? "- [완료] " : "- ") + String((b && b.title) || ""))
     .filter((s) => s.replace("- [완료] ", "").length > 1);
-  const tail = (STOCK_CTX.block ? STOCK_CTX.block + "\n\n" : "") + "■ 공유 보드(와이코프 매집 · 가상매매 리서치실)\n" + (board.length ? board.join("\n") : "(비어 있음)") +
+  const tail = scanContextBlock() + (STOCK_CTX.block ? STOCK_CTX.block + "\n\n" : "") + "■ 공유 보드(와이코프 매집 · 가상매매 리서치실)\n" + (board.length ? board.join("\n") : "(비어 있음)") +
     "\n\n" + ((DEBATE.active && DEBATE.round)
       ? debateTail()
       : GROQ_NAME[seatId] + "로서 지금 대화의 마지막 메시지에 답해줘. 이미 한 말은 반복하지 마.");
@@ -2608,14 +2725,16 @@ function setPickleStatus(st) {
 /* 라운드별 · 일반 질문별 팀장 지시 */
 function pickleTail() {
   const topicRule = " ※ 이번 질문이 지목한 종목·주제만 다루고, 질문에 없는 다른 종목(예: 파마리서치 등)은 언급하지 마라. 기준 시세는 대화 끝 '■ 실시간 시세(자동 조회)' 블록의 숫자를 그대로 쓴다(그 종목 값만, 다른 종목 수치와 섞지 않는다).";
+  const scanRule = " ※ 이번 호출에는 종목명이 없다. 대화 끝 '■ 최근 스캔 공유(피클)' 블록의 후보·수치가 기준 자료이므로, 그 블록의 숫자를 그대로 인용해 계산하고 블록에 없는 종목은 끌어오지 마라. 블록에 숫자가 있는데 '시세 미확인'으로 비우지 마라.";
+  const rule = SCAN_CTX.text ? scanRule : topicRule;
   if (DEBATE.active && DEBATE.round) {
     if (DEBATE.round === 1) {
-      return "■ 자율토론 1/3 · 네가 이번 라운드의 마지막 발언자다. 앞선 제미나이·오픈120·오픈20의 1라운드 발언을 팀장으로서 팩트체크해라: ① 종목 수치 혼용 ② ATR 배수 왜곡(손절이 1.5 ATR 미만인데 넓다고 한 경우) ③ PRZ ±3% 초과 추격 ④ RR·수량 계산 오류를, 누가 어느 숫자로 틀렸는지 짚고 정확한 숫자로 다시 계산한다. 틀린 게 없으면 '기준 위반 없음'이라고 한 줄로 인정한다. 3~4문장, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'(팀장 기준)." + topicRule;
+      return "■ 자율토론 1/3 · 네가 이번 라운드의 마지막 발언자다. 앞선 제미나이·오픈120·오픈20의 1라운드 발언을 팀장으로서 팩트체크해라: ① 종목 수치 혼용 ② ATR 배수 왜곡(손절이 1.5 ATR 미만인데 넓다고 한 경우) ③ PRZ ±3% 초과 추격 ④ RR·수량 계산 오류를, 누가 어느 숫자로 틀렸는지 짚고 정확한 숫자로 다시 계산한다. 틀린 게 없으면 '기준 위반 없음'이라고 한 줄로 인정한다. 3~4문장, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'(팀장 기준)." + rule;
     }
     if (DEBATE.round === 2) {
-      return "■ 자율토론 2/3 · 팀장 종합. 1라운드에서 지적한 오류가 2라운드에서 고쳐졌는지 확인하고, 아직 남은 쟁점(손절 위치·1차 목표·수량)만 짚어 최종 숫자로 확정해라. 새 종목·새 주장은 금지. 3문장 이내, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'." + topicRule;
+      return "■ 자율토론 2/3 · 팀장 종합. 1라운드에서 지적한 오류가 2라운드에서 고쳐졌는지 확인하고, 아직 남은 쟁점(손절 위치·1차 목표·수량)만 짚어 최종 숫자로 확정해라. 새 종목·새 주장은 금지. 3문장 이내, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'." + rule;
     }
-    return "■ 자율토론 3/3 · 최종 판정. 토론을 닫는다. 반드시 마지막 줄을 '팀장 피클의 최종 결론: [합의 타점: 진입 X / 손절 Y / 1차 Z / RR W]' 또는 '팀장 피클의 최종 결론: [보류 판정: 사유 / 무효화 조건]' 중 하나로 쓴다. 앞에는 2문장까지만 근거(수치)를 쓴다." + topicRule;
+    return "■ 자율토론 3/3 · 최종 판정. 토론을 닫는다. 반드시 마지막 줄을 '팀장 피클의 최종 결론: [합의 타점: 진입 X / 손절 Y / 1차 Z / RR W]' 또는 '팀장 피클의 최종 결론: [보류 판정: 사유 / 무효화 조건]' 중 하나로 쓴다. 앞에는 2문장까지만 근거(수치)를 쓴다." + rule;
   }
   return "팀장 피클로서 지금 대화의 마지막 메시지에 바로 답해라. 결론 → 근거 숫자 → 다음 행동 1가지 순서로 2~4문장. 대표님이 물은 것만 답하고 다른 종목은 끌어오지 않는다.";
 }
@@ -2623,7 +2742,7 @@ function pickleBoardBlock() {
   const board = Object.entries(state.board || {})
     .map(([, b]) => (b && b.done ? "- [완료] " : "- ") + String((b && b.title) || ""))
     .filter((s) => s.replace("- [완료] ", "").length > 1);
-  return (STOCK_CTX.block ? STOCK_CTX.block + "\n\n" : "") +
+  return scanContextBlock() + (STOCK_CTX.block ? STOCK_CTX.block + "\n\n" : "") +
     "■ 공유 보드(와이코프 매집 · 가상매매 리서치실)\n" + (board.length ? board.join("\n") : "(비어 있음)") +
     "\n\n" + pickleTail();
 }
@@ -3045,6 +3164,14 @@ window.debateSeats = debateSeats;
 window.pkReady = pkReady;
 window.askPickle = askPickle;
 window.stockContext = STOCK_CTX;
+window.scanContext = SCAN_CTX;
+window.autoTarget = autoTarget;
+window.autoBootPlan = autoBootPlan;
+window.bareKickText = bareKickText;
+window.recentScanShare = recentScanShare;
+window.primeScanContext = primeScanContext;
+window.scanContextBlock = scanContextBlock;
+window.debateTailNow = debateTail;
 window.nowLine = nowLine;
 
 const quoteQ = params.get("quote");
