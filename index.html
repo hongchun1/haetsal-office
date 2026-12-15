@@ -797,24 +797,31 @@
     /* PTRADE_KR-START · 국장 2시간봉 하모닉 가상매매 (원본: work/harmonic-trading/state/portfolio.json)
        · 15:00 2시간봉 루틴이 정산한 뒤 이 블록만 고치면 카드와 상세 모달이 같이 바뀐다. */
     const KR_TRADE = {
-      asof: "2026-12-15(화) 종가",
+      asof: "2026-12-15(화) 확정 종가",
       capital: 3000000,
       riskPct: 1,
       riskAmount: 30000,
       cash: 2271000,
-      market: "코스피 5,010.04(-2.36%)·코스닥 740.52(+0.86%) · 260종목 스캔 · 후보 6 · 주문 0",
+      market: "코스피 5,010.04(-2.36%)·코스닥 740.52(+0.86%) · 12/15 확정 종가 2시간봉 260종목 스캔 · 후보 6 · 신규 주문 1건(지정가 대기)",
       positions: [
         { name: "파마리서치", code: "214450", market: "KOSDAQ", pattern: "Butterfly",
-          qty: 3, entry: 243000, last: 249500, stop: 234500, t1: 259000, t2: 268500, opened: "12/11 09:09" }
+          qty: 3, entry: 243000, last: 249000, stop: 234500, t1: 259000, t2: 268500, opened: "12/11 09:09" }
+      ],
+      pending: [
+        { name: "삼성전자우", code: "005935", market: "KOSPI", pattern: "Gartley", mode: "지정가 대기(wait)",
+          entry: 143300, stop: 136800, t1: 154800, t2: 162100, rr: 1.77, qty: 4, amount: 573200,
+          atr: 3246, stopAtr: 2.0, expires: "12/21(월)",
+          note: "PRZ 139,797~146,966(중심 143,382 → 지정가 143,300) · 12/15 확정 종가 146,700(중심 대비 +2.3%) · 143,300 이하로 눌리면 4주 체결(리스크 30,000원·계좌 19.1%) · 손절 폭 4.5%" }
       ],
       closed: [],
       events: [
-        "12/15 15:00 2시간봉 스캔 후보 6건 → 조건 통과 0건, 신규 주문·신규 체결 없음 (RR 미달 1건·PRZ +3% 초과 5건)",
-        "12/15 15:00 한강뷰 4자 토론 3라운드 — 제미나이·오픈120·오픈20 모두 신규 진입 보류 합의 (SKC RR 1.15·삼성전자우 RR 1.19 < 1.5)",
-        "12/15 파마리서치 공식 종가 249,500(+2.67%·고 256,500·저 240,500) — 1차 259,000·손절 234,500 모두 미도달, 12/16 이월"
+        "12/15 18:28 정석 기준(PRZ 지정가 대기 + 구조 손절 ATR 1.5~2.0배)으로 12/15 확정 종가 2시간봉 재스캔 — 260/260종목, 후보 6 → 주문 1건",
+        "삼성전자우(005935) Gartley 72.3점 — 지정가 143,300 대기(만료 12/21)·손절 136,800(2.0 ATR)·1차 154,800·RR 1.77로 유일 통과",
+        "탈락 5건: SK하이닉스(RR 1.74이나 1주 리스크 73,000원으로 1% 초과)·SKC RR 1.13·티씨케이 1.15·제주반도체 1.25·현대무벡스 1.06",
+        "12/15 파마리서치 확정 종가 249,000(전일 256,000 대비 -2.73%·고 256,500·저 240,500) — 1차 259,000·손절 234,500 모두 미도달, 12/16 이월"
       ],
-      next: "12/16(수) 09:00~09:30 보유분 재판정(1차 259,000/손절 234,500) · 15:00 2시간봉 재스캔",
-      nextShort: "12/16(수) 09:00"
+      next: "12/16(수) 09:00~09:30 보유분 재판정(1차 259,000/손절 234,500) + 삼성전자우 143,300 지정가 대기(~12/21) · 15:00 2시간봉 재스캔",
+      nextShort: "12/16(수) 09:00 · 삼성전자우 143,300 대기"
     };
     /* PTRADE_KR-END */
 
@@ -1123,6 +1130,13 @@
           "<br/><span class='dim'>손절 " + fmtWon(p.stop) + "(" + pctOr((p.stop - p.entry) / p.entry * 100) + ") · 1차 " + fmtWon(p.t1) + "(" + pctOr((p.t1 - p.entry) / p.entry * 100) + ") · 2차 " + fmtWon(p.t2) + "(" + pctOr((p.t2 - p.entry) / p.entry * 100) + ") · " + p.opened + " 진입 · " + p.pattern + "</span>");
       });
       out.push("현금 " + fmtWon(KR_TRADE.cash) + " · 보유평가 " + fmtWon(k.invest) + " · <b>총자본 " + fmtWon(k.total) + " (" + pctOr(k.totalPct) + ")</b> <span class='dim'>자본 " + fmtWon(KR_TRADE.capital) + " 대비 " + signedWon(k.total - KR_TRADE.capital) + "</span>");
+      if (KR_TRADE.pending && KR_TRADE.pending.length) {
+        out.push("<b>대기 주문 " + KR_TRADE.pending.length + "건</b> — <span class='dim'>만료일까지 살아 있고, 그 사이 지정가 이하로 눌리면 체결</span>");
+        KR_TRADE.pending.forEach(function (o) {
+          out.push("<b>" + o.name + "</b>(" + o.code + "·" + o.market + ") " + o.mode + " <b>" + fmtWon(o.entry) + "</b> " + o.qty + "주(" + fmtWon(o.amount) + ")" +
+            "<br/><span class='dim'>손절 " + fmtWon(o.stop) + "(" + o.stopAtr.toFixed(1) + " ATR·ATR " + fmtWon(o.atr) + ") · 1차 " + fmtWon(o.t1) + " · 2차 " + fmtWon(o.t2) + " · RR " + o.rr.toFixed(2) + " · 만료 " + o.expires + " · " + o.pattern + "<br/>" + o.note + "</span>");
+        });
+      }
       if (KR_TRADE.closed.length) {
         out.push("<b>청산 " + KR_TRADE.closed.length + "건</b>");
         KR_TRADE.closed.forEach(function (c) {
