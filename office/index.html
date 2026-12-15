@@ -931,7 +931,7 @@ const firebaseConfig = {
 const ROOM = "rooms/hanriver-hq";
 /* 페이지 버전 — 대화에 붙이는 ?v=N 캐시 키와 맞춘다.
    v=17: 5번째 좌석 뮤즈(Muse · Meta/OpenRouter 자동 판별) + 변동성·모멘텀 반박 관점 추가 */
-const OFFICE_VER = "17";
+const OFFICE_VER = "18";
 const DB_URL = "https://showmethemoney-88cbb-default-rtdb.firebaseio.com";
 
 /* 콘솔 오류 수집(검증용) — 화면 동작에는 영향이 없고, window.__officeErrors로만 읽는다 */
@@ -3153,9 +3153,10 @@ async function callMuse() {
     model: museModelId(),
     messages: [{ role: insRole, content: MUSE_SYSTEM + "\n\n" + nowLine() }].concat(buildMuseMessages()),
     temperature: 0.55,
-    max_tokens: DEBATE.active ? 700 : 1000
+    max_tokens: DEBATE.active ? 2200 : 2600
   };
   if (provider === "meta") body.reasoning_effort = "low";   // Meta 기본값이 max라 토론에서는 낮춰 응답 지연을 줄인다
+  else if (provider === "openrouter") body.reasoning = { effort: "low" };  // OpenRouter 추론 모델 reasoning 토큰 과다 소모 방지
   let res;
   try {
     res = await fetch(provider === "openrouter" ? MUSE_OR_URL : MUSE_META_URL, {
