@@ -2233,6 +2233,8 @@ function autoBootPlan(last0, storedId, hasKey) {
   if (!autoTarget(last0)) return false;
   if (!hasKey) return false;                 // 키가 없으면 답할 좌석이 없다
   if (storedId === last0.id) return false;   // 같은 메시지로 이미 한 번 돌았다
+  // 이미 누군가 이 메시지에 답했으면(토론이 끝났거나 응답이 있으면) 다시 돌리지 않는다
+  if ((state.messages || []).some((m) => m && m.replyTo === last0.id)) return false;
   return true;
 }
 
