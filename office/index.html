@@ -502,7 +502,7 @@ body.aiReady .seat[data-id="gemini"] .ava{
   box-shadow:0 6px 14px rgba(0,0,0,.4),0 0 0 2px rgba(169,196,255,.42),0 0 16px rgba(122,92,255,.45)
 }
 #keyWrap{z-index:62}
-.keyModal{width:min(460px,100%)}
+.keyModal{width:min(460px,100%);overflow-y:auto;overscroll-behavior:contain}
 .keyField{margin:0 0 10px;flex:none}
 .keyField > label{display:block;font-size:11px;color:var(--dim);margin-bottom:5px;letter-spacing:-.1px}
 .keyRow{display:flex;gap:7px;align-items:center}
@@ -521,7 +521,7 @@ body.aiReady .seat[data-id="gemini"] .ava{
 }
 #keyModel:focus,#groqModelA:focus,#groqModelB:focus,#museModel:focus{border-color:rgba(110,231,255,.5)}
 #keyModel option,#groqModelA option,#groqModelB option,#museModel option{background:#0d1726;color:#eaf3ff}
-.keySect{margin:0 0 10px;padding:10px 11px 2px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.keySect{margin:0 0 10px;padding:10px 11px 2px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid var(--line);flex:none}
 .keySectHead{display:flex;align-items:baseline;gap:7px;margin:0 0 9px;flex:none}
 .keySectHead b{color:#dfeaf8;font-size:12px;font-weight:700;letter-spacing:-.2px}
 .keySectHead .mini{font-size:10px;color:var(--dim2);letter-spacing:-.1px}
