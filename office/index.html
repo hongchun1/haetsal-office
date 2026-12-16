@@ -2170,11 +2170,12 @@ async function primeStockContext(text) {
   let src = (text == null) ? stockTopicText() : String(text);
   let codes = detectStocks(src);
   if (!codes.length && SCAN_CTX.text) { src = SCAN_CTX.text; codes = detectStocks(src); }
-  /* v=24: 종목 없는 @all(직전 스캔 공유로 토론)이면 스캔 글의 후보를 빠짐없이 합친다 —
-     대화가 길어 주제 텍스트(stockTopicText 2500자)에서 일부 후보가 잘려도 3~5순위 시세·120일 구조가 블록에서 빠지지 않게 한다. */
-  if (text == null && SCAN_CTX.text) {
+  /* v=24: 종목 없는 @all(직전 스캔 공유로 토론)이면 스캔 글의 후보를 그대로 쓴다 —
+     대화가 길어 주제 텍스트(stockTopicText 2500자)에서 일부 후보가 잘리거나 다른 종목이 섞여도 1~5순위가 다 조회된다.
+     (종목을 지목한 @all이나 일반 질문에는 끼어들지 않는다) */
+  if (text == null && SCAN_CTX.text && DEBATE.kick && bareKickText(DEBATE.kick)) {
     const scanCodes = detectStocks(SCAN_CTX.text);
-    if (scanCodes.length) codes = scanCodes.concat(codes.filter((c) => scanCodes.indexOf(c) < 0)).slice(0, 6);
+    if (scanCodes.length) codes = scanCodes.slice(0, 6);
   }
   if (!codes.length) { STOCK_CTX.codes = ""; STOCK_CTX.block = ""; return STOCK_CTX; }
   const key = codes.join(",");
