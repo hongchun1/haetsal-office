@@ -942,7 +942,8 @@ const ROOM = "rooms/hanriver-hq";
          + 6번째 좌석 클로드(🟠 · anthropic/claude-haiku-4.5) — 뮤즈와 같은 OpenRouter 키를 그대로 쓰고 @클로드·@all 6인 토론에 참여
    v=23: 다종목 후보(5종목 등) 우선순위 → 토론 → 종합 순위 개편 — 1R 각 AI가 제시 후보 전부에 독립 1~5순위·핵심 수치 근거(Phase·RS20·크릭·ATR·손익비),
          2R 다른 AI 상위(1~2순위) 후보의 약점·과열·손절폭(ATR/최대 −5% 캡)·RR을 수치로 반박·교차검증,
-         3R 각 AI 최종 1~3순위+1위 타점(진입/손절(-%)/1차(+%)/RR), 팀장 피클이 최종 종합 순위(1~3위+탈락 사유)와 종합 1위 최종 타점을 발표 (MULTI_RULES·debateTail·pickleTail) */
+         3R 각 AI 최종 1~3순위+1위 타점(진입/손절(-%)/1차(+%)/RR), 팀장 피클이 최종 종합 순위(1~3위+탈락 사유)와 종합 1위 최종 타점을 발표 (MULTI_RULES·debateTail·pickleTail)
+         + 순위표가 잘리지 않게 다종목 토론(후보 2종목 이상)에서만 답변 상한 3600자(기존 1500)·max_tokens 확대(클로드 2200·제미나이/피클 1800·Groq 1400) */
 const OFFICE_VER = "23";
 const DB_URL = "https://showmethemoney-88cbb-default-rtdb.firebaseio.com";
 
@@ -2425,7 +2426,7 @@ async function callGemini() {
     const body = {
       system_instruction: { parts: [{ text: GEMINI_SYSTEM + "\n\n" + nowLine() }] },
       contents: contents,
-      generationConfig: { temperature: 0.6, topP: 0.95, maxOutputTokens: 900 }
+      generationConfig: { temperature: 0.6, topP: 0.95, maxOutputTokens: multiDebateOn() ? 1800 : 900 }
     };
     if (withSearch) body.tools = [{ google_search: {} }];
     return body;
@@ -2644,7 +2645,7 @@ async function askGemini(trigger, opts) {
   try {
     const raw = await callGemini();
     // v=22: 최종 결론·타점 줄에 진입가 대비 손절 %·1차 익절 %를 자동으로 채워 넣는다
-    const text = finalPctGuard(raw.slice(0, 1500), { seat: "제미나이", round: opts.debate ? opts.round : 0 }).text;
+    const text = finalPctGuard(raw.slice(0, replyMaxChars()), { seat: "제미나이", round: opts.debate ? opts.round : 0 }).text;
     // 토론이 중지됐거나 세션이 바뀌었으면 늦게 도착한 답은 버린다
     if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
     const payload = {
@@ -2910,6 +2911,11 @@ function scanCandidateNote() {
   if (n < 2) return "";
   return " 이번 스캔 공유는 후보 " + n + "종목이다 — 제시된 " + n + "종목 전부를 빠짐없이 순위에 넣는다(맨 위 1~2개만 쓰면 반려).";
 }
+/* 다종목 순위 토론(후보 2종목 이상)은 1~5순위표·교차검증문이 길어져 답변 글자 상한과 max_tokens를 늘린다.
+   · 글자 상한: 기존 1500자, 다종목만 3600자(순위표 5줄 + 근거 + 타점이 1500자를 넘는다)
+   · 클로드 1R 실측: max_tokens 800에서 finish=length로 3순위 현대엘리베이터에서 잘림 → 2200으로 올림 */
+function multiDebateOn() { return DEBATE.active && scanCandidateCount() >= 2; }
+function replyMaxChars() { return multiDebateOn() ? 3600 : 1500; }
 
 /* 라운드별 지시 — 컨텍스트 마지막에 붙여, 앞 발언을 보고 계산·반박하게 한다 */
 function debateTail() {
@@ -3219,7 +3225,7 @@ async function callGroq(seatId) {
     messages: [{ role: "system", content: GROQ_SYSTEM[seatId] + "\n\n" + nowLine() }].concat(buildGroqMessages(seatId)),
     temperature: 0.55,
     top_p: 0.95,
-    max_tokens: DEBATE.active ? 700 : 1000,
+    max_tokens: multiDebateOn() ? 1400 : (DEBATE.active ? 700 : 1000),
     reasoning_effort: "low"
   };
   let res;
@@ -3268,7 +3274,7 @@ async function askGroq(seatId, trigger, opts) {
   try {
     const raw = await callGroq(seatId);
     // v=22: 최종 결론·타점 줄에 진입가 대비 손절 %·1차 익절 %를 자동으로 채워 넣는다
-    const text = finalPctGuard(raw.slice(0, 1500), { seat: GROQ_NAME[seatId], round: opts.debate ? opts.round : 0 }).text;
+    const text = finalPctGuard(raw.slice(0, replyMaxChars()), { seat: GROQ_NAME[seatId], round: opts.debate ? opts.round : 0 }).text;
     // 토론이 중지됐거나 세션이 바뀌었으면 늦게 도착한 답은 버린다
     if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
     const payload = {
@@ -3512,7 +3518,7 @@ async function askMuse(trigger, opts) {
   try {
     const raw = await callMuse();
     // v=22: 최종 결론·타점 줄에 진입가 대비 손절 %·1차 익절 %를 자동으로 채워 넣는다
-    const text = finalPctGuard(raw.slice(0, 1500), { seat: "뮤즈", round: opts.debate ? opts.round : 0 }).text;
+    const text = finalPctGuard(raw.slice(0, replyMaxChars()), { seat: "뮤즈", round: opts.debate ? opts.round : 0 }).text;
     if (mu.noCredit) markMuseNoCredit(false);   // 충전됐으면 상태를 바로 원래대로
     if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
     const payload = {
@@ -3611,7 +3617,7 @@ async function callClaude() {
     model: CLAUDE_MODEL,
     messages: [{ role: "system", content: CLAUDE_SYSTEM + "\n\n" + nowLine() }].concat(buildClaudeMessages()),
     temperature: 0.5,
-    max_tokens: DEBATE.active ? 800 : 1000
+    max_tokens: multiDebateOn() ? 2200 : (DEBATE.active ? 800 : 1000)
   };
   let res;
   try {
@@ -3663,7 +3669,7 @@ async function askClaude(trigger, opts) {
   try {
     const raw = await callClaude();
     // v=22: 최종 결론·타점 줄에 진입가(보유는 평단) 대비 손절 %·1차 익절 %를 자동으로 채워 넣는다
-    const text = finalPctGuard(raw.slice(0, 1500), { seat: "클로드", round: opts.debate ? opts.round : 0 }).text;
+    const text = finalPctGuard(raw.slice(0, replyMaxChars()), { seat: "클로드", round: opts.debate ? opts.round : 0 }).text;
     if (mu.noCredit) markMuseNoCredit(false);   // 충전됐으면 상태를 바로 원래대로
     if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
     const payload = {
@@ -3804,7 +3810,7 @@ async function callPickleGemini() {
   const body = {
     system_instruction: { parts: [{ text: PICKLE_SYSTEM + "\n\n" + nowLine() }] },
     contents: buildPickleContents(),
-    generationConfig: { temperature: 0.5, topP: 0.95, maxOutputTokens: 800 }
+    generationConfig: { temperature: 0.5, topP: 0.95, maxOutputTokens: multiDebateOn() ? 1800 : 800 }
   };
   let res;
   try {
@@ -3844,7 +3850,7 @@ async function callPickleGroq() {
     messages: [{ role: "system", content: PICKLE_SYSTEM + "\n\n" + nowLine() }].concat(buildPickleMessages()),
     temperature: 0.5,
     top_p: 0.95,
-    max_tokens: DEBATE.active ? 650 : 900,
+    max_tokens: multiDebateOn() ? 1400 : (DEBATE.active ? 650 : 900),
     reasoning_effort: "low"
   };
   let res;
@@ -3940,7 +3946,7 @@ async function askPickle(trigger, opts) {
   try {
     const raw = await callPickle({ srcText: (trigger && trigger.text) || "", debate: !!opts.debate });
     // v=22: '팀장 피클의 최종 결론'·'타점:' 줄에 진입가(보유는 평단) 대비 손절 %·1차 익절 %를 자동으로 채워 넣는다
-    const text = finalPctGuard(raw.slice(0, 1500), { seat: "피클", round: opts.debate ? opts.round : 0 }).text;
+    const text = finalPctGuard(raw.slice(0, replyMaxChars()), { seat: "피클", round: opts.debate ? opts.round : 0 }).text;
     // 토론이 중지됐거나 세션이 바뀌었으면 늦게 도착한 답은 버린다
     if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
     const payload = {
