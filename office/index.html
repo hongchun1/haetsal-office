@@ -2173,7 +2173,8 @@ async function primeStockContext(text) {
   /* v=24: 종목 없는 @all(직전 스캔 공유로 토론)이면 스캔 글의 후보를 빠짐없이 합친다 —
      대화가 길어 주제 텍스트(stockTopicText 2500자)에서 일부 후보가 잘려도 3~5순위 시세·120일 구조가 블록에서 빠지지 않게 한다. */
   if (text == null && SCAN_CTX.text) {
-    detectStocks(SCAN_CTX.text).forEach((c) => { if (codes.indexOf(c) < 0 && codes.length < 6) codes.push(c); });
+    const scanCodes = detectStocks(SCAN_CTX.text);
+    if (scanCodes.length) codes = scanCodes.concat(codes.filter((c) => scanCodes.indexOf(c) < 0)).slice(0, 6);
   }
   if (!codes.length) { STOCK_CTX.codes = ""; STOCK_CTX.block = ""; return STOCK_CTX; }
   const key = codes.join(",");
