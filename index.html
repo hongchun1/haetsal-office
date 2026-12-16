@@ -458,7 +458,7 @@
           <div>
             <div class="card-head">
               <div class="card-title">☀️ 국장 가상매매</div>
-              <span class="badge b-kr">2시간봉</span>
+              <span class="badge b-kr">일봉</span>
             </div>
             <div class="card-body" id="krBody">불러오는 중…</div>
           </div>
@@ -559,10 +559,10 @@
 
     <div id="tab-schedule" class="panel">
       <div class="list-card">
-        <div class="row"><span class="time">월 09:00</span><span class="desc">국장 2시간봉 스캔 — 신규 주문 산출 (주말 휴장 · 12/14 재개)</span><span class="status-tag wait">예정</span></div>
+        <div class="row"><span class="time">평일 09:00</span><span class="desc">국장 블로그 일봉 대기 주문·보유 점검 — LG화학 2주 251,000 대기(복기 12/23)</span><span class="status-tag wait">예정</span></div>
         <div class="row"><span class="time">월 23:30</span><span class="desc">미장 개장 집행 — CMCSA 17주 $26.38 지정가 (12/14 09:30 ET)</span><span class="status-tag wait">예정</span></div>
         <div class="row"><span class="time">06:19</span><span class="desc">미장 마감 정산 — 보유 5종목(WMT·AMGN·CSCO·CTAS·CPRT)·MDLZ 7주 손절 −$11.48 · 현금 $455.48 · 총자산 $1,978.79(−1.06%)</span><span class="status-tag">완료</span></div>
-        <div class="row"><span class="time">15:04</span><span class="desc">국장 2시간봉 정산 — 파마리서치 3주 243,000원 체결(12/11)·종가 240,000원(−1.23%) · 총자본 2,991,000원(−0.30%)</span><span class="status-tag">완료</span></div>
+        <div class="row"><span class="time">18:30</span><span class="desc">국장 가상매매 3,000,000원 리셋 — 블로그 일봉 와이코프 전환 · 첫 대기 LG화학 2주 251,000(손절 239,500·1차 290,000·복기 12/23)</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">11:30</span><span class="desc">공공기관 기프티콘 설문 (9건 · 누적 223건)</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">16:15</span><span class="desc">쿠팡체험단 초대 확인 — 초대 도착 · 무료 체험 쿠폰 0원 신청 완료 확인 (배송 예정 · 후기 기한 12/21)</span><span class="status-tag">완료</span></div>
         <div class="row"><span class="time">09:25</span><span class="desc">쿠팡 대패킹 대패삼겹살 2kg 포토 리뷰 등록 (실물 사진·별점 5점·868자)</span><span class="status-tag">완료</span></div>
@@ -662,7 +662,7 @@
         ]
       },
       kr: {   /* 실시간 렌더링(buildKrItems) — 아래 PTRADE_KR 블록에서 생성 */
-        title: "☀️ 국장 가상매매 · 2시간봉 하모닉",
+        title: "☀️ 국장 가상매매 · 블로그 일봉 와이코프",
         items: []
       },
       us: {   /* 실시간 렌더링(buildUsItems) — 아래 PTRADE_US 블록에서 생성 */
@@ -797,31 +797,30 @@
     };
     /* TODAY_SCAN-END */
 
-    /* PTRADE_KR-START · 국장 2시간봉 하모닉 가상매매 (원본: work/harmonic-trading/state/portfolio.json)
-       · 15:00 2시간봉 루틴이 정산한 뒤 이 블록만 고치면 카드와 상세 모달이 같이 바뀐다. */
+    /* PTRADE_KR-START · 국장 블로그 일봉 와이코프 가상매매 (원본: work/harmonic-trading/state/portfolio.json)
+       · 2026-12-16 3,000,000원 리셋 · 09시/15시 루틴이 정산한 뒤 이 블록만 고치면 카드와 상세 모달이 같이 바뀐다. */
     const KR_TRADE = {
-      asof: "2026-12-16(수) 15:30 마감",
+      asof: "2026-12-16(수) 18:30 리셋",
       capital: 3000000,
       riskPct: 1,
       riskAmount: 30000,
-      cash: 1431600,
-      market: "코스피 5,050.59(+0.81%)·코스닥 732.36(-1.10%) · 15:00 2시간봉 260종목 스캔 · 후보 8 · 조건 통과 0 → 신규 주문 0건",
-      positions: [
-        { name: "파마리서치", code: "214450", market: "KOSDAQ", pattern: "Butterfly",
-          qty: 3, entry: 243000, last: 243500, stop: 234500, t1: 259000, t2: 268500, opened: "12/11 09:09" },
-        { name: "삼성전자우", code: "005935", market: "KOSPI", pattern: "Gartley",
-          qty: 6, entry: 139900, last: 147100, stop: 136800, t1: 154800, t2: 162100, opened: "12/16 09:04" }
+      cash: 3000000,
+      market: "2026-12-16 블로그 일봉 매매법 전환 리셋 — 2시간봉 하모닉 종료(파마리서치·삼성전자우 보유 정리, 원장은 archive_2h_reset_20261216에 백업) · 코스피 5,039.69(+0.59%)·코스닥 732.52(−1.08%) · 첫 대기 주문 LG화학(051910) 2주 지정가 251,000(12/16 블로그 1순위)",
+      positions: [],
+      pending: [
+        { name: "LG화학", code: "051910", market: "KOSPI", mode: "wait (지정가 대기)",
+          entry: 251000, qty: 2, amount: 502000, stop: 239500, stopAtr: 0.85, atr: 13536,
+          t1: 290000, t2: 319000, rr: 3.39, expires: "2026-12-23",
+          pattern: "Wyckoff Phase D/E (SOS·크릭 돌파)",
+          note: "12/16 블로그 1순위 — 크릭 250,340 재테스트 지정가 · 1% 리스크 30,000원÷11,500원=2주(502,000원·16.7%) · 복기일 12/23(5거래일) · 1차 전량 익절" }
       ],
-      pending: [],
       closed: [],
       events: [
-        "12/16 09:04:43 삼성전자우(005935) 시가 139,900 체결(주문 143,300 아래로 갭) — 6주 839,400원, 손절 136,800·1차 154,800",
-        "15:03 15:00 스캔 — 260/260종목, 후보 8 → 조건 통과 0. 2h ATR 1.5~2.0배 손절 적용 시 RR 미달(F&F 1.40·CJ제일제당 1.34·제주반도체 1.25·SKC 1.16·티씨케이 1.11·LG디스플레이 0.84), SK하이닉스는 30% 캡으로 수량 0, 파마리서치는 D 9봉 전",
-        "15:29 한강뷰 4인 답변 0건 → 피클 단독 교차검증으로 신규 0건 유지 · RR 1.5 기준 지정가(F&F 58,200·CJ 179,400·제주반도체 48,200)는 12/17 참고",
-        "15:30 finalize — 대기 주문 0건, 보유 2종목 이월 · 공식 종가 파마리서치 243,500(+0.21%)·삼성전자우 147,100(+5.15%) · 평가 3,044,700원(+1.49%) · 오늘 실현 0원"
+        "12/16 18:30 3,000,000원 리셋 — 보유 0·현금 3,000,000·실현 0 (기존 2시간봉 원장은 archive_2h_reset_20261216/에 백업)",
+        "12/16 18:25 블로그 1순위 LG화학(051910) 2주 지정가 251,000 대기 주문 등록 — 손절 239,500·1차 290,000·2차 319,000·복기일 12/23 · RR 3.39"
       ],
-      next: "12/17 09:00 2시간봉 재스캔(09:00~11:00 봉) · 보유 감시 삼성전자우 136,800/154,800 · 파마리서치 234,500/259,000",
-      nextShort: "12/17(목) 09:00 · 2시간봉 재스캔"
+      next: "12/17(목) 09:00~11:00 LG화학 지정가 251,000 체결 점검(손절 239,500 / 1차 290,000 / 2차 319,000) · 15:30 장 마감 일봉 정산(--daily-close)",
+      nextShort: "LG화학 2주 251,000 지정가 대기 (12/23 복기)"
     };
     /* PTRADE_KR-END */
 
@@ -1129,7 +1128,7 @@
     function buildKrItems() {
       const k = tradeStats(KR_TRADE);
       const out = [];
-      out.push("<b>자본 " + fmtWon(KR_TRADE.capital) + " · 리스크 " + KR_TRADE.riskPct + "%(" + fmtWon(KR_TRADE.riskAmount) + ") · 종목당 최대 30% · 슬롯 5</b> — 2시간봉(09:00~11:00·11:00~13:00·13:00~15:00 KST) 하모닉 스캔. 지정가로 진입하고 시가가 지정가보다 낮으면 시가 체결, 손절가 이탈 시 전량 손절·1차 목표 도달 시 전량 익절.");
+      out.push("<b>자본 " + fmtWon(KR_TRADE.capital) + " · 리스크 " + KR_TRADE.riskPct + "%(" + fmtWon(KR_TRADE.riskAmount) + ") · 종목당 최대 30%</b> — 블로그 일봉 와이코프(+하모닉 · 1% 리스크 · 5거래일 복기). 16:00 블로그 1순위를 다음 거래일 지정가 대기로 걸고, 시가가 지정가보다 낮으면 시가 체결·저가가 지정가 이하로 눌리면 지정가 체결. 장중 저가가 손절가 이하면 손절, 1차 목표 도달 시 전량 익절(분할이면 절반 후 본전 스톱 → 2차), 복기일(제시일+7일=5거래일) 종가 청산.");
       out.push("<b>" + KR_TRADE.asof + " 정산</b> — <span class='dim'>" + KR_TRADE.market + "</span>");
       out.push("<b>보유 " + KR_TRADE.positions.length + "종목</b> — 평가손익 " + signedWon(k.pnl) + " (" + pctOr(k.pnlPct) + ") · 평가금액 " + fmtWon(k.invest));
       KR_TRADE.positions.forEach(function (p) {
@@ -1139,10 +1138,10 @@
       });
       out.push("현금 " + fmtWon(KR_TRADE.cash) + " · 보유평가 " + fmtWon(k.invest) + " · <b>총자본 " + fmtWon(k.total) + " (" + pctOr(k.totalPct) + ")</b> <span class='dim'>자본 " + fmtWon(KR_TRADE.capital) + " 대비 " + signedWon(k.total - KR_TRADE.capital) + "</span>");
       if (KR_TRADE.pending && KR_TRADE.pending.length) {
-        out.push("<b>대기 주문 " + KR_TRADE.pending.length + "건</b> — <span class='dim'>만료일까지 살아 있고, 그 사이 지정가 이하로 눌리면 체결</span>");
+        out.push("<b>대기 주문 " + KR_TRADE.pending.length + "건</b> — <span class='dim'>복기일까지 살아 있고, 그 사이 지정가 이하로 눌리면 체결(아직 보유 아님)</span>");
         KR_TRADE.pending.forEach(function (o) {
           out.push("<b>" + o.name + "</b>(" + o.code + "·" + o.market + ") " + o.mode + " <b>" + fmtWon(o.entry) + "</b> " + o.qty + "주(" + fmtWon(o.amount) + ")" +
-            "<br/><span class='dim'>손절 " + fmtWon(o.stop) + "(" + o.stopAtr.toFixed(1) + " ATR·ATR " + fmtWon(o.atr) + ") · 1차 " + fmtWon(o.t1) + " · 2차 " + fmtWon(o.t2) + " · RR " + o.rr.toFixed(2) + " · 만료 " + o.expires + " · " + o.pattern + "<br/>" + o.note + "</span>");
+            "<br/><span class='dim'>손절 " + fmtWon(o.stop) + "(" + pctOr((o.stop - o.entry) / o.entry * 100) + " · ATR14 " + fmtWon(o.atr) + "의 " + o.stopAtr.toFixed(1) + "배) · 1차 " + fmtWon(o.t1) + " · 2차 " + fmtWon(o.t2) + " · RR " + o.rr.toFixed(2) + " · 복기일 " + o.expires + " · " + o.pattern + "<br/>" + o.note + "</span>");
         });
       }
       if (KR_TRADE.closed.length) {
@@ -1151,7 +1150,7 @@
           out.push(c.name + "(" + c.code + ") " + c.qty + "주 " + fmtWon(c.entry) + " → " + fmtWon(c.exit) + " " + c.reason + " <span class='dim'>(" + signedWon(c.pnl) + " · " + pctOr(c.pnlPct) + ")</span>");
         });
       } else {
-        out.push("<b>청산 0건</b> — <span class='dim'>아직 첫 종목을 보유 중이라 실현손익은 없음. 손절·1차 목표에 닿으면 다음 정산에 자동 반영.</span>");
+        out.push("<b>청산 0건</b> — <span class='dim'>2026-12-16 3,000,000원 리셋 기준선이라 실현손익 0원. 손절·1차 목표·복기일에 닿으면 다음 정산에 자동 반영.</span>");
       }
       out.push("<b>최근 주문</b> — <span class='dim'>" + KR_TRADE.events.join(" / ") + "</span>");
       out.push("<b>다음 주문</b> — " + KR_TRADE.next);
