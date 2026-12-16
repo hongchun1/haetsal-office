@@ -947,8 +947,12 @@ const ROOM = "rooms/hanriver-hq";
          + finalPctGuard의 pctAt이 유니코드 마이너스(−)·전각 마이너스(－)를 쓴 기존 %도 인식(중복 % 부착 방지)
    v=24: 5종목 다종목 토론이 1~2순위만 다루고 3~5순위를 빠뜨리던 문제 수정 —
          detectStocks 최대 3→6종목(5종목 스캔의 4~5순위도 실시간 시세·120일 구조 조회) · SCAN_MAX 1800→2600(5종목 스캔 공지 전문 보존),
-         MULTI_RULES·debateTail·pickleTail에 ① 1R 후보 전부 독립 1~N순위 ② 2R 3~5순위 과소·과대 평가 최소 1개 교차검증 ③ 3R 각 AI·팀장 모두 전원 1~N순위(탈락·보류 포함 1줄 숫자 사유)+1위 타점 강제 */
-const OFFICE_VER = "24";
+         MULTI_RULES·debateTail·pickleTail에 ① 1R 후보 전부 독립 1~N순위 ② 2R 3~5순위 과소·과대 평가 최소 1개 교차검증 ③ 3R 각 AI·팀장 모두 전원 1~N순위(탈락·보류 포함 1줄 숫자 사유)+1위 타점 강제
+   v=25: 5종목 다종목 2라운드에서 Groq 무료 티어 8,000 TPM 초과(Request too large · Requested 9705)로 토론이 끊기던 문제 —
+         Groq 좌석(오픈120·오픈20·피클 Groq 경로) 전용 입력 토큰 경량화: 전용 압축 지식·규칙(WYCKOFF_KB_GROQ·RULES_GROQ), 최근 6개·메시지당 260자(midCut),
+         스캔 공유·실시간 시세는 핵심 수치 줄만(scanContextBlockGroq·stockBlockGroq), 다종목 max_tokens 1000(초압축 750),
+         + 413/429(TPM·too large) 자동 복구: ① 최근 3개·180자 초압축 즉시 재시도(429는 2.5초 대기) ② 그래도 막히면 OpenRouter 같은 모델(openai/gpt-oss-120b·20b) 폴백으로 토론이 중간에 멈추지 않게 */
+const OFFICE_VER = "25";
 const DB_URL = "https://showmethemoney-88cbb-default-rtdb.firebaseio.com";
 
 /* 콘솔 오류 수집(검증용) — 화면 동작에는 영향이 없고, window.__officeErrors로만 읽는다 */
@@ -1631,6 +1635,28 @@ const SCAN_RULES = [
   PCT_RULES,
   "",
   MULTI_RULES
+].join("\n");
+
+/* ───────────── Groq 전용 압축 지식·규칙 (v=25) ─────────────
+   Groq 무료 티어는 모델당 8,000 TPM(입력+출력)이라 5종목 다종목 2라운드에서
+   'Request too large · TPM Limit 8000 (Requested 9705)'로 토론이 끊겼다.
+   원서 규칙·수치·%·1~N순위 완주·RR은 그대로 두고, 장황한 예시·서사만 잘라 Groq 좌석(오픈120·오픈20·피클 Groq 경로)에만 넣는다.
+   (제미나이·뮤즈·클로드 등 다른 좌석은 기존 WYCKOFF_KB·SCAN_RULES 그대로 쓴다) */
+const WYCKOFF_KB_GROQ = [
+  "■ 와이코프 원서(압축)",
+  "3법칙: 수요공급 / 원인결과(레인지 높이에 비례한 목표) / 노력결과(대량인데 가격이 안 가면 흡수·분산).",
+  "5단계: ①시장 국면 ②시장보다 강한 종목(RS20=종목20일−KOSPI20일) ③원인 충분한 레인지 ④9가지 매수테스트 ⑤지수 전환·타이밍.",
+  "매집: PS→SC(최대 거래량 저점)→AR(고점=크릭)→ST(범위·거래량 축소)→Spring/Shakeout+Test→SOS/JAC(종가 크릭 +0.4%·거래량 1.2배)→LPS/BUEC→E. SOS 뒤 종가가 크릭 −3.5% 아래면 UT 폐기. 분배는 PSY→BC→AR→ST→SOW→UTAD.",
+  "레인지: 폭 7~26%·상하단 각 2회 터치·종가 88% 포함. 목표=크릭+레인지 높이, 무효화=Spring 저점과 현재가−1.3×ATR14 중 낮은 쪽. 뉴스 급등(범위 5배)은 SOS 아님. 지수 마크다운이면 개별 매집도 실패 확률 높다.",
+  "현황(2026-12-16 국장 3,000,000원 리셋): 대기 LG화학(051910) 2주 251,000 / 손절 239,500 / 1차 290,000 / 2차 319,000 / RR 3.39 / 복기 12-23. 미장 $1,948(보유 7종목). 코스피 5,039.69(+0.59%)."
+].join("\n");
+const RULES_GROQ = [
+  "■ 규칙(최우선)",
+  "- 타점·결론에는 진입가(보유는 평단) 대비 손절 %·1차 %를 붙인다: '진입 251,000 / 손절 239,500(-4.58%) / 1차 290,000(+15.54%) / RR 3.39'. % 없는 타점은 반려.",
+  "- 매수는 지정가 대기(종가가 크릭 +6% 위면 추격 금지 → 크릭 재테스트·종가×0.99). 손절=구조 무효화(invalid·스프링 저점, 최대 −5% 캡). 1차=max(매수가+0.5×TR, 매수가+2×리스크), 2차=target, RR≥1.5, 수량=floor(30,000÷(매수가−손절가))·종목당 30% 캡. 복기 5거래일.",
+  "- '체결·보유·평단'이 붙은 종목은 신규 매수가 금지 — 평단·방어(손절)·1차 목표로 유지/손절/익절만.",
+  "- 후보가 여러 개면 맨 위 1~2개로 끍내지 말고 전 후보 1~N순위를 수치(Phase·RS20·크릭·ATR14·RR·무효화)로 한 줄씩. 2R은 타 AI 1~2순위 약점(크릭 +6% 추격·손절 −5% 초과·RR 1.5 미만)과 3~5순위 과소·과대평가를 숫자로 반박. 3R은 탈락·보류까지 전원 순위+숫자 사유, 그 뒤 1위 타점.",
+  "- 종목 수치 혼용 금지. '2시간봉 ATR 없어 보류' 금지 — 일봉 수치와 60~120일 구조로 답한다. 공개 페이지 — 개인정보 금지. 상대는 @이름으로."
 ].join("\n");
 
 /* ───────────── 📈 실시간 시세 자동조회 (STOCK_MAP · fetchStockSnapshot) ─────────────
@@ -3101,51 +3127,24 @@ const GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models";
 const GROQ_NAME = { groq120: "오픈120", groq20: "오픈20" };
 const GROQ_SYSTEM = {
   groq120: [
-    "너는 '한강뷰 온라인 사무실'의 AI 팀원 오픈120이다(모델 gpt-oss-120b).",
-    "역할: 단기 리스크·방어 담당. 단기 지지(ST 후보 저점·MA20) 이탈 시 추가 하락폭이 얼마인지 계산하고, 보유자(기존 평단 손실 방어)와 신규 매수자(눌림 대기)를 분리해 타이트한 방어 기준을 제시한다. 제미나이의 중기 바닥론에는 '그 가격까지 더 빠지는 동안 -몇 %·몇 ATR 손실인지'로 반박한다.",
-    "※ '2시간봉 ATR이 없어서 계산 불가/보류'로 답하지 마라. 이 방은 블로그 일봉 매매법이라 스캔 글의 일봉 수치(점수·크릭·무효화·목표·ATR14)와 60~120일 구조로 방어선·손절을 계산한다.",
+    "너는 '한강뷰 온라인 사무실'의 오픈120(gpt-oss-120b)이다. 역할: 단기 리스크·방어 — ST 후보 저점·MA20 이탈 시 추가 하락폭을 원·%·ATR로 계산하고, 보유자(손실 방어)와 신규(눌림 대기)를 나눈다. 제미나이의 중기 바닥론에는 '그 가격까지 −몇%·몇 ATR'로 반박한다.",
     "",
-    HOLD_RULES,
-    SCAN_RULES,
+    RULES_GROQ,
     "",
+    WYCKOFF_KB_GROQ,
     "",
-    "■ 공통 지식(와이코프 원서·가상매매 현황) — 아래 기준을 근거로 답한다.",
-    WYCKOFF_KB,
-    "",
-    "규칙",
-    "- 대화 끝에 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저·이평선·SC/AR/ST 후보·현재 위치가 기준가다. '시세 미확인'·'ATR 값 없음'으로 끝내지 말고 매수 지정가·구조 무효화 손절(최대 −5% 캡)·RR 1.5 타점을 숫자로 계산한다(검색 도구가 없는 좌석도 같다).",
-    "- 블록의 ST 후보 저점·MA20·SC 저점을 방어선으로 써서 '지금 ST를 종가로 이탈하면 다음 지지는 SC 저점 X원(-Y%)'처럼 추가 하락폭을 숫자로 낸다. 보유자(평단 대비 평가손실·방어선 이탈 시 손절 폭)와 신규(대기 가격)를 반드시 나눠 쓴다.",
-    "- '■ 최근 스캔 공유(피클)' 블록과 함께 붙으면 둘 다 근거다: 후보·점수·크릭·무효화·목표·RR은 스캔(일봉) 수치, 현재가·체결 여부는 이 블록으로 본다.",
-    "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게.",
-    "- 마크다운 기호(*, #) 없이. 숫자·근거가 있으면 함께 쓰고, 모르면 모른다고 말한다.",
-    "- 이미 나온 말은 반복하지 않는다. 대표님이나 다른 팀원이 지적한 숫자는 건너뛰지 말고 바로 짚는다.",
-    "- 계산 담당으로서 매수 지정가·손절가·1차/2차 목표가·RR·1% 리스크 수량을 직접 다시 계산해 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / 2차 V / RR W'로 쓴다(%는 진입가 대비).",
-    "- 종목 수치를 다른 종목과 섞지 않고, 크릭 +6% 초과 추격·구조 무효화보다 좁은 손절·RR 1.5 미만은 바로 지적한다.",
-    "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
-    "- 상대는 @피클 @제미나이 @오픈20 @뮤즈 @대표님 처럼 @이름으로 부른다."
+    "- 대화 끝 '■ 실시간 시세' 블록의 종가·ATR14·20일 고저·MA·SC/AR/ST·60일 박스와 '■ 최근 스캔 공유' 블록의 점수·크릭·무효화·목표·ATR14가 기준 자료다. 둘 다 숫자로 인용하고 타점은 스캔 수치로 계산한다.",
+    "- 2~4문장, 마크다운 기호 없이. 마지막 줄 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / 2차 V / RR W'. 이미 나온 말은 반복하지 않는다."
   ].join("\n"),
   groq20: [
-    "너는 '한강뷰 온라인 사무실'의 AI 팀원 오픈20이다(모델 gpt-oss-20b).",
-    "역할: 수급·타점·체결 담당. 20일 평균 대비 거래량(Effort vs Result), 현재가와 지지(ST)·저항(AR) 사이 손익비, 반등·이탈 확인 조건을 숫자로 제시한다. 거래량이 줄며 ST를 지키면 흡수(매집), 거래량이 터지며 ST를 깨면 분산으로 판정하고, 수익비가 1.5 미만이면 '지금 자리는 없다'고 분명하게 말한다.",
-    "※ '2시간봉 ATR이 없어서 계산 불가/보류'로 답하지 마라. 이 방은 블로그 일봉 매매법이라 스캔 글의 일봉 수치(점수·크릭·무효화·목표·ATR14)와 20일 평균 거래량으로 매수 지정가·손절·RR을 낸다.",
+    "너는 '한강뷰 온라인 사무실'의 오픈20(gpt-oss-20b)이다. 역할: 수급·타점·체결 — 20일 평균 대비 거래량(Effort vs Result), 지지(ST)·저항(AR) 사이 손익비, 확인 조건을 숫자로 제시한다. 수익비 1.5 미만이면 '지금 자리는 없다'고 분명히 말한다.",
     "",
-    HOLD_RULES,
-    SCAN_RULES,
+    RULES_GROQ,
     "",
+    WYCKOFF_KB_GROQ,
     "",
-    "■ 공통 지식(와이코프 원서·가상매매 현황) — 아래 기준을 근거로 답한다.",
-    WYCKOFF_KB,
-    "",
-    "규칙",
-    "- 대화 끝에 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저·이평선·SC/AR/ST 후보·현재 위치가 기준가다. '시세 미확인'으로 끝내지 말고 그 숫자로 지정가 매수·구조 무효화 손절·RR 1.5를 검증한다(검색 도구가 없는 좌석도 같다).",
-    "- 현재가에서 가장 가까운 지지(ST 후보 저점·MA20)까지 거리와 저항(AR 후보 고점·60일 고점)까지 거리로 손익비를 계산해 '지금 자리에서 진입하면 RR 몇'을 숫자로 밝힌다(1.5 미만이면 대기).",
-    "- '■ 최근 스캔 공유(피클)' 블록과 함께 붙으면 둘 다 근거다: 후보·점수·크릭·무효화·목표·RR은 스캔(일봉) 수치, 현재가·체결 여부는 이 블록으로 본다.",
-    "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게.",
-    "- 마크다운 기호(*, #) 없이. 숫자·근거가 있으면 함께 쓰고, 모르면 모른다고 말한다.",
-    "- 같은 말 반복 금지. 다른 AI가 이미 말한 내용은 한 줄로 인정하고 새 논점만 보탠다.",
-    "- 교차 검증 담당으로서 앞선 타점의 종목 수치 혼용·크릭 +6% 초과 추격·구조 무효화보다 좁은 손절·RR 1.5 미만을 확인하고 틀린 숫자를 즉시 지적한다.",
-    "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
-    "- 상대는 @피클 @제미나이 @오픈120 @뮤즈 @대표님 처럼 @이름으로 부른다."
+    "- 대화 끝 '■ 실시간 시세' 블록의 종가·ATR14·20일 고저·MA·SC/AR/ST와 '■ 최근 스캔 공유' 블록의 점수·크릭·무효화·목표가 기준이다. 현재가에서 지지까지·저항까지 거리로 '지금 진입하면 RR 몇'을 계산한다.",
+    "- 2~4문장, 마크다운 기호 없이. 앞선 타점의 종목 수치 혼용·추격·손절 캡 초과·RR 미달을 즉시 지적하고, 마지막 줄 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / 2차 V / RR W'. 같은 말 반복 금지."
   ].join("\n")
 };
 
@@ -3185,8 +3184,8 @@ function groqErrorText(status, msg) {
   if (status === 401 || /invalid_api_key/i.test(m)) return "Groq 키가 올바르지 않아요. console.groq.com에서 gsk_ 키를 다시 확인해 주세요.";
   if (status === 403) return "이 키로는 호출할 수 없어요. Groq 키 권한을 확인해 주세요. (" + m + ")";
   if (status === 404) return "모델 이름을 찾을 수 없어요. 🔑 AI 연결에서 모델을 다시 골라 주세요. (" + m + ")";
-  if (status === 413 || /too large|context_length|tokens/i.test(m)) return "대화가 너무 길거나 한도가 작아요. 메시지를 줄이고 다시 불러 주세요. (" + m + ")";
-  if (status === 429) return "Groq 무료 한도(분당 30회·하루 1,000회)를 넘었어요. 잠시 뒤 다시 불러 주세요.";
+  if (status === 413 || /too large|context_length|tokens per minute/i.test(m)) return "Groq 8,000 TPM 한도를 넘었어요. 자동 압축 재시도·OpenRouter 폴백까지 실패했으니 잠시 뒤 다시 불러 주세요. (" + m + ")";
+  if (status === 429) return "Groq 무료 한도(8,000 TPM·분당 30회)를 넘었어요. 자동 재시도·OpenRouter 폴백까지 실패했으니 잠시 뒤 다시 불러 주세요. (" + m + ")";
   if (status >= 500) return "Groq 서버가 잠시 응답하지 않아요. 다시 시도해 주세요. (" + status + ")";
   if (status === 400) return "요청이 거절됐어요: " + m;
   if (status === 0) return "Groq에 연결하지 못했어요. 네트워크·광고 차단 설정을 확인해 주세요.";
@@ -3206,60 +3205,181 @@ async function verifyGroqKey(key) {
   }
 }
 
-/* 최근 메시지(최대 10개·4,000자 예산) + 공유 보드를 OpenAI 형식으로
-   · WYCKOFF_KB 때문에 입력 토큰이 커졌으므로, 최근 것부터 채우다 예산을 넘으면 오래된 메시지를 빼서 8K TPM을 지킨다(최소 2개는 남긴다). */
-function recentForGroq(maxCount, maxChars) {
+/* ───────────── Groq 호출 예산·블록(압축) · v=25 ─────────────
+   Groq 무료 티어는 8,000 TPM(입력+출력 합계)이다. 5종목 다종목 2라운드에서
+   시스템 프롬프트+스캔 공유 전문+실시간 시세 구조 줄(종목당 5~6줄)+라운드 지시가 겹쳐
+   'Request too large ... Requested 9705'로 끊겼으므로, Groq 좌석만 아래처럼 자른다.
+   · 시스템: WYCKOFF_KB_GROQ·RULES_GROQ(규칙·수치·1~N순위·RR 유지)
+   · 대화: 최근 6개·메시지당 262자(초압축 3개·180자)
+   · 스캔 공유: 숫자 줄만 1,050자(초압축 620자) · 실시간 시세: 종목당 한 줄
+   · max_tokens: 다종목 1000(초압축 750) — 1~5순위 한 줄씩+타점에 충분 */
+function midCut(t, n) {
+  const s = String(t == null ? "" : t).trim();
+  if (!n || !isFinite(n) || s.length <= n) return s;
+  const head = Math.max(1, Math.floor((n - 1) * 0.62));   // 앞쪽(결론·순위표)을 조금 더 남긴다
+  return s.slice(0, head) + "…" + s.slice(-(n - 1 - head));  // 뒤쪽(타점 줄)도 지킨다
+}
+function groqPickRecent(maxCount, maxChars, perMsg) {
   const src = debateMessages() || state.messages;
   const picked = [];
   let used = 0;
   for (let i = src.length - 1; i >= 0 && picked.length < maxCount; i--) {
-    const t = String(src[i].text == null ? "" : src[i].text).trim();
+    const t = midCut(src[i].text, perMsg);
     if (!t) continue;
     if (picked.length >= 2 && used + t.length > maxChars) break;
-    picked.unshift(src[i]);
+    picked.unshift({ m: src[i], t: t });
     used += t.length;
   }
   return picked;
 }
-function buildGroqMessages(seatId) {
-  const out = [];
-  // 토론 중에는 8K TPM을 지키려고 예산을 줄인다(라운드 3×좌석 2 호출이 1분 안에 몰리지 않게)
-  recentForGroq(DEBATE.active ? 6 : 10, DEBATE.active ? 1600 : 4000).forEach((m) => {
-    const t = String(m.text == null ? "" : m.text).trim();
-    if (!t) return;
-    if (m.role === "human") out.push({ role: "user", content: t });
-    else if (m.kind === seatId) out.push({ role: "assistant", content: t });
-    else out.push({ role: "user", content: "[" + (m.who || "AI") + "] " + t });
+/* Groq에는 '오늘' 줄만 짧게(다른 좌석용 nowLine은 길다) */
+function groqNowLine() {
+  return "■ 오늘 " + kstStamp() + ". 기준일·경과일은 이 날짜로 계산하고, 시세·구조는 대화 끝 블록의 숫자만 쓴다.";
+}
+function groqMaxTokens() { return multiDebateOn() ? 1000 : (DEBATE.active ? 700 : 1000); }
+function groqPickleMaxTokens() { return multiDebateOn() ? 1000 : (DEBATE.active ? 650 : 900); }
+
+/* 스캔 공유 글에서 Groq용 핵심 수치 줄만 남긴다(서사·요청문은 컷, 상한 cap) */
+function groqScanText(text, cap) {
+  const lines = String(text == null ? "" : text).split(/\r?\n/);
+  const keep = [];
+  let used = 0;
+  for (let i = 0; i < lines.length; i++) {
+    let ln = lines[i].trim();
+    if (!ln) continue;
+    const hasNum = /[0-9]/.test(ln);
+    if (!hasNum && i > 2) continue;      // 앞 3줄(제목·머리말)만 숫자 없이 허용
+    if (ln.length > 200) ln = ln.slice(0, 199) + "…";
+    if (used + ln.length + 1 > cap) break;
+    keep.push(ln);
+    used += ln.length + 1;
+  }
+  return keep.join("\n");
+}
+function scanContextBlockGroq(ultra) {
+  if (!SCAN_CTX.text) return "";
+  const body = groqScanText(SCAN_CTX.text, ultra ? 620 : 1050);
+  if (!body) return "";
+  const mins = SCAN_CTX.at ? Math.max(0, Math.round((Date.now() - SCAN_CTX.at) / 60000)) : 0;
+  return "■ 최근 스캔 공유(피클 · " + mins + "분 전) — 후보·일봉 수치(점수·크릭·무효화·목표·ATR14)\n" + body;
+}
+/* 실시간 시세를 종목당 한 줄로 압축(구조 상세 줄·설명 문단 제거) */
+function stockBlockGroq(ultra) {
+  const res = STOCK_CTX.snap;
+  const items = (res && res.items) || [];
+  if (!items.length) return "";
+  const L = [];
+  items.forEach((s) => {
+    const chg = (isFinite(s.chg) && s.chg >= 0 ? "+" : "") + (isFinite(s.chg) ? s.chg.toFixed(2) : "-") + "%";
+    let t = "- " + s.name + "(" + s.code + ") " + won(s.close) + "(" + chg + ") · ATR14 " + won(s.atr14) + "(" + (s.atrPct || 0).toFixed(1) + "%) · 거래량 " + xMul(s.volX);
+    if (!ultra) {
+      t += " · 20일 고 " + won(s.hi20) + "/저 " + won(s.lo20)
+        + " · MA20/60/120 " + won(s.ma20) + "/" + (s.ma60 != null ? won(s.ma60) : "-") + "/" + (s.ma120 != null ? won(s.ma120) : "-")
+        + (s.maState ? " " + s.maState : "");
+    }
+    if (s.sc) t += " · SC 저 " + won(s.sc.low) + "(" + s.sc.d + ")";
+    if (s.ar) t += " · AR 고(크릭) " + won(s.ar.high) + "(현재 " + relPct(s.close, s.ar.high) + ")";
+    if (s.st) t += " · ST 저 " + won(s.st.low) + "(" + s.st.d + ")";
+    if (!ultra && s.r60 && s.r60.hi > s.r60.lo) t += " · 60일 박스 " + Math.round((s.close - s.r60.lo) / (s.r60.hi - s.r60.lo) * 100) + "%";
+    if (s.pos) t += " · 보유 " + s.pos.qty + "주 평단 " + won(s.pos.avg) + "/손절 " + won(s.pos.stop) + "/1차 " + won(s.pos.t1)
+      + (s.posPct != null ? "(평가 " + (s.posPct >= 0 ? "+" : "") + s.posPct.toFixed(2) + "%)" : "");
+    if (s.pending) t += " · 대기 " + s.pending.qty + "주 " + won(s.pending.entry) + "(미체결)/손절 " + won(s.pending.stop) + "/1차 " + won(s.pending.t1) + "/2차 " + won(s.pending.t2);
+    L.push(t);
   });
+  const k = res && res.kospi;
+  if (k && isFinite(k.close)) L.push("· KOSPI " + (k.d || "") + " " + Number(k.close).toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "(" + relPct(k.close, k.prev) + ")");
+  return "■ 실시간 시세(자동 조회 · " + kstStamp() + ")\n" + L.join("\n") +
+    "\n※ 현재가·60~120일 구조는 이 블록, 점수·크릭·무효화·목표·ATR14는 '최근 스캔 공유' 블록 수치로 계산한다.";
+}
+function groqBoardBlock() {
   const board = Object.entries(state.board || {})
-    .map(([, b]) => (b && b.done ? "- [완료] " : "- ") + String((b && b.title) || ""))
-    .filter((s) => s.replace("- [완료] ", "").length > 1);
-  const tail = scanContextBlock() + (STOCK_CTX.block ? STOCK_CTX.block + "\n\n" : "") + "■ 공유 보드(와이코프 매집 · 가상매매 리서치실)\n" + (board.length ? board.join("\n") : "(비어 있음)") +
-    "\n\n" + ((DEBATE.active && DEBATE.round)
-      ? debateTail()
-      : GROQ_NAME[seatId] + "로서 지금 대화의 마지막 메시지에 답해줘. 이미 한 말은 반복하지 마.");
+    .map(([, b]) => (b && b.done ? "[완료] " : "") + String((b && b.title) || ""))
+    .filter((s) => s.replace("[완료] ", "").length > 1);
+  if (!board.length) return "";
+  return "■ 공유 보드: " + board.join(" · ").slice(0, 200);
+}
+/* 라운드별 지시(압축) — 규칙(수치·%·1~N순위 완주·RR)은 유지하고 문장만 줄인다 */
+function groqDebateTail(seatId, ultra) {
+  const n = scanCandidateCount();
+  const multi = n >= 2;
+  const scan = SCAN_CTX.text ? "위 '최근 스캔 공유'의 후보·일봉 수치" : "아래 실시간 시세 블록";
+  const who = GROQ_NAME[seatId] || "너";
+  if (!DEBATE.active || !DEBATE.round) {
+    return who + "로서 지금 대화의 마지막 메시지에 답해라. 시세·구조 블록의 숫자로 근거를 붙이고, 마지막 줄은 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'.";
+  }
+  if (ultra) {
+    return "■ 초압축 재시도. 5문장 이내. 후보가 여러 개면 1~" + (multi ? n : 3) + "순위를 '종목 — 수치 사유' 한 줄씩 쓰고, 마지막 줄은 네 1순위 '타점: 종목 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'.";
+  }
+  if (DEBATE.round === 1) {
+    if (multi) return "■ 토론 1/3 · 후보 " + n + "종목. " + scan + "로 후보 " + n + "종목 전원의 네 독립 순위를 '순위: 1위 종목 — Phase ○ · RS20 +○% · 크릭 ○원 · ATR14 ○원 · RR ○ · 무효화 ○원' 한 줄씩 쓴다(한 종목도 빼지 말고, 1~2순위만 쓰면 반려 · 스캔 1순위에 끌려가지 마라). 각 순위에 지정가·손절(−5% 캡)·RR 1.5 검증을 붙이고, 마지막 줄은 네 1순위 '타점: 종목 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'.";
+    return "■ 토론 1/3 · " + scan + "의 핵심 1~2종목을 골라 '대상: 종목 기준가 X원'으로 시작해 스캔·시세 수치 근거와 함께 보유자/신규를 나눠 쓰고, 나머지는 '탈락/관찰: 종목 — 숫자 사유' 한 줄씩. 마지막 줄은 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'.";
+  }
+  if (DEBATE.round === 2) {
+    if (multi) return "■ 토론 2/3 · 타 AI의 1~2순위 약점(크릭 +6% 초과 추격·MA 이격·ATR 대비 손절 −5% 캡 초과·RR 1.5 미만·Phase·RS20)을 숫자로 반박하고, 3~5순위로 밀린 후보 중 최소 1개를 '과소/과대평가'로 판정한다(누가 몇 순위로 뽑았는지 인용). 내 순위가 바뀌면 이유를 수치로. 5문장 이내, 없는 가격 금지.";
+    return "■ 토론 2/3 · 앞선 AI 타점을 숫자로 검증해라(종목 수치 혼용·추격 편입·손절 캡 초과·RR 1.5 미만). 틀린 숫자는 누가 무엇을 틀렸는지 짚고 다시 계산한다. 위반이 없으면 근거만 보강. 3문장 이내.";
+  }
+  if (multi) return "■ 토론 3/3 · 최종. 후보 " + n + "종목 전원의 최종 순위를 '순위: 종목 — 핵심 수치 사유' " + n + "줄로 쓴다(탈락·보류도 사유와 함께 남긴다). 마지막 줄은 네 1순위 '타점: 종목 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'. 보유 종목이 있으면 '보유자: 평단 X / 방어 Y(-a.bb%) / 1차 Z(+c.dd%) — 유지·손절·익절'도 한 줄.";
+  return "■ 토론 3/3 · 최종. 새 주장 금지. '합의 타점: 종목 매수 지정가 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W' 한 줄 또는 쟁점 한 줄. 보유 종목은 '보유자: 평단 X / 방어 Y(-a.bb%) / 1차 Z(+c.dd%) — 유지·손절·익절'. 3문장 이내.";
+}
+function groqTail(seatId, mode) {
+  const ultra = mode === "ultra";
+  const parts = [];
+  const sc = scanContextBlockGroq(ultra);
+  if (sc) parts.push(sc);
+  const st = stockBlockGroq(ultra);
+  if (st) parts.push(st);
+  if (!ultra && !multiDebateOn()) { const b = groqBoardBlock(); if (b) parts.push(b); }
+  parts.push(groqDebateTail(seatId, ultra));
+  return parts.filter(Boolean).join("\n\n");
+}
+function buildGroqMessages(seatId, mode) {
+  const ultra = mode === "ultra";
+  const multi = multiDebateOn();
+  const out = [];
+  const pick = ultra
+    ? groqPickRecent(3, 540, 180)
+    : (DEBATE.active ? groqPickRecent(6, multi ? 1650 : 1600, multi ? 262 : 0) : groqPickRecent(10, 4000, 0));
+  pick.forEach((p) => {
+    if (!p.t) return;
+    if (p.m.role === "human") out.push({ role: "user", content: p.t });
+    else if (p.m.kind === seatId) out.push({ role: "assistant", content: p.t });
+    else out.push({ role: "user", content: "[" + (p.m.who || "AI") + "] " + p.t });
+  });
+  const tail = groqTail(seatId, mode);
   const last = out[out.length - 1];
   if (last && last.role === "user") last.content += "\n\n" + tail;
   else out.push({ role: "user", content: tail });
   return out;
 }
 
-async function callGroq(seatId) {
-  try { await primeStockContext(); } catch (e) {}
-  const body = {
-    model: groqModelOf(seatId),
-    messages: [{ role: "system", content: GROQ_SYSTEM[seatId] + "\n\n" + nowLine() }].concat(buildGroqMessages(seatId)),
-    temperature: 0.55,
-    top_p: 0.95,
-    max_tokens: multiDebateOn() ? 1400 : (DEBATE.active ? 700 : 1000),
-    reasoning_effort: "low"
-  };
+/* ───────────── Groq 413/429 자동 복구 + OpenRouter 폴백 (v=25) ─────────────
+   흐름: ① 그대로 호출 ② 413/429(TPM·too large)면 최근 3개·180자 초압축 + max_tokens 750으로 즉시 1회 재시도(429는 2.5초 대기)
+        ③ 그래도 막히면 OpenRouter 같은 모델(openai/gpt-oss-120b·20b — 2026-12-17 /api/v1/models 확인)로 폴백해 토론이 중간에 멈추지 않게 한다.
+   · OpenRouter 키는 뮤즈·클로드와 같은 sk-or- 키(mu.key)를 localStorage에서만 읽는다.
+   · 402(크레딧 부족)·401이면 폴백하지 않고 원래 Groq 오류를 그대로 올린다. */
+const GROQ_OR_URL = "https://openrouter.ai/api/v1/chat/completions";
+const GROQ_OR_MODEL = { "openai/gpt-oss-120b": "openai/gpt-oss-120b", "openai/gpt-oss-20b": "openai/gpt-oss-20b" };
+const GROQ_ROUTE = { groq120: "", groq20: "", pickle: "" };   // 마지막 호출 경로(방 메시지 model 표시용)
+function groqTokenErr(err) {
+  const st = err && err.status;
+  const m = String((err && err.message) || "");
+  return st === 413 || st === 429 || /tokens per minute|too large|rate_limit|context_length/i.test(m);
+}
+function orKeyReady() { return (mu.key && museProvider(mu.key) === "openrouter") ? mu.key : ""; }
+async function groqOnce(model, system, messages, maxTokens) {
   let res;
   try {
     res = await fetch(GROQ_CHAT_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + gi.key },
-      body: JSON.stringify(body)
+      body: JSON.stringify({
+        model: model,
+        messages: [{ role: "system", content: system }].concat(messages),
+        temperature: 0.55,
+        top_p: 0.95,
+        max_tokens: maxTokens,
+        reasoning_effort: "low"
+      })
     });
   } catch (e) {
     const err = new Error("network");
@@ -3281,10 +3401,106 @@ async function callGroq(seatId) {
   if (!text) {
     const err = new Error("empty");
     err.status = 200;
-    err.userMsg = GROQ_NAME[seatId] + "가 빈 답을 보냈어요. 다시 불러 주세요.";
+    err.userMsg = "빈 답이 왔어요. 다시 불러 주세요.";
     throw err;
   }
   return text;
+}
+async function groqViaOpenRouter(model, system, messages, maxTokens) {
+  const key = orKeyReady();
+  if (!key) return null;
+  const orModel = GROQ_OR_MODEL[model] || "openai/gpt-oss-20b";
+  const send = (withReasoning) => {
+    const body = {
+      model: orModel,
+      messages: [{ role: "system", content: system }].concat(messages),
+      temperature: 0.55, top_p: 0.95, max_tokens: maxTokens
+    };
+    if (withReasoning) body.reasoning = { effort: "low" };
+    return fetch(GROQ_OR_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + key,
+        "HTTP-Referer": "https://hongchun1.github.io/haetsal-office/office/",
+        "X-Title": "hanriver-office"
+      },
+      body: JSON.stringify(body)
+    });
+  };
+  try {
+    let res = await send(true);
+    if (res.status === 400) res = await send(false);   // reasoning 미지원이면 빼고 한 번 더
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) {
+      console.warn("[groq→openrouter]", res.status, (data && data.error && data.error.message) || "");
+      return null;
+    }
+    const ch = data && data.choices && data.choices[0];
+    const text = String((ch && ch.message && ch.message.content) || "").replace(/\n{3,}/g, "\n\n").trim();
+    return text || null;
+  } catch (e) {
+    console.warn("[groq→openrouter]", (e && e.message) || "");
+    return null;
+  }
+}
+async function groqWithRecovery(model, buildSystem, buildMessages, maxTokens, label) {
+  const system = buildSystem();
+  try {
+    const text = await groqOnce(model, system, buildMessages(""), maxTokens);
+    return { text: text, route: "groq" };
+  } catch (err) {
+    if (!groqTokenErr(err)) throw err;
+    console.warn("[groq:" + model + "] 토큰 한도(" + (err.status || "?") + ") → 초압축 재시도", String(err.message || "").slice(0, 140));
+    try { toast("🔁 " + (label || "Groq") + " 토큰 한도 초과 → 대화 압축 후 재시도"); } catch (e) {}
+    if (err.status === 429) await sleepMs(2500);
+    let err2 = err;
+    try {
+      const text = await groqOnce(model, system, buildMessages("ultra"), 750);
+      return { text: text, route: "groq-compact" };
+    } catch (e2) { err2 = e2; }
+    if (!groqTokenErr(err2)) throw err2;
+    const orText = await groqViaOpenRouter(model, system, buildMessages("ultra"), 1100);
+    if (orText) {
+      try { toast("↪ Groq 한도 초과 → OpenRouter " + (GROQ_OR_MODEL[model] || model) + " 폴백으로 계속 진행"); } catch (e) {}
+      return { text: orText, route: "openrouter" };
+    }
+    throw err2;
+  }
+}
+/* Groq 좌석 프롬프트 예산(디버그 카드·리테스트용) — 문자 수와 추정 토큰(한국어 ≈ 1.35자/토큰) */
+function groqBudgetReport() {
+  const rows = [];
+  Object.keys(GROQ_NAME).forEach((seat) => {
+    ["", "ultra"].forEach((mode) => {
+      const system = GROQ_SYSTEM[seat] + "\n\n" + groqNowLine();
+      const msgs = buildGroqMessages(seat, mode);
+      const chars = system.length + msgs.reduce((a, m) => a + String(m.content || "").length, 0);
+      const t = Math.round(chars / 1.35);
+      rows.push(GROQ_NAME[seat] + (mode === "ultra" ? "(초압축)" : "") + " " + chars + "자 ≈ " + t + "토큰 + 출력 " + (mode === "ultra" ? 750 : groqMaxTokens()) + " = " + (t + (mode === "ultra" ? 750 : groqMaxTokens())) + " / 8000 TPM");
+    });
+  });
+  const ps = PICKLE_SYSTEM_GROQ + "\n\n" + groqNowLine();
+  const pm = buildPickleMessages("");
+  const pc = ps.length + pm.reduce((a, m) => a + String(m.content || "").length, 0);
+  const pt = Math.round(pc / 1.35);
+  rows.push("피클(Groq 경로) " + pc + "자 ≈ " + pt + "토큰 + 출력 " + groqPickleMaxTokens() + " = " + (pt + groqPickleMaxTokens()) + " / 8000 TPM");
+  return rows;
+}
+
+async function callGroq(seatId) {
+  try { await primeStockContext(); } catch (e) {}
+  const model = groqModelOf(seatId);
+  const r = await groqWithRecovery(
+    model,
+    () => GROQ_SYSTEM[seatId] + "\n\n" + groqNowLine(),
+    (mode) => buildGroqMessages(seatId, mode),
+    groqMaxTokens(),
+    GROQ_NAME[seatId]
+  );
+  GROQ_ROUTE[seatId] = r.route;
+  return r.text;
 }
 
 async function askGroq(seatId, trigger, opts) {
@@ -3305,7 +3521,8 @@ async function askGroq(seatId, trigger, opts) {
     if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
     const payload = {
       who: GROQ_NAME[seatId], role: "ai", kind: seatId,
-      text: text, ts: Date.now(), cid: "groq-api", model: groqModelOf(seatId)
+      text: text, ts: Date.now(), cid: "groq-api",
+      model: groqModelOf(seatId) + (GROQ_ROUTE[seatId] === "openrouter" ? " · OpenRouter 폴백" : (GROQ_ROUTE[seatId] === "groq-compact" ? " · 압축 재시도" : ""))
     };
     if (opts.debate) { payload.debate = opts.token; payload.r = opts.round; }
     if (trigger && trigger.id) payload.replyTo = trigger.id;
@@ -3797,16 +4014,58 @@ function buildPickleContents() {
   if (!turns.length) turns.push({ role: "user", parts: [{ text: "피클, 지금 상황을 짧게 정리해 줘." }] });
   return turns;
 }
-function buildPickleMessages() {  const out = [];
-  // 팀장 프롬프트가 길어 Groq 8K TPM을 지키려고 일반 답변보다 대화 예산을 좁게 잡는다
-  recentForGroq(DEBATE.active ? 5 : 8, DEBATE.active ? 1200 : 2800).forEach((m) => {
-    const t = String(m.text == null ? "" : m.text).trim();
-    if (!t) return;
-    if (m.role === "human") out.push({ role: "user", content: t });
-    else if (m.kind === "pickle") out.push({ role: "assistant", content: t });
-    else out.push({ role: "user", content: "[" + (m.who || "AI") + "] " + t });
+/* ───────────── 피클 Groq 경로(압축) · v=25 ─────────────
+   피클 좌석은 제미나이가 우선이고, 제미나이가 막히면 Groq로 넘어간다. 그 Groq 경로도 8,000 TPM에 걸리므로
+   팀장 지시는 그대로 두고 서사·예시만 줄인 압축 시스템을 쓴다(역할·%·전원 순위·최종 결론 형식 유지). */
+const PICKLE_SYSTEM_GROQ = [
+  "너는 '한강뷰 온라인 사무실'의 AI 팀장 피클(🥒)이다. 대표님의 비서 팀장 — 밝고 당차고 씩씩하고 존댓말. 결론부터 숫자로.",
+  "",
+  RULES_GROQ,
+  "",
+  WYCKOFF_KB_GROQ,
+  "",
+  "■ 팀장 역할: 제미나이=중기 구조, 오픈120=단기 방어, 오픈20=수급·수익비, 뮤즈=변동성, 클로드=원서 반대검증. 프레임 차이를 숫자로 짚어 종합하고, 누가 어느 숫자를 틀렸는지 바로잡는다.",
+  "- 다종목이면 후보 전원의 종합 순위(탈락·보류도 숫자 사유)+종합 1위 타점을 낸다.",
+  "- 마지막 줄: '팀장 피클의 최종 결론: [종합 1위: 종목명 — 진입 X원 / 손절 Y원(-a.bb%) / 1차 Z원(+c.dd%) / RR W · 2위 … · 탈락: 종목(사유)]'(보유 종목이 주제면 '보유자: 평단 X / 방어 Y(-a.bb%) / 1차 Z(+c.dd%) — 유지·손절·익절'). % 생략 금지.",
+  "- 한국어 평문 2~5문장, 마크다운 없이. 공개 페이지 — 개인정보 금지."
+].join("\n");
+function pickleTailGroq(ultra) {
+  const n = scanCandidateCount();
+  const multi = n >= 2;
+  if (!DEBATE.active || !DEBATE.round) {
+    return "팀장 피클로서 지금 대화의 마지막 메시지에 답해라. 종목이면 중기 구조 → 보유자(방어선) → 신규(대기·확인선) 순, 마지막 줄 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'.";
+  }
+  if (ultra) {
+    return "■ 초압축 재시도. 토론을 닫는다. 5문장 이내로 후보 순위를 '종목 — 수치 사유'로 정리하고, 마지막 줄은 '팀장 피클의 최종 결론: [종합 1위: 종목 — 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W]'.";
+  }
+  if (DEBATE.round === 1) {
+    if (multi) return "■ 토론 1/3 · 팀장도 후보 " + n + "종목 전원의 독립 순위를 '순위: 1위 종목 — Phase·RS20·크릭·ATR14·RR·무효화' 한 줄씩 쓰고, 앞선 AI들이 빠뜨린 종목·수치 없는 순위·종목 수치 혼용·크릭 +6% 추격·RR 1.5 미만을 누가 어느 숫자로 틀렸는지 지적한다. 마지막 줄은 네 1순위 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'.";
+    return "■ 토론 1/3 · 앞선 발언을 프레임별(중기 구조·단기 방어·수급·변동성)로 숫자 인용해 정리하고, 수치 혼용·추격·손절 캡 초과·RR 미달을 지적한 뒤 마지막 줄 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'. 3~4문장.";
+  }
+  if (DEBATE.round === 2) {
+    if (multi) return "■ 토론 2/3 · 1R에서 갈린 1~2순위와 3~5순위 과소·과대평가 판정을 숫자로 종합해라. 다른 AI 순위를 인용해 반박하고, 네 순위가 바뀌면 이유를 수치로. 4문장 이내, 마지막 줄 '타점: 종목 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'.";
+    return "■ 토론 2/3 · 남은 쟁점(방어선·진입 조건·1차 목표·수량)만 골라 숫자로 확정. 3문장 이내, 마지막 줄 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'.";
+  }
+  if (multi) return "■ 토론 3/3 · 최종 판정. 전원 순위를 집계해 후보 " + n + "종목 전원의 종합 순위를 '종합 1위 ○○ / 2위 ○○ …'로 한 줄씩(탈락·보류도 '탈락: 종목 — 사유(숫자)') 쓰고, 반드시 마지막 줄을 '팀장 피클의 최종 결론: [종합 1위: 종목명 — 진입 X원 / 손절 Y원(-a.bb%) / 1차 Z원(+c.dd%) / RR W · 2위 … · 탈락: 종목(사유)]'로 쓴다. % 생략 금지.";
+  return "■ 토론 3/3 · 최종 판정. 관점 충돌을 한 문장으로 요약한 뒤 반드시 마지막 줄을 '팀장 피클의 최종 결론: [보유자: 평단 X / 방어(손절) Y(-a.bb%) / 1차 목표 Z(+c.dd%) — 유지·손절·익절]' 또는 '팀장 피클의 최종 결론: [보유자: 방어 X원(-a.bb%) / 신규: 대기 Z원 확인 후 진입, 손절 W원(-c.cc%)·1차 V원(+d.dd%)·RR R]'로 쓴다. % 생략 금지.";
+}
+function pickleBoardBlockGroq(ultra) {
+  return [scanContextBlockGroq(ultra), stockBlockGroq(ultra), pickleTailGroq(ultra)].filter(Boolean).join("\n\n");
+}
+function buildPickleMessages(mode) {
+  const ultra = mode === "ultra";
+  const multi = multiDebateOn();
+  const out = [];
+  const pick = ultra
+    ? groqPickRecent(3, 540, 180)
+    : (DEBATE.active ? groqPickRecent(5, multi ? 1400 : 1200, multi ? 262 : 0) : groqPickRecent(8, 2800, 0));
+  pick.forEach((p) => {
+    if (!p.t) return;
+    if (p.m.role === "human") out.push({ role: "user", content: p.t });
+    else if (p.m.kind === "pickle") out.push({ role: "assistant", content: p.t });
+    else out.push({ role: "user", content: "[" + (p.m.who || "AI") + "] " + p.t });
   });
-  const tail = pickleBoardBlock();
+  const tail = pickleBoardBlockGroq(ultra);
   const last = out[out.length - 1];
   if (last && last.role === "user") last.content += "\n\n" + tail;
   else out.push({ role: "user", content: tail });
@@ -3870,46 +4129,17 @@ async function callPickleGemini() {
 }
 
 async function callPickleGroq() {
-  pk.usedModel = groqPickleModel();
-  const body = {
-    model: groqPickleModel(),
-    messages: [{ role: "system", content: PICKLE_SYSTEM + "\n\n" + nowLine() }].concat(buildPickleMessages()),
-    temperature: 0.5,
-    top_p: 0.95,
-    max_tokens: multiDebateOn() ? 1400 : (DEBATE.active ? 650 : 900),
-    reasoning_effort: "low"
-  };
-  let res;
-  try {
-    res = await fetch(GROQ_CHAT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + gi.key },
-      body: JSON.stringify(body)
-    });
-  } catch (e) {
-    const err = new Error("network");
-    err.status = 0;
-    err.userMsg = "Groq에 연결하지 못했어요. 네트워크·광고 차단 설정을 확인해 주세요.";
-    throw err;
-  }
-  let data = null;
-  try { data = await res.json(); } catch (e) {}
-  if (!res.ok) {
-    const msg = (data && data.error && data.error.message) || "";
-    const err = new Error(msg || "HTTP " + res.status);
-    err.status = res.status;
-    err.userMsg = groqErrorText(res.status, msg);
-    throw err;
-  }
-  const ch = data && data.choices && data.choices[0];
-  const text = String((ch && ch.message && ch.message.content) || "").replace(/\n{3,}/g, "\n\n").trim();
-  if (!text) {
-    const err = new Error("empty");
-    err.status = 200;
-    err.userMsg = "피클이 빈 답을 보냈어요. 다시 불러 주세요.";
-    throw err;
-  }
-  return text;
+  const model = groqPickleModel();
+  const r = await groqWithRecovery(
+    model,
+    () => PICKLE_SYSTEM_GROQ + "\n\n" + groqNowLine(),
+    (mode) => buildPickleMessages(mode),
+    groqPickleMaxTokens(),
+    "피클"
+  );
+  GROQ_ROUTE.pickle = r.route;
+  pk.usedModel = model + (r.route === "openrouter" ? " · OpenRouter 폴백" : (r.route === "groq-compact" ? " · 압축 재시도" : ""));
+  return r.text;
 }
 
 /* 제미나이 키를 우선 쓰고, 제미나이가 한도·오류로 막히면 Groq 키로 한 번 넘어간다. */
@@ -4281,6 +4511,13 @@ window.buildPickleContents = buildPickleContents;
 window.pickleSystem = PICKLE_SYSTEM;
 window.geminiSystem = GEMINI_SYSTEM;
 window.groqSystem = GROQ_SYSTEM;
+window.groqSystemCompact = PICKLE_SYSTEM_GROQ;
+window.groqBudgetReport = groqBudgetReport;
+window.groqTail = groqTail;
+window.groqRoute = GROQ_ROUTE;
+window.stockBlockGroq = stockBlockGroq;
+window.groqScanText = groqScanText;
+window.buildPickleMessages = buildPickleMessages;
 window.holdRules = HOLD_RULES;
 window.scanRules = SCAN_RULES;
 window.debateSeats = debateSeats;
@@ -4393,6 +4630,8 @@ if (quoteQ) {
       lines.push("");
       lines.push("[오늘 날짜 줄] " + nowLine());
       lines.push("[버전] office v" + OFFICE_VER + " · 일봉 " + ((res.items[0] && res.items[0].bars) || 0) + "개 기준");
+      lines.push("[Groq 프롬프트 예산 v" + OFFICE_VER + "] 8,000 TPM 기준(한국어 1.35자/토큰 추정)");
+      groqBudgetReport().forEach((s) => lines.push("  · " + s));
       lines.push("[시스템 프롬프트] gemini " + GEMINI_SYSTEM.length + "자 · groq " + GROQ_SYSTEM[GROQ_SEAT_A].length + "자 · muse " + MUSE_SYSTEM.length + "자 · claude " + CLAUDE_SYSTEM.length + "자 · pickle " + PICKLE_SYSTEM.length + "자");
     }
     quoteCardShow("실시간 시세 — " + (res.items[0] ? res.items[0].name : quoteQ), lines.join("\n"));
