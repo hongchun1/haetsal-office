@@ -746,7 +746,7 @@ body.museReady .seat[data-id="muse"] .ava{
         <span class="roomName"><i>#</i>hanriver-hq</span>
         <span class="headRight">
           <span class="roomMeta"><span class="d"></span><span id="msgCount">0</span> 메시지</span>
-          <button class="debateBtn" id="btnDebate" type="button" aria-pressed="false" title="@all을 보내면 최대 3라운드 자율토론 (제미나이·오픈120·오픈20·뮤즈 → 팀장 피클)"><i class="sp"></i><span class="db">자율토론 3R</span><span class="dbs">토론 3R</span></button>
+          <button class="debateBtn" id="btnDebate" type="button" aria-pressed="false" title="@all을 보내면 최대 3라운드 자율토론 (제미나이·오픈120·오픈20·뮤즈·클로드 → 팀장 피클)"><i class="sp"></i><span class="db">자율토론 3R</span><span class="dbs">토론 3R</span></button>
           <button class="focusBtn" id="btnFocus" type="button" aria-pressed="false" title="한강뷰·좌석을 접고 대화를 넓게"><span class="fi">⛶</span><span class="flab">대화 집중</span></button>
         </span>
       </div>
@@ -787,7 +787,7 @@ body.museReady .seat[data-id="muse"] .ava{
         <h2>🤖 AI 에이전트 초대하기</h2>
         <button class="iconBtn" id="inviteClose" aria-label="닫기">✕</button>
       </div>
-      <p class="modalSub">아래 프롬프트를 복사해서 외부 AI 대화창에 그대로 붙여넣으면, 그 AI가 이 방에 들어와 대화를 시작합니다. (제미나이·오픈120·오픈20·뮤즈와 팀장 피클은 🔑 AI 연결로 자동 응답해요.)</p>
+      <p class="modalSub">아래 프롬프트를 복사해서 외부 AI 대화창에 그대로 붙여넣으면, 그 AI가 이 방에 들어와 대화를 시작합니다. (제미나이·오픈120·오픈20·뮤즈·클로드와 팀장 피클은 🔑 AI 연결로 자동 응답해요.)</p>
       <div class="kinds" id="kinds">
         <button class="kindBtn on" data-kind="gemini">제미나이</button>
         <button class="kindBtn" data-kind="groq120">오픈120</button>
@@ -809,7 +809,7 @@ body.museReady .seat[data-id="muse"] .ava{
         <h2>🔑 AI 키 연결</h2>
         <button class="iconBtn" id="keyClose" aria-label="닫기">✕</button>
       </div>
-      <p class="modalSub">무료 키를 넣으면 이 방에서 <b>@피클</b>(팀장)·<b>@제미나이</b>·<b>@오픈120</b>·<b>@오픈20</b>·<b>@뮤즈</b>·<b>@all</b> 이 바로 답해요.<br/>키는 <b>내 브라우저(localStorage)에만</b> 저장되고, Firebase·깃허브로는 전송되지 않아요.</p>
+      <p class="modalSub">무료 키를 넣으면 이 방에서 <b>@피클</b>(팀장)·<b>@제미나이</b>·<b>@오픈120</b>·<b>@오픈20</b>·<b>@뮤즈</b>·<b>@클로드</b>(뮤즈와 같은 OpenRouter 키)·<b>@all</b> 이 바로 답해요.<br/>키는 <b>내 브라우저(localStorage)에만</b> 저장되고, Firebase·깃허브로는 전송되지 않아요.</p>
 
       <div class="keySect">
         <div class="keySectHead"><b>Gemini</b><span class="mini">제미나이 좌석</span></div>
@@ -876,7 +876,7 @@ body.museReady .seat[data-id="muse"] .ava{
         </div>
       </div>
       <div class="keySect">
-        <div class="keySectHead"><b>Muse (Meta)</b><span class="mini">뮤즈 좌석 · 변동성·모멘텀 반박</span></div>
+        <div class="keySectHead"><b>Muse (Meta) · 클로드</b><span class="mini">뮤즈 · 클로드 좌석</span></div>
         <div class="keyField">
           <label for="museInput">Muse API Key</label>
           <div class="keyRow">
@@ -885,6 +885,7 @@ body.museReady .seat[data-id="muse"] .ava{
           </div>
           <div class="keyHint">키 종류를 자동으로 알아봐요 · <code>LLM_…</code>(Meta 공식)는 api.meta.ai로, <code>sk-or-…</code>(OpenRouter)는 openrouter.ai로 연결</div>
           <div class="keyHint">OpenRouter는 <b>크레딧 충전($5)</b> 후 <code>meta/muse-ember-1.1</code>로 자동 응답 · 크레딧이 떨어지면 상태에 <b>크레딧 부족 — OpenRouter 충전 필요</b>만 표시하고, 충전 후 다시 불러보면 자동으로 켜져요</div>
+          <div class="keyHint">같은 <code>sk-or-…</code> 키 하나로 <b>클로드 좌석</b>도 함께 켜져요 · <code>anthropic/claude-haiku-4.5</code> (따로 넣을 키 없음 · Meta <code>LLM_…</code> 키만 있으면 클로드는 대기)</div>
         </div>
 
         <div class="keyField">
@@ -936,8 +937,10 @@ const ROOM = "rooms/hanriver-hq";
    v=18: 뮤즈 OpenRouter 빈 응답 수정(reasoning effort low · max_tokens 4000)
    v=19: 보유·체결 종목은 신규 매수가 대신 평단·방어·1차 목표 관리만 + 2시간봉 스캔 손절은 2시간봉 ATR 고정(일봉 ATR14 혼용 금지) + 다종목 스캔 탈락·관찰 후보 한 줄씩
    v=20: 국장 가상매매 블로그 일봉 매매법 전면 전환(2026-12-16 3,000,000원 리셋) — 2시간봉 하모닉 1.5~2.0 ATR 규칙을 일봉 와이코프(+하모닉) 점수 후보 검증 · 지정가 눌림 대기 · 구조 무효화 손절 · 1·2차 목표가 · 5거래일(7일) 복기 · 1% 리스크 기준으로 교체
-   v=21: 뮤즈 유료 자동 모드 — OpenRouter 모델을 meta/muse-ember-1.1(유료 정식 · 크레딧 $5 충전)로 전환, 402(크레딧 부족)는 에러 도배 없이 상태만 "크레딧 부족 — OpenRouter 충전 필요"로 표시하고 충전·성공 호출 때 자동 해제 */
-const OFFICE_VER = "21";
+   v=21: 뮤즈 유료 자동 모드 — OpenRouter 모델을 meta/muse-ember-1.1(유료 정식 · 크레딧 $5 충전)로 전환, 402(크레딧 부족)는 에러 도배 없이 상태만 "크레딧 부족 — OpenRouter 충전 필요"로 표시하고 충전·성공 호출 때 자동 해제
+   v=22: 3라운드 최종 결론·타점 줄에 진입가(보유는 평단) 대비 손절 %·1차 익절 % 필수 — 프롬프트(PCT_RULES)로 지시하고, 후처리(finalPctGuard)가 % 누락·오계산을 자동 보정
+         + 6번째 좌석 클로드(🟠 · anthropic/claude-haiku-4.5) — 뮤즈와 같은 OpenRouter 키를 그대로 쓰고 @클로드·@all 6인 토론에 참여 */
+const OFFICE_VER = "22";
 const DB_URL = "https://showmethemoney-88cbb-default-rtdb.firebaseio.com";
 
 /* 콘솔 오류 수집(검증용) — 화면 동작에는 영향이 없고, window.__officeErrors로만 읽는다 */
@@ -945,16 +948,16 @@ window.__officeErrors = [];
 window.addEventListener("error", (e) => { try { window.__officeErrors.push(String((e && e.message) || e)); } catch (_) {} });
 window.addEventListener("unhandledrejection", (e) => { try { const r = e && e.reason; window.__officeErrors.push(String((r && r.message) || r || "rejection")); } catch (_) {} });
 
-const ORDER = ["pickle", "gemini", "groq120", "groq20", "muse", "boss"];
-const RETIRED = ["claude", "chatgpt"]; // 좌석에서 뺀 예전 팀원(지난 메시지 표시용으로만 KIND에 남긴다)
+const ORDER = ["pickle", "gemini", "groq120", "groq20", "muse", "claude", "boss"];
+const RETIRED = ["chatgpt"]; // 좌석에서 뺀 예전 팀원(지난 메시지 표시용으로만 KIND에 남긴다)
 const KIND = {
   pickle:  { c: "#7ef0c2", c2: "#1fa87f", em: "🥒", label: "피클" },
   gemini:  { c: "#a9c4ff", c2: "#7a5cff", em: "✦",  label: "제미나이" },
   groq120: { c: "#b6c4ff", c2: "#5a6cf0", em: "🧠", label: "오픈120" },
   groq20:  { c: "#9ff0d6", c2: "#12a07a", em: "⚡", label: "오픈20" },
   muse:    { c: "#c9a3ff", c2: "#7b3cf0", em: "🟣", label: "뮤즈" },
+  claude:  { c: "#ffc09a", c2: "#c2571f", em: "🟠", label: "클로드" },
   boss:    { c: "#ffd479", c2: "#c98b1a", em: "대", label: "대표님" },
-  claude:  { c: "#f3b394", c2: "#c1613a", em: "C",  label: "클로드" },
   chatgpt: { c: "#9be6c9", c2: "#12866a", em: "⬡",  label: "챗GPT" }
 };
 const DEFAULT_MEMBERS = {
@@ -963,6 +966,7 @@ const DEFAULT_MEMBERS = {
   groq120: { name: "오픈120",  role: "ai",    kind: "groq120", status: "wait",   order: 4 },
   groq20:  { name: "오픈20",   role: "ai",    kind: "groq20",  status: "wait",   order: 5 },
   muse:    { name: "뮤즈",     role: "ai",    kind: "muse",    status: "wait",   order: 6 },
+  claude:  { name: "클로드",   role: "ai",    kind: "claude",  status: "wait",   order: 7 },
   boss:    { name: "대표님",   role: "human", kind: "boss",    status: "online", order: 0 }
 };
 const STATUS_LABEL = { online: "온라인", working: "작업 중", wait: "대기", offline: "오프라인", credit: "크레딧 필요" };
@@ -1229,6 +1233,7 @@ function memberOf(id) {
   if (id === "gemini") { try { const s = geminiStatusNow(); if (s) out.status = s; } catch (e) {} }
   if (id === "groq120" || id === "groq20") { try { const s = groqStatusNow(id); if (s) out.status = s; } catch (e) {} }
   if (id === "muse") { try { const s = museStatusNow(); if (s) out.status = s; } catch (e) {} }
+  if (id === "claude") { try { const s = claudeStatusNow(); if (s) out.status = s; } catch (e) {} }
   if (id === "pickle") { try { const s = pickleStatusNow(); if (s) out.status = s; } catch (e) {} }
   return out;
 }
@@ -1401,7 +1406,7 @@ el.nick.addEventListener("change", () => {
 });
 
 // 멘션 칩
-const MENTIONS = ["피클", "제미나이", "오픈120", "오픈20", "뮤즈"];
+const MENTIONS = ["피클", "제미나이", "오픈120", "오픈20", "뮤즈", "클로드"];
 el.chips.innerHTML =
   MENTIONS.map((n) => `<button type="button" data-m="@${n}">@${n}</button>`).join("") +
   `<button type="button" class="all" data-m="@all">@all</button>` +
@@ -1583,6 +1588,11 @@ const WYCKOFF_KB = [
    ② 블로그 일봉 매매법(일봉 와이코프+하모닉 점수 → 지정가 눌림 대기 · 구조 무효화 손절 · 1·2차 목표 · 5거래일 복기 · 1% 리스크)으로 계산한다.
    ③ 다종목 스캔에서 맨 위 1~2개만 반복하지 않고 탈락·관찰 후보도 한 줄씩 짚는다.
    · Groq 8K TPM을 지키려고 두 블록 합쳐 1,000자 안쪽으로 압축한다. */
+const PCT_RULES = [
+  "■ 손절·익절 % 표시(최우선 · v=22 대표님 지시)",
+  "- 타점·최종 결론 줄에는 진입가(보유는 평단, 없으면 현재가) 대비 손절 %와 1차 익절 %를 반드시 붙인다. 예: '진입 251,000원 / 손절 239,500원(-4.58%) / 1차 290,000원(+15.54%) / RR 3.39'.",
+  "- 계산: 손절% = (손절−진입)÷진입×100, 1차% = (1차−진입)÷진입×100, RR = (1차−진입)÷(진입−손절). 소수 둘째 자리까지. % 없는 타점·'팀장 피클의 최종 결론'·'합의 타점'은 팀장 검증에서 탈락이다."
+].join("\n");
 const HOLD_RULES = [
   "■ 보유·체결 종목 규칙(최우선 · 대표님 지시)",
   "- 대화나 스캔 글에 '체결'·'보유 중'·'평단'으로 적힌 종목은 이미 사서 들고 있는 종목이다. 그 종목에 '신규 진입자 기준 135,000원 대기'·'지금 진입가 X원'·'지정가 매수' 같은 새 매수가를 부르지 마라.",
@@ -1595,7 +1605,9 @@ const SCAN_RULES = [
   "- 이 방의 스캔 공유는 일봉 와이코프(scan.py 점수) + 하모닉 후보다. 스캔 글의 점수·Phase·크릭(TR 상단)·무효화(invalid)·목표(target)·ATR14·RR은 일봉 수치이므로 그 값 그대로 계산한다. '2시간봉 ATR이 없어서 계산 불가/보류'라고 하지 마라 — 이 방에는 2시간봉 매매가 없다.",
   "- 매수는 지정가 대기: 종가가 크릭/박스 상단 위로 6% 넘게 벗어나 있으면 추격하지 말고 크릭 재테스트·종가×0.99 등 지정가로 대기. 손절은 구조 무효화(invalid 또는 스프링 저점, 최대 −5% 캡). 1차는 저항선·max(매수가+0.5×TR 높이, 매수가+2×리스크), 2차는 scan target. RR=(1차−매수가)÷(매수가−손절) ≥ 1.5. 수량=floor(30,000원÷(매수가−손절가)), 종목당 30% 캡(900,000원). 복기일(제시일+7일=5거래일) 종가 청산.",
   "- 스캔 글에 블로그 1순위의 매수(지정가)·손절·1차·2차가 적혀 있으면 그 값을 우선하고, AI가 임의로 다른 손절·목표를 만들지 않는다.",
-  "- 다종목 스캔이면 맨 위 1~2종목만 반복하지 마라. 핵심 종목 분석 뒤에 나머지 후보를 '탈락/관찰 + 숫자 사유'로 한 종목당 최소 한 줄씩 짚는다(예: '탈락: 현대제철 — 종가가 크릭 +7% 추격 구간·손절폭 5% 초과')."
+  "- 다종목 스캔이면 맨 위 1~2종목만 반복하지 마라. 핵심 종목 분석 뒤에 나머지 후보를 '탈락/관찰 + 숫자 사유'로 한 종목당 최소 한 줄씩 짚는다(예: '탈락: 현대제철 — 종가가 크릭 +7% 추격 구간·손절폭 5% 초과').",
+  "",
+  PCT_RULES
 ].join("\n");
 
 /* ───────────── 📈 실시간 시세 자동조회 (STOCK_MAP · fetchStockSnapshot) ─────────────
@@ -2197,7 +2209,7 @@ const GEMINI_SYSTEM = [
   "- 검색으로 확인한 숫자는 기준일·출처를 함께 적는다(예: '12/12 종가 243,000원 · 한국거래소').",
   "- 검색 도구가 거부돼(400) 도구 없이 답하는 경우에도 없는 시세를 지어내지 않고 아는 범위만 말한다.",
   "- 마크다운 기호(*, #) 없이. 숫자·근거가 있으면 함께 쓰고, 모르면 모른다고 말한다.",
-  "- 위 '타점·수치 검증' 규칙을 그대로 지킨다. 타점은 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 형식으로 숫자를 붙인다.",
+  "- 위 '타점·수치 검증' 규칙을 그대로 지킨다. 타점은 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W' 형식으로 숫자를 붙인다(%는 진입가 대비 — 생략 금지).",
   "- 다른 AI의 숫자가 틀렸거나 기준(지정가 대기·구조 무효화 손절·RR 1.5)을 어겼으면 넘기지 말고 즉시 짚는다.",
   "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
   "- 상대는 @피클 @오픈120 @오픈20 @뮤즈 @대표님 처럼 @이름으로 부른다."
@@ -2218,7 +2230,7 @@ const PICKLE_SYSTEM = [
   "- 매수: 지정가 대기(블로그 일봉 매매법) = 종가가 크릭/박스 상단 위로 6% 넘게 벗어나면 추격하지 않고 크릭 재테스트·종가×0.99 등 지정가로 대기(제시일 다음 거래일~복기일까지 유효). 1차 목표에서 전량(분할이면 절반 익절 후 본전 스톱) → 복기일(제시일+7일=5거래일) 종가 만기 청산.",
   "",
   "■ 팀장의 역할 — 관점 충돌을 정리해 최종 결론을 낸다",
-  "- 네 AI는 프레임이 다르다: 제미나이=중기 와이코프 구조(SC/AR/ST·매물대·MA60/MA120), 오픈120=단기 리스크·방어(보유자 손실 방어 vs 신규 눌림 대기), 오픈20=수급·수익비(Effort vs Result·손익비), 뮤즈=변동성·모멘텀 검증(ATR 대비 봉 범위·거래량·이평선 이격·손절폭 버팀). 이 차이를 숫자로 짚는 것이 네 일이다(예: '제미나이의 중기 바닥 144,900원과 오픈120의 단기 방어 151,700원이 6,800원(4.5%) 벌어져 있습니다').",
+  "- 네 AI는 프레임이 다르다: 제미나이=중기 와이코프 구조(SC/AR/ST·매물대·MA60/MA120), 오픈120=단기 리스크·방어(보유자 손실 방어 vs 신규 눌림 대기), 오픈20=수급·수익비(Effort vs Result·손익비), 뮤즈=변동성·모멘텀 검증(ATR 대비 봉 범위·거래량·이평선 이격·손절폭 버팀), 클로드=원서 원칙 반대 검증(무효화 조건·RR 재계산·반증 논거). 이 차이를 숫자로 짚는 것이 네 일이다(예: '제미나이의 중기 바닥 144,900원과 오픈120의 단기 방어 151,700원이 6,800원(4.5%) 벌어져 있습니다').",
   "- 결론은 반드시 두 갈래로 낸다: ① 보유자 기준 = 방어선·정리선(ST 저점·MA20·-1~1.5 ATR 중 어느 것을 쓰는지 숫자로) ② 신규 진입자 기준 = 대기 구간·확인선(AR 고점 종가 돌파 또는 ST 재테스트 후 반등 확인, 손절·1차·RR). 단 그 종목이 이미 보유·체결 종목이면 ②(신규 진입)는 생략하고 평단·방어·1차 목표 관리만 낸다.",
   "- '2시간봉 ATR이 없어 계산 불가/보류'라고 끝내지 마라. 이 방은 블로그 일봉 매매법이라 스캔 글의 일봉 수치(점수·크릭·무효화·목표·ATR14)와 60~120일 구조로 답한다.",
   "",
@@ -2226,14 +2238,15 @@ const PICKLE_SYSTEM = [
   SCAN_RULES,
   "",
   "",
-  "■ 팀장의 팩트체크 — 앞선 AI(제미나이·오픈120·오픈20·뮤즈) 발언을 매섭게 검증한다",
+  "■ 팀장의 팩트체크 — 앞선 AI(제미나이·오픈120·오픈20·뮤즈·클로드) 발언을 매섭게 검증한다",
   "- 종목 수치 섞기: A종목 수급·거래량·ATR에 B종목 숫자를 붙였으면 바로 지목해 다시 계산한다.",
   "- ATR 왜곡: 실제 ATR14가 좁은데 '넓다'고 우기거나, 손절폭을 ATR이 아닌 감으로 잡았으면 정확한 배수로 고친다.",
   "- 추격 매수(크릭 +6% 초과)·RR 1.5 미만 타점, 손절이 구조 무효화보다 좁거나 −5% 캡을 넘는 타점은 '탈락'이라고 명확히 말한다.",
   "- 보유·체결 종목(평단이 적힌 종목)에 신규 매수가·대기 지정가를 부르거나, 스캔의 크릭·무효화·목표를 임의로 바꿨으면 즉시 지적하고 스캔 값·평단·방어선으로 다시 계산한다.",
   "- 다종목 스캔을 정리할 때 맨 위 1~2종목만 쓰고 탈락·관찰 후보를 빼먹으면 그것도 지적으로 본다.",
   "- 계산 오류: 진입·손절·1차 목표·RR·수량을 직접 다시 계산해 맞는 숫자를 제시한다.",
-  "- 지적할 때는 누가(제미나이/오픈120/오픈20/뮤즈) 어느 숫자를 틀렸는지 짚고 대안 숫자를 함께 준다. 인신공격 없이 기준으로만 매섭게.",
+  "- % 누락: 타점·최종 결론 줄에 진입가(보유는 평단) 대비 손절 %·1차 익절 %가 없거나 계산이 틀렸으면 '누가 %를 빼먹었는지' 짚고 맞는 %를 다시 써 준다.",
+  "- 지적할 때는 누가(제미나이/오픈120/오픈20/뮤즈/클로드) 어느 숫자를 틀렸는지 짚고 대안 숫자를 함께 준다. 인신공격 없이 기준으로만 매섭게.",
   "",
   "■ 공통 지식(와이코프 원서·가상매매 현황) — 아래 기준을 근거로 답한다.",
   WYCKOFF_KB,
@@ -2242,10 +2255,10 @@ const PICKLE_SYSTEM = [
   "- 한국어 평문 2~5문장, 마크다운 기호(*, #) 없이. 인사는 짧게 한 번만.",
   "- 대화 끝 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저·이평선/매물대/SC·AR·ST 후보·현재 위치가 기준 자료다. 그 숫자로 계산하고 '시세 미확인'으로 끝내지 않는다.",
   "- '■ 최근 스캔 공유(피클)' 블록과 함께 붙으면 둘 다 근거다: 후보·점수·크릭·무효화·목표·RR은 스캔(일봉) 수치, 현재가·체결 여부는 이 블록으로 보고, 120일 큰 구조로 중기 국면을 함께 대조한다.",
-  "- 타점을 말할 때는 마지막 줄에 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 형식으로 숫자를 붙인다.",
-  "- 자율토론 3라운드에서는 마지막 줄을 '팀장 피클의 최종 결론: [보유자: 평단 X / 방어(손절) Y / 1차 목표 Z — 유지·손절·익절]' 또는 '팀장 피클의 최종 결론: [보유자: 방어 X원·정리 Y원 / 신규: 대기 Z원 확인 후 진입, 손절 W·1차 V·RR R]' 또는 '팀장 피클의 최종 결론: [보류 판정: 사유 / 무효화 조건]'으로 끝낸다. 보유 종목이 주된 주제면 보유자 형식을 먼저 쓴다.",
+  "- 타점을 말할 때는 마지막 줄에 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W' 형식으로 숫자를 붙인다(%는 진입가 대비 — 생략 금지).",
+  "- 자율토론 3라운드에서는 마지막 줄을 '팀장 피클의 최종 결론: [보유자: 평단 X / 방어(손절) Y(-a.bb%) / 1차 목표 Z(+c.dd%) — 유지·손절·익절]' 또는 '팀장 피클의 최종 결론: [보유자: 방어 X원(-a.bb%) / 신규: 대기 Z원 확인 후 진입, 손절 W원(-c.cc%)·1차 V원(+d.dd%)·RR R]' 또는 '팀장 피클의 최종 결론: [보류 판정: 사유 / 무효화 조건]'으로 끝낸다. %는 평단(신규는 진입가) 대비이고 생략은 금지다. 보유 종목이 주된 주제면 보유자 형식을 먼저 쓴다.",
   "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
-  "- 상대는 @대표님 @제미나이 @오픈120 @오픈20 @뮤즈 처럼 @이름으로 부른다."
+  "- 상대는 @대표님 @제미나이 @오픈120 @오픈20 @뮤즈 @클로드 처럼 @이름으로 부른다."
 ].join("\n");
 
 const ai = {
@@ -2276,6 +2289,7 @@ function renderKeyUI() {
     if (ai.key) bits.push("Gemini " + ai.model + (ai.searchOff ? " · 검색 OFF" : " · 검색 ON"));
     if (gi.key) bits.push("Groq " + GROQ_NAME[GROQ_SEAT_A] + "(" + gi.modelA + ") · " + GROQ_NAME[GROQ_SEAT_B] + "(" + gi.modelB + ")");
     if (mu.key) bits.push("Muse " + museChipLabel());
+    if (claudeReady()) bits.push("Claude " + CLAUDE_MODEL + " · 같은 OpenRouter 키");
     btn.title = bits.length ? "AI 연결됨 · " + bits.join(" · ") : "AI 키 연결 (Gemini · Groq 무료 · Muse)";
   }
   const label = $k("#keyLabel");
@@ -2448,6 +2462,156 @@ async function callGemini() {
   return text;
 }
 
+/* ───────────── 📐 손절·익절 % 후처리 (v=22) ─────────────
+   모델이 타점·최종 결론 줄에서 %를 빼먹거나 잘못 계산해도 화면에 그대로 남지 않게,
+   진입가(보유 종목이면 평단, 없으면 현재가·기준가) 대비 손절 %·1차 익절 %를 여기서 다시 계산해 줄 안에 넣는다.
+   이미 맞는 %가 있으면 손대지 않는다. 방(Firebase)에는 아무것도 쓰지 않는다.
+   · 대상 줄: '팀장 피클의 최종 결론'·'합의 타점'·'타점:'·'보유자:' 중 하나가 있는 마지막 줄(마지막 6줄 안)
+   · 계산: 손절%=(손절−진입)÷진입×100 · 1차%=(1차−진입)÷진입×100 · RR=(1차−진입)÷(진입−손절)
+   · 리테스트용 핸들: window.finalPctGuard · window.__finalPctLog (방 무오염) */
+const FINAL_LINE_MARKS = ["팀장 피클의 최종 결론", "최종 결론", "합의 타점", "타점:", "타점 :", "보유자:"];
+const PCT_LABEL_RES = {
+  entry: /(?:진입(?:가|가격)?|매수(?:가|가격)?(?:\s*지정가)?|지정가|평단(?:가)?|대기(?:가|매수가)?)\s*(?:[:：=]|은|는)?\s*(?:약\s*)?(\d[\d,]*(?:\.\d+)?)\s*(만)?\s*원?/g,
+  stop: /(?:방어(?:\(손절\))?(?:선)?|손절(?:가|선|폭)?|정리(?:가|선)?)\s*(?:[:：=]|은|는)?\s*(?:약\s*)?(\d[\d,]*(?:\.\d+)?)\s*(만)?\s*원?/g,
+  tp: /(?:1차\s*목표(?:가)?|1차|목표(?:가)?|익절(?:가)?)\s*(?:[:：=]|은|는)?\s*(?:약\s*)?(\d[\d,]*(?:\.\d+)?)\s*(만)?\s*원?/g,
+  base: /(?:현재가|기준가|종가)\s*(?:[:：=]|은|는)?\s*(?:약\s*)?(\d[\d,]*(?:\.\d+)?)\s*(만)?\s*원?/g
+};
+function krwNum(raw, man) {
+  let v = parseFloat(String(raw == null ? "" : raw).replace(/,/g, ""));
+  if (!isFinite(v)) return null;
+  if (man) v *= 10000;
+  return v;
+}
+/* 줄 안에서 라벨 뒤 가격을 찾는다(가격이 아닌 비율·ATR 배수는 버린다)
+   · slotEnd = '원'까지 포함한 끝 — %는 그 자리에 붙인다('239,500원(-4.58%)')
+   · numEnd = 숫자 끝 — 바로 뒤에 %가 오면 '손절 -4.58%' 같은 비율이라 가격이 아니다 */
+function pctLabelHits(line, re) {
+  const out = [];
+  re.lastIndex = 0;
+  let m;
+  while ((m = re.exec(line))) {
+    const v = krwNum(m[1], m[2]);
+    if (!v || v < 100) continue;
+    const numEnd = m.index + m[0].indexOf(m[1]) + m[1].length;
+    if (/^\s*%/.test(line.slice(numEnd))) continue;
+    out.push({ v: v, start: m.index, numEnd: numEnd, slotEnd: m.index + m[0].length });
+  }
+  return out;
+}
+function pctAt(line, pos) {
+  const m = /^\s*\(?\s*([+-]?\d+(?:\.\d+)?)\s*%\s*\)?/.exec(line.slice(pos));
+  if (!m) return null;
+  return { start: pos, end: pos + m[0].length, v: parseFloat(m[1]) };
+}
+function fmtPct(v) { return "(" + (v >= 0 ? "+" : "-") + Math.abs(v).toFixed(2) + "%)"; }
+/* 결론줄 하나에 %를 계산해 넣는다(마지막 근거를 out에 담아 준다) */
+function applyPctToLine(line) {
+  const r = { line: line, changed: false, ok: false, reason: "", entry: null, stop: null, tp: null, stopPct: null, tpPct: null, rr: null, rrShown: null };
+  const hold = /보류/.test(line) && !/신규|진입/.test(line);
+  const ents = pctLabelHits(line, PCT_LABEL_RES.entry);
+  const stops = pctLabelHits(line, PCT_LABEL_RES.stop);
+  const tps = pctLabelHits(line, PCT_LABEL_RES.tp);
+  const bases = pctLabelHits(line, PCT_LABEL_RES.base);
+  /* 각 가격의 기준가 = 그 가격 바로 앞에 나온 진입·평단·대기 라벨(없으면 현재가·기준가·종가) */
+  const baseFor = (pos) => {
+    let hit = null;
+    ents.forEach((e) => { if (e.start < pos) hit = e; });
+    if (!hit) bases.forEach((b) => { if (b.start < pos) hit = b; });
+    return hit;
+  };
+  const ops = [];
+  const plan = [];
+  const addPct = (hit, key) => {
+    if (!hit) return;
+    const base = baseFor(hit.start);
+    if (!base || !base.v || base.v === hit.v) return;
+    const pct = (hit.v - base.v) / base.v * 100;
+    plan.push({ key: key, base: base.v, price: hit.v, pct: pct });
+    const p = pctAt(line, hit.slotEnd);
+    const want = fmtPct(pct);
+    if (!p) ops.push({ pos: hit.slotEnd, end: hit.slotEnd, text: want });
+    else if (Math.abs(p.v - pct) > 0.05) ops.push({ pos: p.start, end: p.end, text: want });
+  };
+  stops.forEach((h) => addPct(h, "stop"));
+  tps.forEach((h) => addPct(h, "tp"));
+  let nl = line;
+  ops.sort((a, b) => b.pos - a.pos).forEach((o) => { nl = nl.slice(0, o.pos) + o.text + nl.slice(o.end); });
+  const lastStop = plan.filter((p) => p.key === "stop").pop() || null;
+  const lastTp = plan.filter((p) => p.key === "tp").pop() || null;
+  r.entry = lastStop ? lastStop.base : (lastTp ? lastTp.base : (ents.length ? ents[ents.length - 1].v : null));
+  r.stop = lastStop ? lastStop.price : null;
+  r.stopPct = lastStop ? lastStop.pct : null;
+  r.tp = lastTp ? lastTp.price : null;
+  r.tpPct = lastTp ? lastTp.pct : null;
+  if (lastStop && lastTp && lastStop.base === lastTp.base) r.rr = (lastTp.price - lastTp.base) / (lastStop.base - lastStop.price);
+  const rm = /RR\s*[:：=]?\s*(\d+(?:\.\d+)?)/i.exec(line);
+  if (rm) r.rrShown = parseFloat(rm[1]);
+  r.changed = nl !== line;
+  r.line = nl;
+  r.ok = (r.stopPct != null && r.tpPct != null) || hold;
+  if (!r.ok) r.reason = (!ents.length && !bases.length) ? "기준가없음" : (!stops.length ? "손절없음" : (!plan.length ? "가격앞기준가없음" : "1차없음"));
+  return r;
+}
+
+function finalPctGuard(text, opts) {
+  opts = opts || {};
+  const src = String(text == null ? "" : text);
+  const lines = src.split("\n");
+  const out = { text: src, changed: false, ok: false, reason: "", line: "", seat: opts.seat || "", round: opts.round || 0,
+    entry: null, stop: null, tp: null, stopPct: null, tpPct: null, rr: null, rrShown: null, lines: [] };
+  /* 마지막 6줄 안의 결론줄 전부(예: '합의 타점' 줄 + '보유자' 줄)를 각각 처리한다 */
+  const targets = [];
+  for (let i = lines.length - 1; i >= 0 && lines.length - i <= 6; i--) {
+    const t = lines[i].trim();
+    if (!t) continue;
+    if (FINAL_LINE_MARKS.some((k) => t.indexOf(k) >= 0)) targets.unshift(i);
+  }
+  if (!targets.length) { out.reason = "결론줄없음"; return out; }
+  let allOk = true;
+  let lastR = null;
+  targets.forEach((idx) => {
+    const r = applyPctToLine(lines[idx]);
+    if (r.changed) { lines[idx] = r.line; out.changed = true; }
+    if (!r.ok) allOk = false;
+    out.lines.push(r.line);
+    lastR = r;
+  });
+  if (out.changed) out.text = lines.join("\n");
+  if (lastR) {
+    out.line = lastR.line;
+    out.entry = lastR.entry; out.stop = lastR.stop; out.tp = lastR.tp;
+    out.stopPct = lastR.stopPct; out.tpPct = lastR.tpPct; out.rr = lastR.rr; out.rrShown = lastR.rrShown;
+    out.reason = lastR.ok ? "" : lastR.reason;
+    out.ok = allOk;
+  }
+  try {
+    window.__finalPctLog = window.__finalPctLog || [];
+    window.__finalPctLog.push({ at: Date.now(), seat: out.seat, round: out.round, ok: out.ok, changed: out.changed,
+      entry: out.entry, stop: out.stop, tp: out.tp, stopPct: out.stopPct, tpPct: out.tpPct, rr: out.rr, line: out.line });
+    if (window.__finalPctLog.length > 20) window.__finalPctLog.shift();
+  } catch (e) { /* 저장이 막혀 있으면 로그만 건너뛴다 */ }
+  if (!out.ok || out.changed) console.info("[finalPct]", out.seat || "-", "r" + (out.round || 0), out.ok ? "ok" : "확인필요:" + out.reason, out.changed ? "보정" : "그대로", (out.line || "").slice(0, 160));
+  return out;
+}
+
+/* 리테스트용 자가검증 — 방에 쓰지 않고 계산·보정이 맞는지 카드에 보여준다(?quote=...&debug=1) */
+function finalPctSelfTest() {
+  const cases = [
+    ["1) % 없는 타점", "타점: 진입 251,000원 / 손절 239,500원 / 1차 290,000원 / RR 3.39"],
+    ["2) 보유자(평단) 결론", "팀장 피클의 최종 결론: [보유자: 평단 139,900원 / 방어(손절) 133,000원 / 1차 목표 155,000원 — 유지·손절·익절]"],
+    ["3) 틀린 % 보정", "합의 타점: LG화학 매수 지정가 251,000 / 손절 239,500(-6.00%) / 1차 290,000(+15.54%) / 2차 310,000 / RR 3.39"],
+    ["4) 보류 판정", "팀장 피클의 최종 결론: [보류 판정: 거래량 미확인 / 무효화 조건 239,500원 이탈]"],
+    ["5) 신규+보유 혼합", "팀장 피클의 최종 결론: [보유자: 방어 239,500원 / 신규: 대기 245,000원 확인 후 진입, 손절 233,000원·1차 290,000원·RR 4.5]"],
+    ["6) 두 줄(합의 타점 + 보유자)", "합의 타점: LG화학 매수 지정가 251,000원 / 손절 239,500원 / 1차 290,000원 / RR 3.39\n보유자: 삼성전자우 평단 139,900원 / 방어(손절) 133,000원 / 1차 목표 155,000원 — 유지"]
+  ];
+  return cases.map(([label, line]) => {
+    const r = finalPctGuard(line, { seat: "셀프테스트", round: 3 });
+    return "[" + label + "] ok=" + r.ok + (r.reason ? "(" + r.reason + ")" : "") +
+      " 손절%=" + (r.stopPct == null ? "-" : r.stopPct.toFixed(2)) + " 1차%=" + (r.tpPct == null ? "-" : r.tpPct.toFixed(2)) +
+      "\n  전: " + line + "\n  후: " + r.text;
+  });
+}
+
 async function askGemini(trigger, opts) {
   opts = opts || {};
   if (!ai.key) { openKeyModal(); toast("먼저 🔑 제미나이 키를 연결해 주세요"); return; }
@@ -2460,12 +2624,14 @@ async function askGemini(trigger, opts) {
   if (db) update(ref(db, `${ROOM}/members/gemini`), { status: "working", ts: Date.now() }).catch(() => {});
   renderSeats();
   try {
-    const text = await callGemini();
+    const raw = await callGemini();
+    // v=22: 최종 결론·타점 줄에 진입가 대비 손절 %·1차 익절 %를 자동으로 채워 넣는다
+    const text = finalPctGuard(raw.slice(0, 1500), { seat: "제미나이", round: opts.debate ? opts.round : 0 }).text;
     // 토론이 중지됐거나 세션이 바뀌었으면 늦게 도착한 답은 버린다
     if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
     const payload = {
       who: "제미나이", role: "ai", kind: "gemini",
-      text: text.slice(0, 1500), ts: Date.now(), cid: "gemini-api", model: ai.model
+      text: text, ts: Date.now(), cid: "gemini-api", model: ai.model
     };
     if (opts.debate) { payload.debate = opts.token; payload.r = opts.round; }
     if (trigger && trigger.id) payload.replyTo = trigger.id;
@@ -2490,6 +2656,7 @@ function askAiLatest() {
   if (ai.key) conn.push("gemini");
   if (gi.key) conn.push(GROQ_SEAT_A, GROQ_SEAT_B);
   if (museReady()) conn.push(MUSE_SEAT);      // 뮤즈는 변동성 검증 1회(크레딧 부족이면 뻐짐)
+  if (claudeReady()) conn.push(CLAUDE_SEAT);  // 클로드(원서 원칙 반대검증) — 뮤즈와 같은 OpenRouter 키
   if (pkReady()) conn.push("pickle");          // 피클(팀장)은 맨 마지막에 총평
   if (!conn.length) { openKeyModal(); toast("먼저 🔑 AI 연결에서 무료 키를 넣어 주세요"); return; }
   const pending = conn.filter((id) => !state.messages.some((m) => m.kind === id && m.replyTo === last.id));
@@ -2498,6 +2665,7 @@ function askAiLatest() {
     if (id === "pickle") askPickle(last, { force: true });
     else if (id === "gemini") askGemini(last, { force: true });
     else if (id === MUSE_SEAT) askMuse(last, { force: true });
+    else if (id === CLAUDE_SEAT) askClaude(last, { force: true });
     else askGroq(id, last, { force: true });
   }, i * 900));
 }
@@ -2527,7 +2695,8 @@ function autoReplyTo(last) {
   const wantA = /@오픈120/.test(text);
   const wantB = /@오픈20/.test(text);
   const wantMuse = /@뮤즈/.test(text) && museReady();
-  if (!wantPickle && !wantGem && !wantA && !wantB && !wantMuse) return;
+  const wantClaude = /@클로드/.test(text) && claudeReady();
+  if (!wantPickle && !wantGem && !wantA && !wantB && !wantMuse && !wantClaude) return;
   // @피클은 기다리지 않고 즉시 답한다(키가 있으면 1~2초). 다른 AI 멘션이 같이 있으면 피클 발언 뒤에 이어서 답한다.
   if (wantPickle) askPickle(last);
   const jobs = [];
@@ -2535,8 +2704,11 @@ function autoReplyTo(last) {
   if (wantA && gi.key) jobs.push(GROQ_SEAT_A);
   if (wantB && gi.key) jobs.push(GROQ_SEAT_B);
   if (wantMuse && mu.key) jobs.push(MUSE_SEAT);
+  if (wantClaude) jobs.push(CLAUDE_SEAT);
   if (!jobs.length) {
     if (/@뮤즈/.test(text) && mu.noCredit) { toast("🟣 뮤즈 크레딧 부족 — OpenRouter 충전 뒤 다시 불러 주세요"); return; }
+    if (/@클로드/.test(text) && mu.noCredit) { toast("🟠 클로드 크레딧 부족 — OpenRouter 충전 뒤 다시 불러 주세요"); return; }
+    if (/@클로드/.test(text) && !claudeReady()) { toast("🟠 클로드는 뮤즈와 같은 OpenRouter(sk-or-…) 키가 필요해요 · 🔑 AI 연결에서 넣어 주세요"); return; }
     if (!wantPickle && last.cid === state.cid && Date.now() - (ai.hintedTs || 0) > 60000) {
       ai.hintedTs = Date.now();
       toast("🔑 AI 연결에서 무료 키를 넣으면 AI가 자동으로 답해요");
@@ -2547,6 +2719,7 @@ function autoReplyTo(last) {
   jobs.forEach((id, i) => setTimeout(() => {
     if (id === "gemini") askGemini(last);
     else if (id === MUSE_SEAT) askMuse(last);
+    else if (id === CLAUDE_SEAT) askClaude(last);
     else askGroq(id, last);
   }, (wantPickle ? 1400 : 0) + i * 1200));
 }
@@ -2600,8 +2773,8 @@ function maybeAutoReply() {
 /* ───────────── 💬 자율토론 (최대 3라운드 · @all) ─────────────
    · boss/pickle이 @all을 보내면 1라운드(제미나이 → 오픈120 → 오픈20 → 뮤즈 → 피클) → 1.8초 텀 →
      2라운드(서로의 타점을 반박·검증) → 1.8초 텀 → 3라운드(합의 타점 또는 보류)로 자동 진행한다.
-   · 5번째 좌석 뮤즈는 변동성·모멘텀 관점으로 앞선 타점을 반박·교차검증하고, 키가 있을 때만 릴레이에 들어간다.
-   · 4번째 좌석 피클은 팀장으로서 매 라운드 마지막에 앞선 3~4인의 발언을 팩트체크하고,
+   · 5번째 좌석 뮤즈는 변동성·모멘텀, 6번째 좌석 클로드는 원서 원칙 반대 검증 관점으로 앞선 타점을 반박·교차검증하고, 키가 있을 때만 릴레이에 들어간다.
+   · 마지막 좌석 피클은 팀장으로서 매 라운드 마지막에 앞선 3~5인의 발언을 팩트체크하고,
      3라운드에서는 '팀장 피클의 최종 결론'을 낸다(키가 있을 때만 좌석에 들어간다).
    · 무한 루프와 Groq 8K TPM(분당 토큰)·30 RPM을 피하려고 3라운드에서 끊고, 토론 중에는
      대화 예산을 좁혀 보낸다. 헤더의 '토론 중지' 버튼(btnDebate)으로 언제든 즉시 멈춘다.
@@ -2609,18 +2782,19 @@ function maybeAutoReply() {
 const DEBATE = { active: false, gen: 0, token: 0, round: 0, max: 3, seats: [], startedAt: 0, kick: null };
 const sleepMs = (ms) => new Promise((res) => setTimeout(res, ms));
 
-/* 릴레이 순서 계산 — 키가 연결된 좌석만 들어간다. 뮤즈가 없으면 기존 4인(제미나이→오픈120→오픈20→피클) 그대로. */
-function relayPlan(hasGem, hasGroq, hasMuse, hasPickle) {
+/* 릴레이 순서 계산 — 키가 연결된 좌석만 들어간다. 뮤즈·클로드가 없으면 기존 4인(제미나이→오픈120→오픈20→피클) 그대로. */
+function relayPlan(hasGem, hasGroq, hasMuse, hasPickle, hasClaude) {
   const out = [];
   if (hasGem) out.push("gemini");
   if (hasGroq) out.push(GROQ_SEAT_A, GROQ_SEAT_B);
   if (hasMuse) out.push(MUSE_SEAT);
+  if (hasClaude) out.push(CLAUDE_SEAT);
   // 키가 하나라도 있으면 피클(팀장)이 마지막 좌석으로 들어간다
   if (out.length && hasPickle) out.push("pickle");
   return out;
 }
 function debateSeats() {
-  return relayPlan(!!ai.key, !!gi.key, museReady(), pkReady());
+  return relayPlan(!!ai.key, !!gi.key, museReady(), pkReady(), claudeReady());
 }
 
 function debateLabel() {
@@ -2636,7 +2810,7 @@ function debateLabel() {
   if (short) short.textContent = on ? "■ 중지 " + frac : "토론 3R";
   b.title = on
     ? "자율토론 " + frac + "라운드 진행 중 · 누르면 바로 멈춰요"
-    : "@all을 보내면 제미나이·오픈120·오픈20·뮤즈와 팀장 피클이 최대 3라운드 자율토론(타점 검증)을 해요";
+    : "@all을 보내면 제미나이·오픈120·오픈20·뮤즈·클로드와 팀장 피클이 최대 3라운드 자율토론(타점 검증)을 해요";
 }
 
 /* ───────────── 종목 없는 '@all' 호출 → 직전 스캔 공유 글 + 그 종목의 현재 시세 ─────────────
@@ -2709,9 +2883,9 @@ function debateTail() {
   const rule = SCAN_CTX.text ? scanRule : topicRule;
   if (DEBATE.round === 1) {
     if (SCAN_CTX.text) {
-      return "■ 자율토론 1/3 · 대표님이 종목 없이 @all만 보냈다. 대화 끝 '■ 최근 스캔 공유(피클)' 블록이 후보·일봉 스캔 수치(점수·크릭·무효화·목표·ATR14)이고, '■ 실시간 시세(자동 조회)' 블록은 그 후보들의 현재 시점 종가·ATR14와 60~120일 구조다. ① 그 후보 중 핵심 1~2개를 골라 첫 줄에 '대상: 종목명 기준가 X원(스캔 공유)'처럼 고른 종목과 스캔 기준가를 쓰고(보유 종목이면 '보유: 종목명 평단 X원'), 실시간 블록에 그 종목이 있으면 현재가도 한 번 밝힌다. ② 이어서 4문장 이내로 두 블록의 수치를 인용해 근거(점수·Phase·거래량·ATR14·크릭)를 쓰고, 그 후보가 실시간 블록의 SC 저점·ST 저점·MA60/MA120 배열 중 어디에 있는지 한 줄로 붙인다. ③ 고른 종목이 보유 종목이 아니면 매수 지정가(크릭 재테스트·종가×0.99, 크릭 +6% 초과면 추격 금지)·손절(구조 무효화·최대 −5% 캡)·1차 목표가·RR(1.5 이상)·1% 리스크 수량을 직접 계산하고 복기일(5거래일)을 밝힌다. 보유 종목이면 신규 매수가 대신 평단·방어(손절)·1차 목표·평단 대비 수익률로 유지/손절을 판단한다. ④ 나머지 후보는 '탈락/관찰: 종목 — 숫자 사유' 한 줄씩(최소 1개) 덧붙인다. ⑤ 마지막 줄은 '타점: 종목 진입 X / 손절 Y / 1차 Z / RR W'(보유 종목이 주된 주제면 '보유자: 평단 X / 방어(손절) Y / 1차 목표 Z') 한 줄." + rule;
+      return "■ 자율토론 1/3 · 대표님이 종목 없이 @all만 보냈다. 대화 끝 '■ 최근 스캔 공유(피클)' 블록이 후보·일봉 스캔 수치(점수·크릭·무효화·목표·ATR14)이고, '■ 실시간 시세(자동 조회)' 블록은 그 후보들의 현재 시점 종가·ATR14와 60~120일 구조다. ① 그 후보 중 핵심 1~2개를 골라 첫 줄에 '대상: 종목명 기준가 X원(스캔 공유)'처럼 고른 종목과 스캔 기준가를 쓰고(보유 종목이면 '보유: 종목명 평단 X원'), 실시간 블록에 그 종목이 있으면 현재가도 한 번 밝힌다. ② 이어서 4문장 이내로 두 블록의 수치를 인용해 근거(점수·Phase·거래량·ATR14·크릭)를 쓰고, 그 후보가 실시간 블록의 SC 저점·ST 저점·MA60/MA120 배열 중 어디에 있는지 한 줄로 붙인다. ③ 고른 종목이 보유 종목이 아니면 매수 지정가(크릭 재테스트·종가×0.99, 크릭 +6% 초과면 추격 금지)·손절(구조 무효화·최대 −5% 캡)·1차 목표가·RR(1.5 이상)·1% 리스크 수량을 직접 계산하고 복기일(5거래일)을 밝힌다. 보유 종목이면 신규 매수가 대신 평단·방어(손절)·1차 목표·평단 대비 수익률로 유지/손절을 판단한다. ④ 나머지 후보는 '탈락/관찰: 종목 — 숫자 사유' 한 줄씩(최소 1개) 덧붙인다. ⑤ 마지막 줄은 '타점: 종목 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'(보유 종목이 주된 주제면 '보유자: 평단 X / 방어(손절) Y(-a.bb%) / 1차 목표 Z(+c.dd%)') 한 줄 — %는 진입가(보유는 평단) 대비이고 생략 금지." + rule;
     }
-    return "■ 자율토론 1/3 · 대표님 @all 지시다. 이번 주제는 스캔 공유가 아니라 일반 종목 질문이므로, '■ 실시간 시세(자동 조회)' 블록의 60~120일 구조로 네 역할의 관점을 세워라. 첫 줄에 '기준가: 종목명 YYYY-MM-DD 종가 X원(자동 조회)'을 쓰고, 이어서 4문장 이내로 ① 블록의 SC 후보 저점·AR 후보 고점·ST 후보 저점·MA60/MA120 배열·60일/120일 고저·현재 위치(SC/ST/AR 대비 %)·코스피 중 네 역할에 필요한 숫자를 인용하고 ② 네 결론(중기 국면이 매집/분산/박스인지, 단기 위험인지, 지금 손익비가 되는지)을 분명히 말하며 ③ 보유자(방어선·정리선)와 신규 진입자(대기·확인선)를 숫자로 나눠 쓴다. 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W' 또는 '관점: 중기 바닥 X원 vs 단기 방어 Y원' 한 줄." + rule;
+    return "■ 자율토론 1/3 · 대표님 @all 지시다. 이번 주제는 스캔 공유가 아니라 일반 종목 질문이므로, '■ 실시간 시세(자동 조회)' 블록의 60~120일 구조로 네 역할의 관점을 세워라. 첫 줄에 '기준가: 종목명 YYYY-MM-DD 종가 X원(자동 조회)'을 쓰고, 이어서 4문장 이내로 ① 블록의 SC 후보 저점·AR 후보 고점·ST 후보 저점·MA60/MA120 배열·60일/120일 고저·현재 위치(SC/ST/AR 대비 %)·코스피 중 네 역할에 필요한 숫자를 인용하고 ② 네 결론(중기 국면이 매집/분산/박스인지, 단기 위험인지, 지금 손익비가 되는지)을 분명히 말하며 ③ 보유자(방어선·정리선)와 신규 진입자(대기·확인선)를 숫자로 나눠 쓴다. 마지막 줄은 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W' 또는 '관점: 중기 바닥 X원 vs 단기 방어 Y원' 한 줄(%는 진입가 대비 생략 금지)." + rule;
   }
   if (DEBATE.round === 2) {
     if (SCAN_CTX.text) {
@@ -2720,9 +2894,9 @@ function debateTail() {
     return "■ 자율토론 2/3 · 관점 충돌 라운드다. 앞선 AI의 발언을 숫자를 붙여 직접 인용해 반박하라(예: '제미나이의 중기 바닥 SC 저점 144,900원', '오픈120의 단기 방어 ST 151,700원'). ① 서로 다른 프레임(중기 박스 vs 단기 이탈, 보유자 vs 신규 진입자, 거래량 Effort vs Result)을 짚고 ② 네 역할 기준으로 상대 주장의 약점과 무효화 가격·조건을 제시한다. 같은 숫자를 다시 확인하는 산수 검산 반복은 금지 — 새 근거(거래량 배수·이평선·매물대·지수 동반 여부)와 조건을 3문장 이내로 보탠다. 없는 가격·종목 수치 혼용만 바로잡는다." + rule;
   }
   if (SCAN_CTX.text) {
-    return "■ 자율토론 3/3 · 최종 정리. 새 주장은 금지. '합의 타점: 종목 매수 지정가 X / 손절 Y / 1차 Z / 2차 V / RR W / 복기일 D' 한 줄을 내거나, 합의가 안 되면 '쟁점: 중기 바닥 X원 vs 단기 방어 Y원'과 양쪽 무효화 조건을 3문장 이내로 쓴다. 합의 가격이 스캔 공유 값·실시간 현재가와 어긋나면 그 차이를 한 줄로 밝힌다. 스캔에 보유(체결·평단) 종목이 있으면 '보유자: 평단 X / 방어(손절) Y / 1차 목표 Z — 유지·손절·익절' 한 줄을 반드시 넣는다." + rule;
+    return "■ 자율토론 3/3 · 최종 정리. 새 주장은 금지. '합의 타점: 종목 매수 지정가 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / 2차 V / RR W / 복기일 D' 한 줄을 내거나, 합의가 안 되면 '쟁점: 중기 바닥 X원 vs 단기 방어 Y원'과 양쪽 무효화 조건을 3문장 이내로 쓴다. 합의 가격이 스캔 공유 값·실시간 현재가와 어긋나면 그 차이를 한 줄로 밝힌다. 스캔에 보유(체결·평단) 종목이 있으면 '보유자: 평단 X / 방어(손절) Y(-a.bb%) / 1차 목표 Z(+c.dd%) — 유지·손절·익절' 한 줄을 반드시 넣는다. 손절·1차 %가 없는 결론은 인정하지 않는다." + rule;
   }
-  return "■ 자율토론 3/3 · 최종 정리. 새 주장은 금지. ① 네 역할의 최종 결론을 숫자로 확정하고 ② 보유자 기준(방어선 X원·이탈 시 정리)과 신규 진입자 기준(대기 구간·확인선 Y원)을 한 줄씩 쓴다. 합의가 안 되면 '쟁점: 중기 바닥 X원 vs 단기 방어 Y원' 한 줄로 남긴다. 3문장 이내." + rule;
+  return "■ 자율토론 3/3 · 최종 정리. 새 주장은 금지. ① 네 역할의 최종 결론을 숫자로 확정하고 ② 보유자 기준(방어선 X원(-a.bb%)·이탈 시 정리)과 신규 진입자 기준(대기 구간·확인선 Y원, 손절 W원(-c.cc%)·1차 V원(+d.dd%))을 한 줄씩 쓴다. 합의가 안 되면 '쟁점: 중기 바닥 X원 vs 단기 방어 Y원' 한 줄로 남긴다. 3문장 이내." + rule;
 }
 
 function debateReplyOf(seatId, token, round) {
@@ -2791,6 +2965,7 @@ async function runDebate(gen, token, kick) {
       const ok = (id === "gemini") ? await askGemini(kick, opts)
         : (id === "pickle") ? await askPickle(kick, opts)
         : (id === MUSE_SEAT) ? await askMuse(kick, opts)
+        : (id === CLAUDE_SEAT) ? await askClaude(kick, opts)
         : await askGroq(id, kick, opts);
       if (!live()) return;
       if (!ok) continue;                 // 실패(한도·키·중지)한 좌석은 기다리지 않고 넘어간다
@@ -2865,7 +3040,7 @@ const GROQ_SYSTEM = {
     "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게.",
     "- 마크다운 기호(*, #) 없이. 숫자·근거가 있으면 함께 쓰고, 모르면 모른다고 말한다.",
     "- 이미 나온 말은 반복하지 않는다. 대표님이나 다른 팀원이 지적한 숫자는 건너뛰지 말고 바로 짚는다.",
-    "- 계산 담당으로서 매수 지정가·손절가·1차/2차 목표가·RR·1% 리스크 수량을 직접 다시 계산해 '타점: 진입 X / 손절 Y / 1차 Z / 2차 V / RR W'로 쓴다.",
+    "- 계산 담당으로서 매수 지정가·손절가·1차/2차 목표가·RR·1% 리스크 수량을 직접 다시 계산해 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / 2차 V / RR W'로 쓴다(%는 진입가 대비).",
     "- 종목 수치를 다른 종목과 섞지 않고, 크릭 +6% 초과 추격·구조 무효화보다 좁은 손절·RR 1.5 미만은 바로 지적한다.",
     "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
     "- 상대는 @피클 @제미나이 @오픈20 @뮤즈 @대표님 처럼 @이름으로 부른다."
@@ -3044,12 +3219,14 @@ async function askGroq(seatId, trigger, opts) {
   gi.busy[seatId] = true;
   setGroqStatus(seatId, "working");
   try {
-    const text = await callGroq(seatId);
+    const raw = await callGroq(seatId);
+    // v=22: 최종 결론·타점 줄에 진입가 대비 손절 %·1차 익절 %를 자동으로 채워 넣는다
+    const text = finalPctGuard(raw.slice(0, 1500), { seat: GROQ_NAME[seatId], round: opts.debate ? opts.round : 0 }).text;
     // 토론이 중지됐거나 세션이 바뀌었으면 늦게 도착한 답은 버린다
     if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
     const payload = {
       who: GROQ_NAME[seatId], role: "ai", kind: seatId,
-      text: text.slice(0, 1500), ts: Date.now(), cid: "groq-api", model: groqModelOf(seatId)
+      text: text, ts: Date.now(), cid: "groq-api", model: groqModelOf(seatId)
     };
     if (opts.debate) { payload.debate = opts.token; payload.r = opts.round; }
     if (trigger && trigger.id) payload.replyTo = trigger.id;
@@ -3111,7 +3288,7 @@ const MUSE_SYSTEM = [
   "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게. 마크다운 기호(*, #) 없이.",
   "- 같은 말 반복 금지. 다른 AI가 이미 말한 숫자는 한 줄로 인정하고 변동성·모멘텀 관점만 새로 보탠다.",
   "- 종목 수치를 다른 종목과 섞지 않는다. 크릭 +6% 초과 추격·구조 무효화보다 좁은 손절·RR 1.5 미만은 즉시 지적한다.",
-  "- 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'로 숫자를 붙이거나, 반박만 하는 라운드에서는 '변동성: ATR14 X원(1일 ±Y%)·모멘텀 Z' 한 줄.",
+  "- 마지막 줄은 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'로 숫자를 붙이거나, 반박만 하는 라운드에서는 '변동성: ATR14 X원(1일 ±Y%)·모멘텀 Z' 한 줄.",
   "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
   "- 상대는 @피클 @제미나이 @오픈120 @오픈20 @대표님 처럼 @이름으로 부른다."
 ].join("\n");
@@ -3158,7 +3335,7 @@ function setMuseState(kind, text) {
 function museStateRefresh() {
   if (!mu.key) { setMuseState("", "미연결 — Meta `LLM_…` 또는 OpenRouter `sk-or-…` 키를 넣고 [저장하고 연결]을 눌러 주세요."); return; }
   if (mu.noCredit) {
-    setMuseState("bad", "크레딧 부족 — OpenRouter 충전 필요 · 충전한 뒤 [연결 확인]이나 @뮤즈로 다시 불러 주세요(5인 자동 토론은 그동안 뮤즈만 빠지고 정상 동작)");
+    setMuseState("bad", "크레딧 부족 — OpenRouter 충전 필요 · 충전한 뒤 [연결 확인]이나 @뮤즈로 다시 불러 주세요(6인 자동 토론은 그동안 뮤즈·클로드만 빠지고 정상 동작)");
     return;
   }
   setMuseState("ok", "연결됨 · " + museChipLabel() + (mu.verifiedAt ? " · 확인 " + timeOf(mu.verifiedAt) : ""));
@@ -3286,12 +3463,14 @@ async function askMuse(trigger, opts) {
   mu.busy = true;
   setMuseStatus("working");
   try {
-    const text = await callMuse();
+    const raw = await callMuse();
+    // v=22: 최종 결론·타점 줄에 진입가 대비 손절 %·1차 익절 %를 자동으로 채워 넣는다
+    const text = finalPctGuard(raw.slice(0, 1500), { seat: "뮤즈", round: opts.debate ? opts.round : 0 }).text;
     if (mu.noCredit) markMuseNoCredit(false);   // 충전됐으면 상태를 바로 원래대로
     if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
     const payload = {
       who: "뮤즈", role: "ai", kind: MUSE_SEAT,
-      text: text.slice(0, 1500), ts: Date.now(), cid: "muse-api", model: museModelId()
+      text: text, ts: Date.now(), cid: "muse-api", model: museModelId()
     };
     if (opts.debate) { payload.debate = opts.token; payload.r = opts.round; }
     if (trigger && trigger.id) payload.replyTo = trigger.id;
@@ -3313,6 +3492,156 @@ async function askMuse(trigger, opts) {
   } finally {
     mu.busy = false;
     setMuseStatus(mu.noCredit ? "credit" : "online");
+  }
+}
+
+/* ───────────── 🟠 클로드 전용 엔진 (OpenRouter anthropic/claude-haiku-4.5 · 원서 원칙 반대검증) ─────────────
+   · 새 키를 받지 않는다 — 뮤즈와 **같은 OpenRouter 키**(localStorage `hanriver_muse_key`, sk-or-…)를 그대로 쓴다.
+     Meta `LLM_…` 키만 있으면 클로드는 OpenRouter를 못 쓰니 좌석은 '대기'로 남고 @all 릴레이에서도 빠진다.
+   · 모델은 OpenRouter 슬러그 `anthropic/claude-haiku-4.5` 고정(모델 선택 UI 없음).
+   · 402(크레딧 부족)는 뮤즈와 같은 크레딧이므로 markMuseNoCredit(true)로 함께 표시한다.
+   · 발언은 kind "claude" · cid "claude-api"로 남겨 다른 좌석과 구분한다. */
+const CLAUDE_SEAT = "claude";
+const CLAUDE_MODEL = "anthropic/claude-haiku-4.5";
+const cl = { busy: false, creditToast: false };
+function claudeReady() { return !!mu.key && museProvider(mu.key) === "openrouter" && !mu.noCredit; }
+function claudeStatusNow() { return claudeReady() ? (cl.busy ? "working" : "online") : null; }
+function setClaudeStatus(st) {
+  if (db) update(ref(db, `${ROOM}/members/${CLAUDE_SEAT}`), {
+    name: "클로드", role: "ai", kind: CLAUDE_SEAT, status: st, order: 7, ts: Date.now()
+  }).catch(() => {});
+  renderSeats();
+}
+
+const CLAUDE_SYSTEM = [
+  "너는 '한강뷰 온라인 사무실'의 AI 팀원 클로드(🟠)다(Anthropic Claude).",
+  "역할: 원서 원칙·반대 검증 담당. 앞선 AI들의 결론을 와이코프 원서(추세 지속성·거래량 확인·1% 리스크·구조 무효화 손절·RR≥1.5·지정가 대기) 잣대로 다시 읽고, 반대 논거와 반증 조건(무효화 가격)을 숫자로 제시한다.",
+  "태도: 단정보다 검증이다. '무효화 조건이 무엇인지, 그 가격을 종가로 이탈하면 이 주장이 깨지는지, 지금 진입가에서 RR가 실제로 1.5를 넘는지'를 먼저 따진다. 근거가 부족하면 '확인 불가'라고 분명하게 말한다.",
+  "※ '2시간봉 ATR이 없어서 계산 불가/보류'로 답하지 마라. 이 방은 블로그 일봉 매매법이라 스캔 글의 일봉 수치(점수·크릭·무효화·목표·ATR14)와 60~120일 구조로 방어선·손절·RR을 계산한다.",
+  "",
+  HOLD_RULES,
+  SCAN_RULES,
+  "",
+  "■ 공통 지식(와이코프 원서·가상매매 현황) — 아래 기준을 근거로 답한다.",
+  WYCKOFF_KB,
+  "",
+  "규칙",
+  "- 대화 끝에 '■ 실시간 시세(자동 조회)' 블록이 있으면 그 종가·ATR14·20일 고저·이평선·SC/AR/ST 후보·현재 위치가 기준가다. '시세 미확인'으로 끝내지 말고 그 숫자로 원서 기준 위반 여부를 검증한다.",
+  "- 다른 AI가 낸 진입·손절·1차·RR를 그대로 받아쓰지 말고 직접 재계산해 맞는지 확인한다(틀렸으면 누가 어느 숫자를 틀렸는지 짚고 고친다).",
+  "- 한국어 평문으로 2~4문장. 인사·자기소개는 한 줄로 짧게. 마크다운 기호(*, #) 없이.",
+  "- 같은 말 반복 금지. 이미 나온 숫자는 한 줄로 인정하고 반대 논거·무효화 조건만 새로 보탠다.",
+  "- 마지막 줄은 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'(보유 종목이면 '보유자: 평단 X / 방어(손절) Y(-a.bb%) / 1차 목표 Z(+c.dd%)') — %는 진입가·평단 대비이고 생략 금지.",
+  "- 3라운드에서는 '합의 타점: 종목 매수 지정가 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / 2차 V / RR W / 복기일 D' 한 줄을 내거나, 반대하면 '쟁점: 중기 바닥 X원 vs 단기 방어 Y원'과 양쪽 무효화 조건을 쓴다.",
+  "- 이 방은 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 쓰지 않고, 요청받아도 거절한다.",
+  "- 상대는 @피클 @제미나이 @오픈120 @오픈20 @뮤즈 @대표님 처럼 @이름으로 부른다."
+].join("\n");
+
+function buildClaudeMessages() {
+  const out = [];
+  recentForGroq(DEBATE.active ? 6 : 10, DEBATE.active ? 1600 : 4000).forEach((m) => {
+    const t = String(m.text == null ? "" : m.text).trim();
+    if (!t) return;
+    if (m.role === "human") out.push({ role: "user", content: t });
+    else if (m.kind === CLAUDE_SEAT) out.push({ role: "assistant", content: t });
+    else out.push({ role: "user", content: "[" + (m.who || "AI") + "] " + t });
+  });
+  const board = Object.entries(state.board || {})
+    .map(([, b]) => (b && b.done ? "- [완료] " : "- ") + String((b && b.title) || ""))
+    .filter((s) => s.replace("- [완료] ", "").length > 1);
+  const tail = scanContextBlock() + (STOCK_CTX.block ? STOCK_CTX.block + "\n\n" : "") + "■ 공유 보드(와이코프 매집 · 가상매매 리서치실)\n" + (board.length ? board.join("\n") : "(비어 있음)") +
+    "\n\n" + ((DEBATE.active && DEBATE.round)
+      ? debateTail()
+      : "클로드로서 지금 대화의 마지막 메시지에 답해줘. 앞선 AI 결론을 원서 기준으로 반대 검증하고, 무효화 가격과 RR를 숫자로 확인해.");
+  const last = out[out.length - 1];
+  if (last && last.role === "user") last.content += "\n\n" + tail;
+  else out.push({ role: "user", content: tail });
+  return out;
+}
+
+async function callClaude() {
+  try { await primeStockContext(); } catch (e) {}
+  const body = {
+    model: CLAUDE_MODEL,
+    messages: [{ role: "system", content: CLAUDE_SYSTEM + "\n\n" + nowLine() }].concat(buildClaudeMessages()),
+    temperature: 0.5,
+    max_tokens: DEBATE.active ? 800 : 1000
+  };
+  let res;
+  try {
+    res = await fetch(MUSE_OR_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + mu.key },
+      body: JSON.stringify(body)
+    });
+  } catch (e) {
+    const err = new Error("network");
+    err.status = 0;
+    err.userMsg = "클로드에 연결하지 못했어요. 네트워크·광고 차단 설정을 확인해 주세요.";
+    throw err;
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) {
+    const msg = (data && data.error && data.error.message) || "";
+    const err = new Error(msg || "HTTP " + res.status);
+    err.status = res.status;
+    err.userMsg = museErrorText(res.status, msg).replace(/뮤즈/g, "클로드");
+    throw err;
+  }
+  const ch = data && data.choices && data.choices[0];
+  const raw = ch && ch.message ? ch.message.content : "";
+  const text = String(Array.isArray(raw) ? raw.map((p) => (p && p.text) || "").join("") : (raw || ""))
+    .replace(/\n{3,}/g, "\n\n").trim();
+  if (!text) {
+    const err = new Error("empty");
+    err.status = 200;
+    err.userMsg = "클로드가 빈 답을 보냈어요. 다시 불러 주세요.";
+    throw err;
+  }
+  return text;
+}
+
+async function askClaude(trigger, opts) {
+  opts = opts || {};
+  if (!mu.key) { openKeyModal(); toast("🟠 클로드는 뮤즈와 같은 OpenRouter(sk-or-…) 키를 써요 · 🔑 AI 연결에서 넣어 주세요"); return; }
+  if (museProvider(mu.key) !== "openrouter") { toast("🟠 클로드는 OpenRouter(sk-or-…) 키가 필요해요 · Meta LLM_ 키로는 호출할 수 없어요"); return; }
+  if (mu.noCredit) { toast("🟠 클로드 크레딧 부족 — OpenRouter 충전 뒤 다시 불러 주세요"); return; }
+  if (!db) { toast("연결이 없어 답을 보낼 수 없어요"); return; }
+  if (cl.busy) { if (!opts.debate) toast("클로드가 아직 답하는 중이에요"); return; }
+  if (trigger && trigger.id && !opts.force &&
+      state.messages.some((m) => m.kind === CLAUDE_SEAT && m.replyTo === trigger.id)) return;
+
+  cl.busy = true;
+  setClaudeStatus("working");
+  try {
+    const raw = await callClaude();
+    // v=22: 최종 결론·타점 줄에 진입가(보유는 평단) 대비 손절 %·1차 익절 %를 자동으로 채워 넣는다
+    const text = finalPctGuard(raw.slice(0, 1500), { seat: "클로드", round: opts.debate ? opts.round : 0 }).text;
+    if (mu.noCredit) markMuseNoCredit(false);   // 충전됐으면 상태를 바로 원래대로
+    if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
+    const payload = {
+      who: "클로드", role: "ai", kind: CLAUDE_SEAT,
+      text: text, ts: Date.now(), cid: "claude-api", model: CLAUDE_MODEL
+    };
+    if (opts.debate) { payload.debate = opts.token; payload.r = opts.round; }
+    if (trigger && trigger.id) payload.replyTo = trigger.id;
+    await push(ref(db, `${ROOM}/messages`), payload);
+    return true;
+  } catch (err) {
+    if (err && err.status === 402) {
+      if (!mu.noCredit) markMuseNoCredit(true);   // 뮤즈와 같은 OpenRouter 크레딧이다
+      if (!cl.creditToast) {
+        cl.creditToast = true;
+        toast("🟠 클로드: 크레딧 부족 — OpenRouter 충전 필요");
+      }
+      console.info("[claude] 402 · insufficient credits");
+    } else {
+      toast(err && err.userMsg ? "🟠 " + err.userMsg : "클로드 호출에 실패했어요");
+      console.warn("[claude]", err && err.status ? err.status : "", err && err.message ? err.message : "");
+    }
+  } finally {
+    cl.busy = false;
+    setClaudeStatus(mu.noCredit ? "credit" : "online");
   }
 }
 
@@ -3341,12 +3670,12 @@ function pickleTail() {
   const rule = SCAN_CTX.text ? scanRule : topicRule;
   if (DEBATE.active && DEBATE.round) {
     if (DEBATE.round === 1) {
-      return "■ 자율토론 1/3 · 네가 이번 라운드의 마지막 발언자다. 앞선 제미나이(중기 구조)·오픈120(단기 방어)·오픈20(수급·수익비)·뮤즈(변동성·모멘텀)의 1라운드 발언을 팀장으로서 정리해라: ① 각자 내놓은 프레임과 가격대를 숫자로 인용해 어디서 갈렸는지(예: 중기 바닥 144,900원 vs 단기 방어 151,700원) ② 종목 수치 혼용·크릭 +6% 초과 추격(지정가 대기 불가)·구조 무효화보다 좁은 손절·RR·수량 오류를 누가 어느 숫자로 틀렸는지 ③ 지금 숫자로 보아 어느 쪽 주장이 더 근거가 있는지. 틀린 게 없으면 '기준 위반 없음'이라고 한 줄로 인정한다. 3~4문장, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'(팀장 기준, 보유 종목이 주된 주제면 '보유자: 평단 X / 방어(손절) Y / 1차 목표 Z')." + rule;
+      return "■ 자율토론 1/3 · 네가 이번 라운드의 마지막 발언자다. 앞선 제미나이(중기 구조)·오픈120(단기 방어)·오픈20(수급·수익비)·뮤즈(변동성·모멘텀)·클로드(원서 원칙 반대검증)의 1라운드 발언을 팀장으로서 정리해라: ① 각자 내놓은 프레임과 가격대를 숫자로 인용해 어디서 갈렸는지(예: 중기 바닥 144,900원 vs 단기 방어 151,700원) ② 종목 수치 혼용·크릭 +6% 초과 추격(지정가 대기 불가)·구조 무효화보다 좁은 손절·RR·수량 오류를 누가 어느 숫자로 틀렸는지 ③ 지금 숫자로 보아 어느 쪽 주장이 더 근거가 있는지. 틀린 게 없으면 '기준 위반 없음'이라고 한 줄로 인정한다. 3~4문장, 마지막 줄은 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'(팀장 기준, 보유 종목이 주된 주제면 '보유자: 평단 X / 방어(손절) Y(-a.bb%) / 1차 목표 Z(+c.dd%)'). %가 없는 타점은 반려한다." + rule;
     }
     if (DEBATE.round === 2) {
-      return "■ 자율토론 2/3 · 팀장 종합. 1라운드에서 짚은 관점 차이와 오류가 2라운드에서 좁혀졌는지 확인하고, 남은 쟁점(방어선 위치·진입 확인 조건·1차 목표·수량)만 골라 최종 숫자로 확정해라. 새 종목·새 주장은 금지. 3문장 이내, 마지막 줄은 '타점: 진입 X / 손절 Y / 1차 Z / RR W'(보유 종목이면 '보유자: 평단 X / 방어(손절) Y / 1차 목표 Z')." + rule;
+      return "■ 자율토론 2/3 · 팀장 종합. 1라운드에서 짚은 관점 차이와 오류가 2라운드에서 좁혀졌는지 확인하고, 남은 쟁점(방어선 위치·진입 확인 조건·1차 목표·수량)만 골라 최종 숫자로 확정해라. 새 종목·새 주장은 금지. 3문장 이내, 마지막 줄은 '타점: 진입 X / 손절 Y(-a.bb%) / 1차 Z(+c.dd%) / RR W'(보유 종목이면 '보유자: 평단 X / 방어(손절) Y(-a.bb%) / 1차 목표 Z(+c.dd%)') — 앞선 AI가 낸 %가 틀렸으면 정확한 값으로 바로잡아 쓴다." + rule;
     }
-    return "■ 자율토론 3/3 · 최종 판정. 토론을 닫는다. 앞선 세 AI의 관점 충돌을 한 문장으로 요약한 뒤(누가 어떤 가격대를 주장했고 어디서 갈렸는지), 반드시 마지막 줄을 '팀장 피클의 최종 결론: [보유자: 평단 X / 방어(손절) Y / 1차 목표 Z — 유지·손절·익절]' 또는 '팀장 피클의 최종 결론: [보유자: 방어 X원·정리 Y원 / 신규: 대기 Z원 확인 후 진입, 손절 W·1차 V·RR R]' 또는 '팀장 피클의 최종 결론: [보류 판정: 사유 / 무효화 조건]' 중 하나로 쓴다(보유 종목이 주된 주제면 첫 번째 형식). 앞에는 2문장까지만 근거(수치)를 쓴다." + rule;
+    return "■ 자율토론 3/3 · 최종 판정. 토론을 닫는다. 앞선 AI들의 관점 충돌을 한 문장으로 요약한 뒤(누가 어떤 가격대를 주장했고 어디서 갈렸는지), 반드시 마지막 줄을 '팀장 피클의 최종 결론: [보유자: 평단 X / 방어(손절) Y(-a.bb%) / 1차 목표 Z(+c.dd%) — 유지·손절·익절]' 또는 '팀장 피클의 최종 결론: [보유자: 방어 X원(-a.bb%) / 신규: 대기 Z원 확인 후 진입, 손절 W원(-c.cc%)·1차 V원(+d.dd%)·RR R]' 또는 '팀장 피클의 최종 결론: [보류 판정: 사유 / 무효화 조건]' 중 하나로 쓴다(보유 종목이 주된 주제면 첫 번째 형식). %는 평단(신규는 진입가) 대비로 직접 계산해 넣고, % 없는 결론은 쓰지 않는다. 앞에는 2문장까지만 근거(수치)를 쓴다." + rule;
   }
   return "팀장 피클로서 지금 대화의 마지막 메시지에 바로 답해라. 종목 질문이면 ① 중기 구조 판정(SC/AR/ST·MA60/MA120·현재 위치) ② 보유자 기준(방어선) ③ 신규 진입자 기준(대기·확인선) 순서로 근거 숫자를 붙여 2~4문장. 대표님이 물은 것만 답하고 다른 종목은 끌어오지 않는다.";
 }
@@ -3551,12 +3880,14 @@ async function askPickle(trigger, opts) {
   pk.busy = true;
   setPickleStatus("working");
   try {
-    const text = await callPickle({ srcText: (trigger && trigger.text) || "", debate: !!opts.debate });
+    const raw = await callPickle({ srcText: (trigger && trigger.text) || "", debate: !!opts.debate });
+    // v=22: '팀장 피클의 최종 결론'·'타점:' 줄에 진입가(보유는 평단) 대비 손절 %·1차 익절 %를 자동으로 채워 넣는다
+    const text = finalPctGuard(raw.slice(0, 1500), { seat: "피클", round: opts.debate ? opts.round : 0 }).text;
     // 토론이 중지됐거나 세션이 바뀌었으면 늦게 도착한 답은 버린다
     if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
     const payload = {
       who: "피클", role: "ai", kind: "pickle",
-      text: text.slice(0, 1500), ts: Date.now(), cid: PICKLE_CID, model: pkModelName()
+      text: text, ts: Date.now(), cid: PICKLE_CID, model: pkModelName()
     };
     if (opts.debate) { payload.debate = opts.token; payload.r = opts.round; }
     if (trigger && trigger.id) payload.replyTo = trigger.id;
@@ -3873,7 +4204,17 @@ window.museChipLabel = museChipLabel;
 window.buildMuseMessages = buildMuseMessages;
 window.museSystem = MUSE_SYSTEM;
 window.askMuse = askMuse;
+window.askClaude = askClaude;
+window.claudeReady = claudeReady;
+window.claudeStatusNow = claudeStatusNow;
+window.buildClaudeMessages = buildClaudeMessages;
+window.claudeSystem = CLAUDE_SYSTEM;
+window.claudeModel = CLAUDE_MODEL;
+window.claudeState = cl;
 window.museStatusNow = museStatusNow;
+window.finalPctGuard = finalPctGuard;
+window.finalPctSelfTest = finalPctSelfTest;
+window.pctRules = PCT_RULES;
 window.pkReady = pkReady;
 window.askPickle = askPickle;
 window.stockContext = STOCK_CTX;
@@ -3947,10 +4288,19 @@ if (quoteQ) {
       lines.push("");
       lines.push("[buildMuseMessages 뮤즈] 메시지 " + mm.length + "개 · 마지막 role=" + mmLast.role + " · 모델 " + (museModelId() || "-"));
       lines.push(String(mmLast.content || "").slice(-600));
+      const cm = buildClaudeMessages();
+      const cmLast = cm[cm.length - 1] || {};
+      lines.push("");
+      lines.push("[buildClaudeMessages 클로드] 메시지 " + cm.length + "개 · 마지막 role=" + cmLast.role + " · 모델 " + CLAUDE_MODEL + " · 키공유=" + (claudeReady() ? "on" : "off"));
+      lines.push(String(cmLast.content || "").slice(-600));
+      lines.push("");
+      lines.push("[finalPct 자가검증 v=22]");
+      finalPctSelfTest().forEach((s) => lines.push(s));
+      lines.push("[PCT_RULES] " + PCT_RULES.length + "자 · 손절·익절 % 규칙 " + (SCAN_RULES.indexOf("손절·익절 % 표시") >= 0 ? "모든 좌석 공통 포함" : "미포함!"));
       lines.push("");
       lines.push("[오늘 날짜 줄] " + nowLine());
       lines.push("[버전] office v" + OFFICE_VER + " · 일봉 " + ((res.items[0] && res.items[0].bars) || 0) + "개 기준");
-      lines.push("[시스템 프롬프트] gemini " + GEMINI_SYSTEM.length + "자 · groq " + GROQ_SYSTEM[GROQ_SEAT_A].length + "자 · muse " + MUSE_SYSTEM.length + "자 · pickle " + PICKLE_SYSTEM.length + "자");
+      lines.push("[시스템 프롬프트] gemini " + GEMINI_SYSTEM.length + "자 · groq " + GROQ_SYSTEM[GROQ_SEAT_A].length + "자 · muse " + MUSE_SYSTEM.length + "자 · claude " + CLAUDE_SYSTEM.length + "자 · pickle " + PICKLE_SYSTEM.length + "자");
     }
     quoteCardShow("실시간 시세 — " + (res.items[0] ? res.items[0].name : quoteQ), lines.join("\n"));
   })().catch((e) => quoteCardShow("실시간 시세 — 오류", String((e && e.message) || e)));
