@@ -250,6 +250,25 @@ def load_positions():
     return out
 
 
+def load_pending():
+    """대기 주문(지정가 wait) — 보유가 아니라 '아직 미체결 주문'으로 따로 넘긴다."""
+    try:
+        with open(PORTFOLIO, encoding='utf-8') as f:
+            p = json.load(f)
+    except Exception:                             # noqa: BLE001
+        return []
+    out = []
+    for o in p.get('orders') or []:
+        if o.get('status') != 'pending':
+            continue
+        out.append(dict(code=str(o.get('code')), name=o.get('name'),
+                        mode=o.get('mode') or 'wait', entry=o.get('entry'),
+                        qty=o.get('qty_plan'), stop=o.get('stop'), t1=o.get('t1'),
+                        t2=o.get('t2'), expires=o.get('expires'),
+                        pattern=o.get('pattern')))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--codes', default=None, help='쉼표 구분 코드만')
@@ -311,6 +330,7 @@ def main():
         source_counts=srcs,
         market=market,
         positions=load_positions(),
+        pending=load_pending(),
         stocks=recs,
     )
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
