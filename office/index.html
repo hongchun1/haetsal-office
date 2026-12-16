@@ -267,6 +267,7 @@ body.chatFocus .chatCard{width:min(1060px,100%);margin:0 auto}
 }
 .seat[data-st="online"] .st{background:#4ef0a6;box-shadow:0 0 9px #4ef0a6}
 .seat[data-st="working"] .st{background:#ffc247;box-shadow:0 0 9px #ffc247;animation:blink 1.3s infinite}
+.seat[data-st="credit"] .st{background:#ff7a8a;box-shadow:0 0 9px #ff7a8a}
 .seat .plate{text-align:center;line-height:1.25;max-width:100%}
 .seat .plate b{display:block;font-size:11.5px;font-weight:650;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seat .plate span{font-size:9.5px;color:var(--dim2);letter-spacing:-.2px}
@@ -883,12 +884,13 @@ body.museReady .seat[data-id="muse"] .ava{
             <button class="btn ghost sm" id="museEye" type="button" aria-label="뮤즈 키 보기/가리기">👁</button>
           </div>
           <div class="keyHint">키 종류를 자동으로 알아봐요 · <code>LLM_…</code>(Meta 공식)는 api.meta.ai로, <code>sk-or-…</code>(OpenRouter)는 openrouter.ai로 연결</div>
+          <div class="keyHint">OpenRouter는 <b>크레딧 충전($5)</b> 후 <code>meta/muse-ember-1.1</code>로 자동 응답 · 크레딧이 떨어지면 상태에 <b>크레딧 부족 — OpenRouter 충전 필요</b>만 표시하고, 충전 후 다시 불러보면 자동으로 켜져요</div>
         </div>
 
         <div class="keyField">
           <label for="museModel">뮤즈 모델</label>
           <select id="museModel">
-            <option value="muse-ember-1.1">muse-ember-1.1 · 기본 (빠름 · OpenRouter는 무료)</option>
+            <option value="muse-ember-1.1">muse-ember-1.1 · 기본 (빠름 · OpenRouter 유료)</option>
             <option value="muse-spark-1.3">muse-spark-1.3 · 추론·정확</option>
             <option value="muse-wonder-1.0">muse-wonder-1.0 · 최상위(프리뷰)</option>
           </select>
@@ -933,8 +935,9 @@ const ROOM = "rooms/hanriver-hq";
    v=17: 5번째 좌석 뮤즈(Muse · Meta/OpenRouter 자동 판별) + 변동성·모멘텀 반박 관점 추가
    v=18: 뮤즈 OpenRouter 빈 응답 수정(reasoning effort low · max_tokens 4000)
    v=19: 보유·체결 종목은 신규 매수가 대신 평단·방어·1차 목표 관리만 + 2시간봉 스캔 손절은 2시간봉 ATR 고정(일봉 ATR14 혼용 금지) + 다종목 스캔 탈락·관찰 후보 한 줄씩
-   v=20: 국장 가상매매 블로그 일봉 매매법 전면 전환(2026-12-16 3,000,000원 리셋) — 2시간봉 하모닉 1.5~2.0 ATR 규칙을 일봉 와이코프(+하모닉) 점수 후보 검증 · 지정가 눌림 대기 · 구조 무효화 손절 · 1·2차 목표가 · 5거래일(7일) 복기 · 1% 리스크 기준으로 교체 */
-const OFFICE_VER = "20";
+   v=20: 국장 가상매매 블로그 일봉 매매법 전면 전환(2026-12-16 3,000,000원 리셋) — 2시간봉 하모닉 1.5~2.0 ATR 규칙을 일봉 와이코프(+하모닉) 점수 후보 검증 · 지정가 눌림 대기 · 구조 무효화 손절 · 1·2차 목표가 · 5거래일(7일) 복기 · 1% 리스크 기준으로 교체
+   v=21: 뮤즈 유료 자동 모드 — OpenRouter 모델을 meta/muse-ember-1.1(유료 정식 · 크레딧 $5 충전)로 전환, 402(크레딧 부족)는 에러 도배 없이 상태만 "크레딧 부족 — OpenRouter 충전 필요"로 표시하고 충전·성공 호출 때 자동 해제 */
+const OFFICE_VER = "21";
 const DB_URL = "https://showmethemoney-88cbb-default-rtdb.firebaseio.com";
 
 /* 콘솔 오류 수집(검증용) — 화면 동작에는 영향이 없고, window.__officeErrors로만 읽는다 */
@@ -962,7 +965,7 @@ const DEFAULT_MEMBERS = {
   muse:    { name: "뮤즈",     role: "ai",    kind: "muse",    status: "wait",   order: 6 },
   boss:    { name: "대표님",   role: "human", kind: "boss",    status: "online", order: 0 }
 };
-const STATUS_LABEL = { online: "온라인", working: "작업 중", wait: "대기", offline: "오프라인" };
+const STATUS_LABEL = { online: "온라인", working: "작업 중", wait: "대기", offline: "오프라인", credit: "크레딧 필요" };
 const REACTS = ["👀", "👍", "🔥"];
 
 /* ───────────── 상태 ───────────── */
@@ -2486,7 +2489,7 @@ function askAiLatest() {
   const conn = [];
   if (ai.key) conn.push("gemini");
   if (gi.key) conn.push(GROQ_SEAT_A, GROQ_SEAT_B);
-  if (mu.key) conn.push(MUSE_SEAT);      // 뮤즈는 변동성 검증 1회
+  if (museReady()) conn.push(MUSE_SEAT);      // 뮤즈는 변동성 검증 1회(크레딧 부족이면 뻐짐)
   if (pkReady()) conn.push("pickle");          // 피클(팀장)은 맨 마지막에 총평
   if (!conn.length) { openKeyModal(); toast("먼저 🔑 AI 연결에서 무료 키를 넣어 주세요"); return; }
   const pending = conn.filter((id) => !state.messages.some((m) => m.kind === id && m.replyTo === last.id));
@@ -2523,7 +2526,7 @@ function autoReplyTo(last) {
   const wantGem = /@제미나이/.test(text);
   const wantA = /@오픈120/.test(text);
   const wantB = /@오픈20/.test(text);
-  const wantMuse = /@뮤즈/.test(text);
+  const wantMuse = /@뮤즈/.test(text) && museReady();
   if (!wantPickle && !wantGem && !wantA && !wantB && !wantMuse) return;
   // @피클은 기다리지 않고 즉시 답한다(키가 있으면 1~2초). 다른 AI 멘션이 같이 있으면 피클 발언 뒤에 이어서 답한다.
   if (wantPickle) askPickle(last);
@@ -2533,6 +2536,7 @@ function autoReplyTo(last) {
   if (wantB && gi.key) jobs.push(GROQ_SEAT_B);
   if (wantMuse && mu.key) jobs.push(MUSE_SEAT);
   if (!jobs.length) {
+    if (/@뮤즈/.test(text) && mu.noCredit) { toast("🟣 뮤즈 크레딧 부족 — OpenRouter 충전 뒤 다시 불러 주세요"); return; }
     if (!wantPickle && last.cid === state.cid && Date.now() - (ai.hintedTs || 0) > 60000) {
       ai.hintedTs = Date.now();
       toast("🔑 AI 연결에서 무료 키를 넣으면 AI가 자동으로 답해요");
@@ -2566,7 +2570,7 @@ function autoBoot() {
   AUTO.seenId = last0.id;
   let stored = null;
   try { stored = localStorage.getItem(AUTO_BOOT_ID_KEY); } catch (e) { stored = null; }
-  if (!autoBootPlan(last0, stored, !!(ai.key || gi.key || mu.key))) return;
+  if (!autoBootPlan(last0, stored, !!(ai.key || gi.key || museReady()))) return;
   try { localStorage.setItem(AUTO_BOOT_ID_KEY, last0.id); } catch (e) { /* 저장이 막혀 있으면 그냥 1회 실행한다 */ }
   const late = Math.round((Date.now() - last0.ts) / 60000);
   // 페이지가 그려지고 첫 시세 조회가 붙은 뒤에 시작한다
@@ -2616,7 +2620,7 @@ function relayPlan(hasGem, hasGroq, hasMuse, hasPickle) {
   return out;
 }
 function debateSeats() {
-  return relayPlan(!!ai.key, !!gi.key, !!mu.key, pkReady());
+  return relayPlan(!!ai.key, !!gi.key, museReady(), pkReady());
 }
 
 function debateLabel() {
@@ -3062,22 +3066,25 @@ async function askGroq(seatId, trigger, opts) {
 
 /* ───────────── 🟣 뮤즈 전용 엔진 (Meta Muse · 변동성·모멘텀 검증) ─────────────
    · 대표님이 받은 뮤즈의 키를 그대로 쓰되, 키 종류를 자동으로 알아본다.
-     - `sk-or-…`  → OpenRouter (https://openrouter.ai/api/v1/chat/completions · 기본 meta/muse-ember-1.1:free)
+     - `sk-or-…`  → OpenRouter (https://openrouter.ai/api/v1/chat/completions · 기본 meta/muse-ember-1.1 — 유료 정식 슬러그, 크레딧 차감)
      - 그 외 `LLM_…` 등 Meta 공식 키 → Meta Model API (https://api.meta.ai/v1/chat/completions · 기본 muse-ember-1.1)
    · 둘 다 OpenAI 호환 Chat Completions라 같은 코드로 부르고, 모델 이름만 바꾼다.
    · 키는 이 브라우저의 localStorage(hanriver_muse_key)에만 둔다. Firebase·깃허브로는 보내지 않는다.
    · 키가 없으면 좌석은 '대기'로 남고 @all 릴레이에서도 빠진다(기존 4인 릴레이는 그대로 동작). */
 const MU_KEY_STORE = "hanriver_muse_key";
 const MU_MODEL_STORE = "hanriver_muse_model";
+/* 크레딧 부족(402) 표시 — 새 키 저장·모델 바꿈·호출 성공 때 지운다 */
+const MU_CREDIT_STORE = "hanriver_muse_no_credit";
 const MUSE_SEAT = "muse";
 const MUSE_MODELS = ["muse-ember-1.1", "muse-spark-1.3", "muse-wonder-1.0"];
 const MUSE_META_URL = "https://api.meta.ai/v1/chat/completions";
 const MUSE_META_MODELS_URL = "https://api.meta.ai/v1/models";
 const MUSE_OR_URL = "https://openrouter.ai/api/v1/chat/completions";
 const MUSE_OR_KEY_URL = "https://openrouter.ai/api/v1/key";
-/* OpenRouter 쪽 모델 이름: ember만 :free가 있고, wonder는 -1.0 없이 meta/muse-wonder로 등록돼 있다(2026-12-15 확인) */
+/* OpenRouter 쪽 모델 이름: 2026-12-16 16:59 무료 프로모(:free)가 끝나 크레딧으로 쓰는 유료 정식 슬러그 meta/muse-ember-1.1을 쓴다.
+   wonder는 -1.0 없이 meta/muse-wonder로 등록돼 있다(2026-12-15 확인) */
 const MUSE_OR_MODEL = {
-  "muse-ember-1.1": "meta/muse-ember-1.1:free",
+  "muse-ember-1.1": "meta/muse-ember-1.1",
   "muse-spark-1.3": "meta/muse-spark-1.3",
   "muse-wonder-1.0": "meta/muse-wonder"
 };
@@ -3114,18 +3121,33 @@ const mu = {
   model: localStorage.getItem(MU_MODEL_STORE) || MUSE_MODELS[0],
   verifiedAt: 0,
   busy: false,
-  provider: ""
+  provider: "",
+  noCredit: false,     // OpenRouter 402(크레딧 부족) — 상태만 알리고 자동 호출은 하지 않는다
+  creditToast: false
 };
 if (!MUSE_MODELS.includes(mu.model)) mu.model = MUSE_MODELS[0];
 mu.provider = mu.key ? museProvider(mu.key) : "";
+try { mu.noCredit = !!localStorage.getItem(MU_CREDIT_STORE); } catch (e) { mu.noCredit = false; }
 
 /* 키 종류로 어디로 보낼지 정한다: sk-or-… = OpenRouter, 나머지(LLM_…) = Meta 공식 */
 function museProvider(key) { return /^sk-or-/i.test(String(key || "").trim()) ? "openrouter" : "meta"; }
-function museReady() { return !!mu.key; }
-function museStatusNow() { return mu.key ? (mu.busy ? "working" : "online") : null; }
+/* 크레딧 부족 상태면 @all 릴레이·✦ AI 답변에서 뮤즈를 빼 토론이 멈추지 않게 한다(충전·호출 성공 시 자동 해제) */
+function museReady() { return !!mu.key && !mu.noCredit; }
+function museStatusNow() { return mu.key ? (mu.busy ? "working" : (mu.noCredit ? "credit" : "online")) : null; }
 function museModelOf() { return MUSE_MODELS.includes(mu.model) ? mu.model : MUSE_MODELS[0]; }
 function museModelId() { return mu.provider === "openrouter" ? (MUSE_OR_MODEL[museModelOf()] || MUSE_OR_MODEL[MUSE_MODELS[0]]) : museModelOf(); }
 function museChipLabel() { return (mu.provider === "openrouter" ? "OpenRouter · " : "Meta · ") + museModelId(); }
+
+/* OpenRouter 크레딧 부족(402) 표시 — 결제·키는 건드리지 않고 상태만 바꾼다(충전 뒤 다시 부르면 자동 해제) */
+function markMuseNoCredit(on) {
+  mu.noCredit = !!on;
+  try {
+    if (on) localStorage.setItem(MU_CREDIT_STORE, String(Date.now()));
+    else localStorage.removeItem(MU_CREDIT_STORE);
+  } catch (e) {}
+  museStateRefresh();
+  try { setMuseStatus(mu.noCredit ? "credit" : "online"); } catch (e) {}
+}
 
 function setMuseState(kind, text) {
   const box = $k("#museState");
@@ -3135,6 +3157,10 @@ function setMuseState(kind, text) {
 }
 function museStateRefresh() {
   if (!mu.key) { setMuseState("", "미연결 — Meta `LLM_…` 또는 OpenRouter `sk-or-…` 키를 넣고 [저장하고 연결]을 눌러 주세요."); return; }
+  if (mu.noCredit) {
+    setMuseState("bad", "크레딧 부족 — OpenRouter 충전 필요 · 충전한 뒤 [연결 확인]이나 @뮤즈로 다시 불러 주세요(5인 자동 토론은 그동안 뮤즈만 빠지고 정상 동작)");
+    return;
+  }
   setMuseState("ok", "연결됨 · " + museChipLabel() + (mu.verifiedAt ? " · 확인 " + timeOf(mu.verifiedAt) : ""));
 }
 function setMuseStatus(st) {
@@ -3147,7 +3173,7 @@ function setMuseStatus(st) {
 function museErrorText(status, msg) {
   const m = String(msg || "");
   if (status === 401 || /invalid_api_key|invalid api key|no auth/i.test(m)) return "뮤즈 키가 올바르지 않아요. Meta 대시보드(LLM_…) 또는 OpenRouter(sk-or-…) 키를 다시 확인해 주세요.";
-  if (status === 402 || /insufficient|credit|quota/i.test(m)) return "이 키의 크레딧/한도가 부족해요. OpenRouter 크레딧이나 Meta 결제 상태를 확인해 주세요.";
+  if (status === 402 || /insufficient|credit|quota/i.test(m)) return "크레딧 부족 — OpenRouter 충전 필요.";
   if (status === 403) return "이 키로는 호출할 수 없어요. 키 권한을 확인해 주세요. (" + m + ")";
   if (status === 404) return "모델 이름을 찾을 수 없어요. 🔑 AI 연결에서 뮤즈 모델을 다시 골라 주세요. (" + m + ")";
   if (status === 429) return "뮤즈 무료/분당 한도를 넘었어요. 잠시 뒤 다시 불러 주세요.";
@@ -3168,7 +3194,9 @@ async function verifyMuseKey(key) {
     try { d = await r.json(); } catch (e) {}
     if (r.ok) {
       const ids = ((d && d.data) || []).map((x) => x && x.id).filter(Boolean);
-      return { ok: true, status: 200, ids, provider, msg: "" };
+      let rem = null;
+      try { const dd = (d && d.data) || {}; if (typeof dd.limit_remaining === "number") rem = dd.limit_remaining; } catch (e) {}
+      return { ok: true, status: 200, ids, provider, limitRemaining: rem, msg: "" };
     }
     return { ok: false, status: r.status, provider, msg: (d && d.error && d.error.message) || ("HTTP " + r.status) };
   } catch (e) {
@@ -3249,6 +3277,7 @@ async function callMuse() {
 async function askMuse(trigger, opts) {
   opts = opts || {};
   if (!mu.key) { openKeyModal(); toast("먼저 🔑 AI 연결에서 뮤즈 키를 넣어 주세요"); return; }
+  if (mu.noCredit) { toast("🟣 뮤즈 크레딧 부족 — OpenRouter 충전 뒤 다시 불러 주세요"); return; }
   if (!db) { toast("연결이 없어 답을 보낼 수 없어요"); return; }
   if (mu.busy) { if (!opts.debate) toast("뮤즈가 아직 답하는 중이에요"); return; }
   if (trigger && trigger.id && !opts.force &&
@@ -3258,6 +3287,7 @@ async function askMuse(trigger, opts) {
   setMuseStatus("working");
   try {
     const text = await callMuse();
+    if (mu.noCredit) markMuseNoCredit(false);   // 충전됐으면 상태를 바로 원래대로
     if (opts.debate && (opts.gen !== DEBATE.gen || !DEBATE.active || opts.token !== DEBATE.token)) return false;
     const payload = {
       who: "뮤즈", role: "ai", kind: MUSE_SEAT,
@@ -3268,11 +3298,21 @@ async function askMuse(trigger, opts) {
     await push(ref(db, `${ROOM}/messages`), payload);
     return true;
   } catch (err) {
-    toast(err && err.userMsg ? "🟣 " + err.userMsg : "뮤즈 호출에 실패했어요");
-    console.warn("[muse]", err && err.status ? err.status : "", err && err.message ? err.message : "");
+    if (err && err.status === 402) {
+      /* 카드가 402로 거절됐을 때만 결제 상태로 표시 — 상세 에러 토스트·콘솔 도배는 하지 않는다 */
+      if (!mu.noCredit) markMuseNoCredit(true);
+      if (!mu.creditToast) {
+        mu.creditToast = true;
+        toast("🟣 뮤즈: 크레딧 부족 — OpenRouter 충전 필요");
+      }
+      console.info("[muse] 402 · insufficient credits");
+    } else {
+      toast(err && err.userMsg ? "🟣 " + err.userMsg : "뮤즈 호출에 실패했어요");
+      console.warn("[muse]", err && err.status ? err.status : "", err && err.message ? err.message : "");
+    }
   } finally {
     mu.busy = false;
-    setMuseStatus("online");
+    setMuseStatus(mu.noCredit ? "credit" : "online");
   }
 }
 
@@ -3696,12 +3736,17 @@ $k("#museEye").addEventListener("click", () => {
 });
 $k("#museModel").addEventListener("change", () => {
   const v = $k("#museModel").value;
-  if (MUSE_MODELS.includes(v)) { mu.model = v; localStorage.setItem(MU_MODEL_STORE, v); renderKeyUI(); museStateRefresh(); }
+  if (MUSE_MODELS.includes(v)) {
+    mu.model = v; localStorage.setItem(MU_MODEL_STORE, v);
+    if (mu.noCredit) markMuseNoCredit(false);   // 모델을 바꾸면 다시 시도한다
+    renderKeyUI(); museStateRefresh();
+  }
 });
 $k("#museClear").addEventListener("click", () => {
   mu.key = "";
   mu.verifiedAt = 0;
   mu.provider = "";
+  markMuseNoCredit(false);
   localStorage.removeItem(MU_KEY_STORE);
   const inp = $k("#museInput"); if (inp) inp.value = "";
   renderKeyUI();
@@ -3716,8 +3761,10 @@ $k("#museCheck").addEventListener("click", async () => {
   setMuseState("", "확인 중…");
   const v = await verifyMuseKey(raw);
   if (v.ok) {
+    if (mu.noCredit) markMuseNoCredit(false);   // 충전 뒤 [연결 확인]으로 바로 복귀
     setMuseState("ok", "✅ 연결 확인됨 · " + (v.provider === "openrouter" ? "OpenRouter" : "Meta Model API") +
-      (v.ids && v.ids.length ? " · 모델 " + v.ids.filter((id) => /muse/i.test(id)).slice(0, 3).join(", ") : "") + " · " + timeOf(Date.now()));
+      (v.ids && v.ids.length ? " · 모델 " + v.ids.filter((id) => /muse/i.test(id)).slice(0, 3).join(", ") : "") +
+      (v.limitRemaining != null ? " · 남은 크레딧 $" + Number(v.limitRemaining).toFixed(2) : "") + " · " + timeOf(Date.now()));
     toast("뮤즈 키가 살아 있어요 ✓");
   } else {
     setMuseState("bad", museErrorText(v.status, v.msg));
@@ -3746,6 +3793,7 @@ $k("#museSave").addEventListener("click", async () => {
   mu.provider = museProvider(raw);
   mu.model = MUSE_MODELS.includes($k("#museModel").value) ? $k("#museModel").value : MUSE_MODELS[0];
   mu.verifiedAt = v.ok ? Date.now() : 0;
+  markMuseNoCredit(false);      // 충전했을 수 있으니 새로 저장하면 다시 시도한다
   localStorage.setItem(MU_KEY_STORE, raw);
   localStorage.setItem(MU_MODEL_STORE, mu.model);
   renderKeyUI();
@@ -3775,7 +3823,7 @@ renderKeyUI();
 debateLabel();
 if (ai.key) setGeminiStatus("online");
 if (gi.key) { setGroqStatus(GROQ_SEAT_A, "online"); setGroqStatus(GROQ_SEAT_B, "online"); }
-if (mu.key) setMuseStatus("online");
+if (mu.key) setMuseStatus(mu.noCredit ? "credit" : "online");
 if (pkReady()) setPickleStatus("online");
 renderSeats();
 renderMessages();
