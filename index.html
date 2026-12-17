@@ -66,6 +66,7 @@
     display:flex;flex-direction:column;gap:4px;color:var(--ink);
   }
   .asset.on{border-color:#3f3a70;box-shadow:0 0 0 1px rgba(169,140,255,.25) inset,0 6px 16px rgba(0,0,0,.3)}
+  .asset.wide{grid-column:1/-1}
   .a-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
   .a-lab{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:-.1px}
   .a-tag{font-size:9px;font-weight:700;color:var(--mut);background:rgba(255,255,255,.05);border-radius:999px;padding:2px 6px;white-space:nowrap}
@@ -265,7 +266,6 @@
     <button class="tab" data-f="kr">☀️ 국장 <b id="cnt-kr"></b></button>
     <button class="tab" data-f="us">🌙 미장 <b id="cnt-us"></b></button>
     <button class="tab" data-f="coin">🪙 코인 <b id="cnt-coin"></b></button>
-    <button class="tab" data-f="real">💼 실보유 <b id="cnt-real"></b></button>
   </nav>
 
   <div class="strip">
@@ -300,7 +300,7 @@
   <section class="arch" id="arch"></section>
 
   <p class="foot">
-    <b>가상매매</b>는 모의 계좌라 실제 주문이 없고 수수료·세금도 계산하지 않습니다(원장: <b>work/harmonic-trading</b>·<b>work/wyckoff_us</b>). <b>실보유</b>는 직접 보유 중인 종목으로 수량·계좌 정보는 넣지 않았습니다.<br/>
+    <b>가상매매</b>는 모의 계좌라 실제 주문이 없고 수수료·세금도 계산하지 않습니다(원장: <b>work/harmonic-trading</b>·<b>work/wyckoff_us</b>.<br/>
     시세는 네이버금융·업비트에서 15초마다 자동 갱신하며, 최종 판단은 직접 확인하세요.
   </p>
 </div>
@@ -465,24 +465,11 @@
 
     /* ══════════════════════════════════════════════════════════════════════
        햇살 오피스 · 사이클 대시보드 — 2026-12-17 전면 개편
-       · 화면은 주식(국장·미장)·코인·실보유만. 쿠팡체험단·상설문·월세 카드 제거.
+       · 화면은 가상매매(국장·미장·업비트 코인)만. 쿠팡체험단·상설문·월세·실보유 카드 제거.
        · 아래 DATA 블록(PTRADE_KR · PTRADE_US · RECAP_COINS · COIN_SCAN 등)은
          기존 06:15 · 09:00 · 15:00 · 15:30 · 16:00 루틴이 그대로 갱신하는 자리다.
          블록만 바뀌면 사이클 카드가 자동으로 다시 그려진다.
        ══════════════════════════════════════════════════════════════════════ */
-
-    /* REAL_HOLD-START · 실보유 (실제 계좌) — 평단·손절 기준만. 수량·계좌·이름은 넣지 않는다.
-       · 사용자 진술 평단 220,000원(11-21) · 12/16 종가 147,700원으로 2단계 손절선 이탈.
-       · 실제 매도 여부는 확인되지 않아 '보유중'으로 두고 비고에 사실만 남긴다. */
-    const REAL_HOLD = [
-      {
-        name: "NAVER", code: "035420", market: "KOSPI", entry: 220000,
-        stop: 151700, stop2: 144900, t1: 173100,
-        found: "", opened: "",
-        note: "11-21 평단 220,000원 확인 · 12/16 종가 147,700원(-5.26%)으로 2단계 손절선 151,700 종가 이탈 · 12/16 15:33 5인 토론은 전량 손절 우세 · 남은 마지노선 144,900원(52주 저) · 실제 매도 여부 미확인"
-      }
-    ];
-    /* REAL_HOLD-END */
 
     /* ── 실시간 시세 대상 ── */
     const WATCH = [
@@ -495,7 +482,6 @@
       WATCH.map(function (w) { return w.code; })
         .concat((KR_TRADE.pending || []).map(function (o) { return o.code; }))
         .concat((KR_TRADE.positions || []).map(function (p) { return p.code; }))
-        .concat(REAL_HOLD.map(function (h) { return h.code; }))
         .concat(RECAP_STOCKS.filter(function (s) { return !s.closed; }).map(function (s) { return s.code; }))
     );
     const COIN_MARKETS = uniq(
@@ -946,28 +932,6 @@
         c.key = "coin|" + c.code + "|watch";
         CYCLES.push(c);
       });
-
-      /* ── ⑨ 실보유 ── */
-      REAL_HOLD.forEach(function (h) {
-        const c = cycBase({
-          mk: "real", grp: "real", strat: "실보유", name: h.name, code: h.code, sub: h.market,
-          status: "보유중", statusCls: "bd-hold", statusIco: "●", cycleTxt: "실제 계좌",
-          found: h.found || "", foundSub: "직접 매수",
-          buyD: h.opened || "", buySub: "평단 " + fmtWon(h.entry),
-          sellD: "", sellSub: "손절 " + fmtWon(h.stop) + " · 최종 " + fmtWon(h.stop2),
-          sumL: "평단", sumLv: fmtWon(h.entry), sumR: "현재", sumRv: "—",
-          priceKind: "won", curCode: h.code, entry: h.entry, qty: null,
-          stop: h.stop, t1: h.t1, mode: "real", note: h.note || "",
-          xBadges: ["수량 미기록"]
-        });
-        c.flow = [
-          { tone: "blue", cls: "bd-hold", badge: "발견", title: "기존 보유 종목", sub: "진입 시점 미기록 · 평단 " + fmtWon(h.entry), price: fmtWon(h.entry), qty: "" },
-          { tone: "gold", cls: "bd-wait", badge: "관리", title: "손절 2단계", sub: "1단계 " + fmtWon(h.stop) + " 절반 축소 · 2단계 " + fmtWon(h.stop2) + " 전량 (종가 기준)", price: fmtWon(h.stop2), qty: "" },
-          { tone: "green", cls: "bd-sell", badge: "목표", title: "1차 목표", sub: "173,100원 회복 시 173,100~178,500 구간", price: fmtWon(h.t1), qty: "" }
-        ];
-        c.key = "real|" + c.code;
-        CYCLES.push(c);
-      });
     }
 
     /* ── 현재가 ── */
@@ -1121,8 +1085,7 @@
     const GRPS = [
       { k: "kr", title: "☀️ 국장 · 블로그 일봉", sub: function () { return ""; } },
       { k: "us", title: "🌙 미장 · 나스닥100", sub: function () { return ""; } },
-      { k: "coin", title: "🪙 코인 · 업비트", sub: function () { return ""; } },
-      { k: "real", title: "💼 실보유", sub: function () { return ""; } }
+      { k: "coin", title: "🪙 코인 · 업비트", sub: function () { return ""; } }
     ];
 
     function grpSub(k) {
@@ -1138,10 +1101,6 @@
         const watchN = (COIN_SCAN.watch || []).filter(function (w) { return !RECAP_COINS.some(function (v) { return v.market === w.market && !v.closed; }); }).length;
         return '신규 제시 <b>' + (COIN_SCAN.newCount || 0) + '건</b> · 진행 ' + openCoins().length + ' · 관찰 ' + watchN + '<br/>' + (COIN_SCAN.date || "") + ' 09:00 스캔 · 종료 ' + RECAP_COINS.filter(function (v) { return v.closed; }).length;
       }
-      const h = REAL_HOLD[0];
-      const cur = h && PX[h.code] ? PX[h.code].price : null;
-      const p = (cur && h) ? (cur - h.entry) / h.entry * 100 : null;
-      return '평단 <b>' + fmtWon(h ? h.entry : null) + '</b><br/>현재 ' + fmtWon(cur) + ' <span class="' + toneCls(p) + '">' + pctOr(p) + '</span>';
     }
 
     function regimeHtml() {
@@ -1170,7 +1129,7 @@
     }
 
     function countTabs() {
-      const n = { all: CYCLES.length, kr: 0, us: 0, coin: 0, real: 0 };
+      const n = { all: CYCLES.length, kr: 0, us: 0, coin: 0 };
       CYCLES.forEach(function (c) { n[c.grp] = (n[c.grp] || 0) + 1; });
       Object.keys(n).forEach(function (k) { setTxt("cnt-" + k, String(n[k])); });
     }
@@ -1205,12 +1164,9 @@
         '<button class="asset' + (FILTER === "us" ? " on" : "") + '" data-f="us">' +
         '<div class="a-top"><span class="a-lab">🌙 미장</span><span class="a-tag">나스닥100</span></div>' +
         '<div class="a-val" id="av-us">—</div><div class="a-sub" id="as-us">—</div></button>' +
-        '<button class="asset' + (FILTER === "coin" ? " on" : "") + '" data-f="coin">' +
+        '<button class="asset wide' + (FILTER === "coin" ? " on" : "") + '" data-f="coin">' +
         '<div class="a-top"><span class="a-lab">🪙 코인</span><span class="a-tag">업비트</span></div>' +
-        '<div class="a-val" id="av-coin">—</div><div class="a-sub" id="as-coin">—</div></button>' +
-        '<button class="asset' + (FILTER === "real" ? " on" : "") + '" data-f="real">' +
-        '<div class="a-top"><span class="a-lab">💼 실보유</span><span class="a-tag">NAVER</span></div>' +
-        '<div class="a-val" id="av-real">—</div><div class="a-sub" id="as-real">—</div></button>';
+        '<div class="a-val" id="av-coin">—</div><div class="a-sub" id="as-coin">—</div></button>';
       paintAssets();
     }
 
@@ -1232,12 +1188,6 @@
         setTxt("av-coin", "진행 0");
         setTxt("as-coin", "신규 " + (COIN_SCAN.newCount || 0) + " · 관찰 " + (COIN_SCAN.watch || []).length);
       }
-
-      const h = REAL_HOLD[0];
-      const hcur = h && PX[h.code] ? PX[h.code].price : null;
-      const hp = (h && hcur) ? (hcur - h.entry) / h.entry * 100 : null;
-      setTxt("av-real", pctOr(hp) + " " + (h ? h.name : ""));
-      setTxt("as-real", h ? ("평단 " + fmtWon(h.entry) + " → " + fmtWon(hcur)) : "—");
     }
 
     function renderArchive() {
@@ -1289,7 +1239,7 @@
         if (cp) { cp.textContent = curPctText(c, cur); cp.className = toneCls(pctOfEntry(c, cur)); }
       });
       setTimeLabel("tTime");
-      ["kr", "us", "coin", "real"].forEach(function (k) { setHtml("gsub-" + k, grpSub(k)); });
+      ["kr", "us", "coin"].forEach(function (k) { setHtml("gsub-" + k, grpSub(k)); });
       const lp = document.getElementById("livePill");
       const lt = document.getElementById("liveTxt");
       if (lt) lt.textContent = LIVE.stamp ? (LIVE.live ? "LIVE " + kstTime(LIVE.stamp) : "지연 " + kstTime(LIVE.stamp)) : "LIVE";
