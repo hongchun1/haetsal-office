@@ -324,12 +324,6 @@
 </div>
 
 <script>
-    /* TEMP-ERRPROBE — 검수용 오류 수집기(배포 검증 후 제거) */
-    window.__errs = [];
-    window.addEventListener('error', function (e) { window.__errs.push('error: ' + (e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || 0)); });
-    window.addEventListener('unhandledrejection', function (e) { window.__errs.push('reject: ' + ((e.reason && (e.reason.message || e.reason)) || '')); });
-    (function () { var ce = console.error; console.error = function () { window.__errs.push('console.error: ' + Array.prototype.join.call(arguments, ' ')); return ce.apply(console, arguments); }; })();
-
     /* RECAP_STOCKS-START · 복기 주식 (진행 중 = 실시간 / 복기 종료 = 고정 마감)
        · 진행 중(대기): entry=매수가(진입가), picked=제시일, due=복기 예정일 → 실시간 시세로 수익률 계산
        · 복기 종료: closed:true + final(마감 수익률 %)로 고정. 실시간 시세를 쓰지 않으므로 값이 변하지 않음.
