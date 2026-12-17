@@ -106,6 +106,34 @@
   .tk-diff{font-size:9.5px;font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--mut)}
 
+
+  /* ── AI 6인 자율매매 (100만 원) ── */
+  .asset.ai6{grid-column:1/-1;background:linear-gradient(115deg,#1b1f36 0%,#191d2e 55%,#171a2a 100%);border-color:#33355c}
+  .asset.ai6 .a-lab{color:#c9c3ff}
+  .asset.ai6 .a-tag{background:rgba(169,140,255,.16);color:#c0b6ff}
+  .asset.ai6 .a-val{font-size:17px}
+  .wbar{display:flex;height:6px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.07);margin-top:7px}
+  .wbar i{display:block;height:100%}
+  .wbar .w1{background:linear-gradient(90deg,#f0a45c,#e0763c)}
+  .wbar .w2{background:linear-gradient(90deg,#86acec,#5d7fd8)}
+  .wlab{display:flex;justify-content:space-between;font-size:9px;font-weight:800;color:var(--mut2);margin-top:4px}
+  .wlab b{color:var(--ink2)}
+  .mtg{background:linear-gradient(180deg,#191c2d 0%,#151827 100%);border:1px solid #2c2f4c;border-radius:18px;padding:12px 12px 10px;margin-bottom:11px}
+  .mtg-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .mtg-h b{font-size:11.5px;font-weight:800;color:#d6d0ff;letter-spacing:-.2px}
+  .mtg-h span{font-size:9px;font-weight:800;color:var(--mut2);white-space:nowrap}
+  .mtg-row{display:flex;gap:6px;align-items:flex-start;padding:5px 0;border-top:1px solid rgba(255,255,255,.05)}
+  .mtg-row:first-of-type{border-top:none}
+  .mtg-seat{flex:0 0 46px;font-size:9.5px;font-weight:800;color:#a9b0c9;line-height:1.5}
+  .mtg-v{flex:0 0 32px;font-size:8.5px;font-weight:800;border-radius:5px;text-align:center;padding:1px 0;line-height:1.6}
+  .mtg-v.BUY{background:rgba(242,92,105,.16);color:#f2808a}
+  .mtg-v.HOLD{background:rgba(216,169,63,.16);color:#e0b661}
+  .mtg-v.PASS{background:rgba(120,130,160,.18);color:#98a0bc}
+  .mtg-v.ERR{background:rgba(120,130,160,.12);color:#7d849e}
+  .mtg-s{flex:1;min-width:0;font-size:9.5px;font-weight:600;line-height:1.45;color:var(--ink2);word-break:keep-all}
+  .mtg-cons{margin-top:8px;padding:8px 10px;border-radius:11px;background:linear-gradient(100deg,rgba(169,140,255,.13),rgba(127,168,232,.08));border:1px solid rgba(169,140,255,.24);font-size:10px;font-weight:700;color:#ded8ff;line-height:1.5;word-break:keep-all}
+  .mtg-cons.hold{background:linear-gradient(100deg,rgba(216,169,63,.12),rgba(127,168,232,.06));border-color:rgba(216,169,63,.24);color:#ecd7a6}
+
   /* ── 그룹 헤더 ── */
   .grp{margin-bottom:18px}
   .grp-h{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:0 2px 8px}
@@ -255,6 +283,7 @@
     <button class="tab on" data-f="all">전체 <b id="cnt-all"></b></button>
     <button class="tab" data-f="kr">☀️ 국장 <b id="cnt-kr"></b></button>
     <button class="tab" data-f="us">🌙 미장 <b id="cnt-us"></b></button>
+    <button class="tab" data-f="ai6">🤖 AI 6인 <b id="cnt-ai6"></b></button>
   </nav>
 
   <div class="strip">
@@ -289,7 +318,7 @@
   <section class="arch" id="arch"></section>
 
   <p class="foot">
-    <b>가상매매</b>는 모의 계좌라 실제 주문이 없고 수수료·세금도 계산하지 않습니다(원장: <b>work/harmonic-trading</b>·<b>work/wyckoff_us</b>.<br/>
+    <b>가상매매</b>는 모의 계좌라 실제 주문이 없고 수수료·세금도 계산하지 않습니다(원장: <b>work/harmonic-trading</b>·<b>work/wyckoff_us</b>·<b>work/ai6-trading</b>.<br/>
     시세는 네이버금융에서 15초마다 자동 갱신하며, 최종 판단은 직접 확인하세요.
   </p>
 </div>
@@ -422,6 +451,98 @@
     };
     /* PTRADE_US-END */
 
+    /* PTRADE_AI6-START · 🤖 AI 6인 자율매매 (증거금 100만 원 / 원본: work/ai6-trading/state/portfolio.json)
+       · 5인(AI) 회의 + 피클 종합이 지정가·수량·손절·익절·전략비중을 정한다. 실제 주문 없음.
+       · 회의·점검·정산 루틴이 이 블록만 고치면 요약 타일·회의록·사이클 카드가 같이 바뀐다. */
+    const AI6_TRADE = {
+ "asof": "2026-12-17 19:00",
+ "capital": 1000000,
+ "cash": 1000000,
+ "total_equity": 1000000,
+ "return_pct": 0.0,
+ "weights": {
+  "scalp": 35,
+  "daily": 65
+ },
+ "positions": [],
+ "pending": [
+  {
+   "code": "009540",
+   "name": "HD한국조선해양",
+   "market": "KOSPI",
+   "mode": "일봉",
+   "entry": 244500,
+   "qty": 1,
+   "amount": 244500,
+   "stop": 232500,
+   "tp1": 266000,
+   "tp2": 314000,
+   "rr": 1.79,
+   "atr": 12089,
+   "risk": 12000,
+   "pattern": "Phase C→D (Spring/테스트) · 매집(Accumulation)",
+   "found": "2026-12-17",
+   "created": "2026-12-17 19:00",
+   "expires": "2026-12-24",
+   "note": "6인 회의 BUY · 찬성 제미나이, 오픈120, 뮤즈 · 크릭 264,940 · 지지 242,175"
+  }
+ ],
+ "closed": [],
+ "meetings": [
+  {
+   "at": "2026-12-17 19:00",
+   "decision": "BUY",
+   "code": "009540",
+   "name": "HD한국조선해양",
+   "mode": "일봉",
+   "consensus": "HD한국조선해양(009540) 일봉 1주 244,500원 지정가 · 손절 232,500 · 1차 266,000 · 2차 314,000 — 3/5 찬성(제미나이, 오픈120, 뮤즈)",
+   "weights": {
+    "scalp": 35,
+    "daily": 65
+   },
+   "cost": 0.00868,
+   "seats": [
+    {
+     "label": "제미나이",
+     "verdict": "BUY",
+     "pick": "009540",
+     "summary": "HD한국조선해양, 20일 시장 대비 우위와 탄탄한 스프링 테스트 구조",
+     "confidence": 75.0
+    },
+    {
+     "label": "오픈120",
+     "verdict": "BUY",
+     "pick": "009540",
+     "summary": "RR 2.33, 점수 69·45, 위험 제한 내",
+     "confidence": 72.0
+    },
+    {
+     "label": "오픈20",
+     "verdict": "BUY",
+     "pick": "003490",
+     "summary": "대한항공이 손절 범위 내에서 수량이 충분히 확보돼 리스크가 낮아 매수 적합.",
+     "confidence": 80.0
+    },
+    {
+     "label": "뮤즈",
+     "verdict": "BUY",
+     "pick": "009540",
+     "summary": "일봉69점 HD한국조선해양, MA20 지지 눌림목 지정가 진입",
+     "confidence": 65.0
+    },
+    {
+     "label": "클로드",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "Spring 이후 Test 단계 진입 시점이지만 추격 위험과 거래량 약세로 진입 보류.",
+     "confidence": 35.0
+    }
+   ]
+  }
+ ]
+};
+    /* PTRADE_AI6-END */
+
     /* ══════════════════════════════════════════════════════════════════════
        햇살 오피스 · 사이클 대시보드 — 2026-12-17 전면 개편
        · 화면은 가상매매(국장·미장)만. 쿠팡체험단·상설문·월세·실보유·코인 카드 제거.
@@ -441,6 +562,8 @@
       WATCH.map(function (w) { return w.code; })
         .concat((KR_TRADE.pending || []).map(function (o) { return o.code; }))
         .concat((KR_TRADE.positions || []).map(function (p) { return p.code; }))
+        .concat((AI6_TRADE.pending || []).map(function (o) { return o.code; }))
+        .concat((AI6_TRADE.positions || []).map(function (p) { return p.code; }))
         .concat(RECAP_STOCKS.filter(function (s) { return !s.closed; }).map(function (s) { return s.code; }))
     );
     const STOCK_API = "https://polling.finance.naver.com/api/realtime/domestic/stock/" + STOCK_CODES.join(",");
@@ -655,6 +778,80 @@
 
     function buildCycles() {
       CYCLES.length = 0;
+
+      /* ── ⓪ AI 6인 · 지정가 대기 ── */
+      (AI6_TRADE.pending || []).forEach(function (o) {
+        const c = cycBase({
+          mk: "ai6", grp: "ai6", strat: (o.mode || "일봉") + " · 6인", name: o.name, code: o.code, sub: o.market || "KOSPI",
+          status: "대기중", statusCls: "bd-wait", statusIco: "⏳", cycleTxt: "6인 회의 → 진입 대기",
+          found: o.found || "", foundSub: "5인 회의 + 피클 종합",
+          buyD: o.created ? String(o.created).slice(5, 10) : "", buySub: fmtWon(o.entry) + " × " + o.qty + "주",
+          sellD: o.expires ? "~" + o.expires : "", sellSub: "목표 " + commaWon(o.tp1) + " · 손절 " + commaWon(o.stop),
+          sumL: "주문", sumLv: fmtWon(o.amount), sumR: "회수", sumRv: "—",
+          priceKind: "won", curCode: o.code, entry: o.entry, qty: o.qty,
+          stop: o.stop, t1: o.tp1, t2: o.tp2, orderAmount: o.amount, mode: "wait",
+          pattern: o.pattern || "", note: o.note || "",
+          xBadges: ["6인 회의", (o.mode || "일봉")].concat(o.rr ? ["RR " + Number(o.rr).toFixed(2)] : [])
+        });
+        c.flow = [
+          { tone: "purple", cls: "bd-hold", badge: "회의", title: "5인 분업 회의 → 피클 종합 BUY",
+            sub: (o.created ? o.created + " · " : "") + "제미나이·오픈120·오픈20·뮤즈·클로드 의견 종합",
+            price: fmtWon(o.entry), qty: o.qty + "주" },
+          { tone: "gold", cls: "bd-wait", badge: "대기", title: "지정가 주문 접수 (미체결)",
+            sub: "시가가 지정가보다 낮으면 시가 체결 · 저가가 지정가 이하로 눌리면 체결 · 복기일까지 유효",
+            price: fmtWon(o.amount), qty: o.qty + "주" },
+          { tone: "red", cls: "bd-wait", badge: "계획", title: "손절 · 목표 설정",
+            sub: "손절 " + fmtWon(o.stop) + " (" + pctOr((o.stop - o.entry) / o.entry * 100) + " · 1회 손실 " + fmtWon(o.risk) + ") · 1차 " + fmtWon(o.tp1) + " · 2차 " + fmtWon(o.tp2),
+            price: fmtWon(o.tp1), qty: "1차 전량" },
+          { tone: "gray", cls: "bd-x", badge: "구조", title: o.pattern || "와이코프 구조",
+            sub: (o.expires ? "복기 " + o.expires : "") + (o.atr ? " · ATR14 " + fmtWon(o.atr) : "") + (o.rr ? " · RR " + Number(o.rr).toFixed(2) : ""),
+            price: "", qty: "" }
+        ];
+        c.key = "ai6|" + c.code + "|wait";
+        CYCLES.push(c);
+      });
+
+      /* ── ⓪ AI 6인 · 보유 ── */
+      (AI6_TRADE.positions || []).forEach(function (p) {
+        const c = cycBase({
+          mk: "ai6", grp: "ai6", strat: (p.mode || "일봉") + " · 6인", name: p.name, code: p.code, sub: p.market || "KOSPI",
+          status: "보유중", statusCls: "bd-hold", statusIco: "●", cycleTxt: "6인 사이클",
+          found: p.opened || "", foundSub: "5인 회의 + 피클 종합",
+          buyD: p.opened || "", buySub: fmtWon(p.entry) + " × " + p.qty + "주",
+          sellSub: "목표 " + commaWon(p.tp1) + " · 손절 " + commaWon(p.stop),
+          sumL: "투자", sumLv: fmtWon(p.entry * p.qty), sumR: "평가", sumRv: fmtWon(p.last * p.qty),
+          priceKind: "won", curCode: p.code, entry: p.entry, qty: p.qty, last: p.last,
+          stop: p.stop, t1: p.tp1, t2: p.tp2, mode: "hold", pattern: p.pattern || "",
+          xBadges: ["6인 회의", (p.mode || "일봉")]
+        });
+        c.flow = [
+          { tone: "purple", cls: "bd-hold", badge: "회의", title: "6인 회의 BUY 판정", sub: (p.opened || "") + " · 지정가 체결", price: fmtWon(p.entry), qty: p.qty + "주" },
+          { tone: "red", cls: "bd-wait", badge: "매수", title: "체결 · 보유 중", sub: "평단 " + fmtWon(p.entry) + " · 현재 " + fmtWon(p.last), price: fmtWon(p.entry * p.qty), qty: p.qty + "주" },
+          { tone: "green", cls: "bd-sell", badge: "매도", title: "목표 · 손절 대기", sub: "1차 " + fmtWon(p.tp1) + " (" + pctOr((p.tp1 - p.entry) / p.entry * 100) + ") · 손절 " + fmtWon(p.stop) + " (" + pctOr((p.stop - p.entry) / p.entry * 100) + ")", price: fmtWon(p.tp1), qty: "1차 전량" }
+        ];
+        c.key = "ai6|" + c.code + "|hold";
+        CYCLES.push(c);
+      });
+
+      /* ── ⓪ AI 6인 · 청산 ── */
+      (AI6_TRADE.closed || []).forEach(function (x) {
+        const c = cycBase({
+          mk: "ai6", grp: "ai6", strat: (x.mode || "일봉") + " · 6인", name: x.name, code: x.code, sub: "KOSPI",
+          status: "매도완료", statusCls: "bd-sell", statusIco: "✓", cycleTxt: "사이클 완료",
+          found: x.opened || "", foundSub: "5인 회의 + 피클 종합",
+          buyD: x.opened || "", buySub: fmtWon(x.entry) + " × " + x.qty + "주",
+          sellD: x.closedAt || "", sellSub: fmtWon(x.exit) + " × " + x.qty + "주",
+          sumL: "투자", sumLv: fmtWon(x.entry * x.qty), sumR: "회수", sumRv: fmtWon(x.exit * x.qty),
+          priceKind: "won", curFixed: x.exit, curLabel: "청산가", entry: x.entry, qty: x.qty,
+          mode: "closed", closed: true, pnl: x.pnl, pnlPct: x.pnlPct, note: x.reason || ""
+        });
+        c.flow = [
+          { tone: "red", cls: "bd-wait", badge: "매수", title: "체결", sub: (x.opened || "") + " · " + fmtWon(x.entry), price: fmtWon(x.entry * x.qty), qty: x.qty + "주" },
+          { tone: "green", cls: "bd-sell", badge: "매도", title: esc(x.reason || "청산"), sub: (x.closedAt || "") + " · " + fmtWon(x.exit), price: signedWon(x.pnl), qty: pctOr(x.pnlPct) }
+        ];
+        c.key = "ai6|" + c.code + "|closed|" + (x.closedAt || "");
+        CYCLES.push(c);
+      });
 
       /* ── ① 국장 · 지정가 대기(미체결) ── */
       (KR_TRADE.pending || []).forEach(function (o) {
@@ -914,11 +1111,19 @@
     }
 
     const GRPS = [
+      { k: "ai6", title: "🤖 AI 6인 자율매매 · 100만", sub: function () { return ""; } },
       { k: "kr", title: "☀️ 국장 · 블로그 일봉", sub: function () { return ""; } },
       { k: "us", title: "🌙 미장 · 나스닥100", sub: function () { return ""; } }
     ];
 
     function grpSub(k) {
+      if (k === "ai6") {
+        const s = tradeStats(AI6_TRADE);
+        const w = AI6_TRADE.weights || { scalp: 50, daily: 50 };
+        return '총자본 <b>' + fmtWon(AI6_TRADE.total_equity || s.total) + '</b> <span class="' + toneCls(AI6_TRADE.return_pct) + '">' + pctOr(AI6_TRADE.return_pct) + '</span><br/>현금 ' + fmtWon(AI6_TRADE.cash) + ' · 보유 ' + (AI6_TRADE.positions || []).length + ' · 대기 ' + (AI6_TRADE.pending || []).length +
+          '<div class="wbar" style="width:118px;margin-left:auto;margin-top:5px"><i class="w1" style="width:' + Number(w.scalp) + '%"></i><i class="w2" style="width:' + Number(w.daily) + '%"></i></div>' +
+          '<div class="wlab" style="width:118px;margin-left:auto"><span>단타 <b>' + Number(w.scalp) + '%</b></span><span>일봉 <b>' + Number(w.daily) + '%</b></span></div>';
+      }
       if (k === "kr") {
         const s = tradeStats(KR_TRADE);
         return '총자본 <b>' + fmtWon(s.total) + '</b> <span class="' + toneCls(s.totalPct) + '">' + pctOr(s.totalPct) + '</span><br/>현금 ' + fmtWon(KR_TRADE.cash) + ' · 대기 ' + (KR_TRADE.pending || []).length + ' · 보유 ' + (KR_TRADE.positions || []).length;
@@ -927,6 +1132,29 @@
         const s = tradeStats(US_TRADE);
         return '총자산 <b>' + fmtUsd(s.total) + '</b> <span class="' + toneCls(s.totalPct) + '">' + pctOr(s.totalPct) + '</span><br/>현금 ' + fmtUsd(US_TRADE.cash) + ' · 보유 ' + (US_TRADE.positions || []).length + ' · 청산 ' + (US_TRADE.closed || []).length;
       }
+    }
+
+    function ai6MeetingHtml() {
+      const ms = AI6_TRADE.meetings || [];
+      if (!ms.length) {
+        return '<div class="mtg"><div class="mtg-h"><b>🤖 최근 6인 회의록</b><span>아직 회의 없음</span></div>' +
+          '<div class="mtg-s">team_meeting.py 를 실행하면 5인 의견과 최종 합의가 여기에 남습니다.</div></div>';
+      }
+      const m = ms[ms.length - 1];
+      const rows = (m.seats || []).map(function (s) {
+        const v = String(s.verdict || "—").toUpperCase();
+        const cls = (v === "BUY" || v === "HOLD" || v === "PASS") ? v : "ERR";
+        return '<div class="mtg-row"><span class="mtg-seat">' + esc(s.label) + '</span>' +
+          '<span class="mtg-v ' + cls + '">' + esc(v) + '</span>' +
+          '<span class="mtg-s">' + esc(s.summary || "—") + '</span></div>';
+      }).join("");
+      const w = m.weights || AI6_TRADE.weights || {};
+      return '<div class="mtg"><div class="mtg-h"><b>🤖 최근 6인 회의록</b>' +
+        '<span>' + esc(shortDate(String(m.at || "").slice(0, 10))) + ' ' + esc(String(m.at || "").slice(11, 16)) + ' · ' +
+        (m.cost ? '$' + Number(m.cost).toFixed(4) : '') + '</span></div>' +
+        rows +
+        '<div class="mtg-cons' + (m.decision === "BUY" ? '' : ' hold') + '"><b>' + esc(m.decision || "HOLD") + '</b> · ' + esc(m.consensus || "") + '</div>' +
+        '<div class="wlab" style="margin-top:6px"><span>전략 비중 — 단타 <b>' + Number(w.scalp || 0) + '%</b></span><span>일봉 <b>' + Number(w.daily || 0) + '%</b></span></div></div>';
     }
 
     function renderFeed() {
@@ -938,6 +1166,7 @@
         const idx = [];
         CYCLES.forEach(function (c, i) { if (c.grp === g.k) idx.push(i); });
         html += '<section class="grp" id="grp-' + g.k + '"><div class="grp-h"><h2>' + g.title + '</h2><div class="g-sub" id="gsub-' + g.k + '">' + grpSub(g.k) + '</div></div>';
+        if (g.k === "ai6") html += ai6MeetingHtml();
         if (!idx.length) html += '<div class="empty">표시할 사이클이 없습니다</div>';
         idx.forEach(function (i) { html += cardHtml(CYCLES[i], i); });
         html += '</section>';
@@ -948,7 +1177,7 @@
     }
 
     function countTabs() {
-      const n = { all: CYCLES.length, kr: 0, us: 0 };
+      const n = { all: CYCLES.length, kr: 0, us: 0, ai6: 0 };
       CYCLES.forEach(function (c) { n[c.grp] = (n[c.grp] || 0) + 1; });
       Object.keys(n).forEach(function (k) { setTxt("cnt-" + k, String(n[k])); });
     }
@@ -977,6 +1206,11 @@
       const el = document.getElementById("assets");
       if (!el) return;
       el.innerHTML =
+        '<button class="asset ai6' + (FILTER === "ai6" ? " on" : "") + '" data-f="ai6">' +
+        '<div class="a-top"><span class="a-lab">🤖 AI 6인 자율매매</span><span class="a-tag">증거금 100만 · 5인 회의</span></div>' +
+        '<div class="a-val" id="av-ai6">—</div><div class="a-sub" id="as-ai6">—</div>' +
+        '<div class="wbar"><i class="w1" id="wb-ai6-s" style="width:50%"></i><i class="w2" id="wb-ai6-d" style="width:50%"></i></div>' +
+        '<div class="wlab"><span>단타 <b id="wl-ai6-s">50%</b></span><span>일봉 <b id="wl-ai6-d">50%</b></span></div></button>' +
         '<button class="asset' + (FILTER === "kr" ? " on" : "") + '" data-f="kr">' +
         '<div class="a-top"><span class="a-lab">☀️ 국장</span><span class="a-tag">블로그 일봉</span></div>' +
         '<div class="a-val" id="av-kr">—</div><div class="a-sub" id="as-kr">—</div></button>' +
@@ -988,6 +1222,15 @@
 
     function paintAssets() {
       const k = tradeStats(KR_TRADE), u = tradeStats(US_TRADE);
+      const a6 = AI6_TRADE;
+      const w = a6.weights || { scalp: 50, daily: 50 };
+      setTxt("av-ai6", fmtWon(a6.total_equity || 1000000) + " " + pctOr(a6.return_pct));
+      setTxt("as-ai6", "현금 " + fmtWon(a6.cash) + " · 보유 " + (a6.positions || []).length + " · 대기 " + (a6.pending || []).length + " · 회의 " + ((a6.meetings || []).length) + "회");
+      const bs = document.getElementById("wb-ai6-s"), bd = document.getElementById("wb-ai6-d");
+      if (bs) bs.style.width = Number(w.scalp) + "%";
+      if (bd) bd.style.width = Number(w.daily) + "%";
+      setTxt("wl-ai6-s", Number(w.scalp) + "%");
+      setTxt("wl-ai6-d", Number(w.daily) + "%");
       setTxt("av-kr", fmtWon(k.total) + " " + pctOr(k.totalPct));
       setTxt("as-kr", "현금 " + fmtWon(KR_TRADE.cash) + " · 대기 " + (KR_TRADE.pending || []).length + " · 보유 " + (KR_TRADE.positions || []).length);
       setTxt("av-us", fmtUsd(u.total) + " " + pctOr(u.totalPct));
@@ -1043,7 +1286,7 @@
         if (cp) { cp.textContent = curPctText(c, cur); cp.className = toneCls(pctOfEntry(c, cur)); }
       });
       setTimeLabel("tTime");
-      ["kr", "us"].forEach(function (k) { setHtml("gsub-" + k, grpSub(k)); });
+      ["ai6", "kr", "us"].forEach(function (k) { setHtml("gsub-" + k, grpSub(k)); });
       const lp = document.getElementById("livePill");
       const lt = document.getElementById("liveTxt");
       if (lt) lt.textContent = LIVE.stamp ? (LIVE.live ? "LIVE " + kstTime(LIVE.stamp) : "지연 " + kstTime(LIVE.stamp)) : "LIVE";
