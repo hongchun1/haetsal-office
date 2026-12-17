@@ -3,8 +3,19 @@
 개인용 대시보드 (모바일 화면 기준).
 
 - `index.html` — 대시보드 본문 (스타일·스크립트 모두 이 파일 하나에 들어 있음). 2026-12-17 사이클 카드 UI로 전면 개편 — 다크 트레이딩 테마, 종목별 `발견 → 매수 → 매도` 타임라인 + 접이식 `사이클 상세 흐름`. 쿠팡체험단·공공 설문·상도역 월세 카드는 화면에서 제거(루틴은 계속 가동). 2026-12-17 사용자 지시("코인 없애자 코인 하지말자")로 업비트 코인 타일·탭·카드와 `RECAP_COINS`/`COIN_SCAN` 데이터 블록을 전부 제거 — 화면은 국장·미장 2종만 남았다.
-- 데이터 블록(루틴이 갱신하는 자리): `PTRADE_KR`(국장 블로그 일봉) · `PTRADE_US`(나스닥100) · `RECAP_STOCKS`·`TODAY_SCAN`(구 종가베팅 아카이브, 접힌 영역).
+- 데이터 블록(루틴이 갱신하는 자리): `PTRADE_AI6`(🤖 AI 6인 자율매매 100만 원) · `PTRADE_KR`(국장 블로그 일봉) · `PTRADE_US`(나스닥100) · `RECAP_STOCKS`·`TODAY_SCAN`(구 종가베팅 아카이브, 접힌 영역).
 - `haetsal-desk.png` — 책상 일러스트 원본(개편 뒤 화면에서는 쓰지 않음)
+
+## 🤖 AI 6인 자율매매 (증거금 100만 원) — `PTRADE_AI6` (2026-12-17)
+
+`index.html`의 `/* PTRADE_AI6-START */ ~ /* PTRADE_AI6-END */` 블록 하나가 화면 전체를 만든다.
+요약 타일(전체 폭) · 필터 탭 `🤖 AI 6인` · 그룹 헤더의 단타/일봉 비중 바 · `최근 6인 회의록`(각 AI 1줄 + 최종 합의) · 대기/보유/청산 사이클 카드가 모두 이 블록에서 나온다.
+
+- 원본 상태: `work/ai6-trading/state/portfolio.json` (capital 1,000,000 / cash / strategy_weights / positions / pending / closed / meeting_logs 최근 10건)
+- 블록 형식: `AI6_TRADE = { asof, capital, cash, total_equity, return_pct, weights{scalp,daily}, positions[], pending[], closed[], meetings[] }`
+  — `meetings[]`는 최근 3건(`at·decision·name·consensus·weights·cost·seats[{label,verdict,summary,confidence}]`).
+- 갱신 절차: `python3 work/ai6-trading/team_meeting.py`(회의) 또는 `trade_ai6.py --check·--finalize`(체결·정산) 뒤, `work/ai6-trading/patch_dashboard.py`가 만드는 형식과 같은 값으로 이 블록만 새로 쓴 뒤 커밋·푸시한다. 기존 `PTRADE_KR`·`PTRADE_US` 카드는 건드리지 않는다.
+- 회의 비용: 5인 1회 약 $0.007 (2026-12-17 실측 $0.00868). 키는 Vault `OPENROUTER_MUSE_KEY` 하나만 쓴다(공개 저장소에 키 없음).
 
 GitHub Pages: `main` 브랜치 `/ (root)`
 
