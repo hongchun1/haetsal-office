@@ -443,7 +443,7 @@
        · 5인(AI) 회의 + 피클 종합이 지정가·수량·손절·익절·전략비중을 정한다. 실제 주문 없음.
        · 회의·점검·정산 루틴이 이 블록만 고치면 요약 타일·회의록·사이클 카드가 같이 바뀐다. */
     const AI6_TRADE = {
- "asof": "2026-12-18 14:25",
+ "asof": "2026-12-18 14:34",
  "capital": 1000000,
  "cash": 1000000,
  "total_equity": 1000000,
@@ -477,56 +477,6 @@
  ],
  "closed": [],
  "meetings": [
-  {
-   "at": "2026-12-17 19:00",
-   "decision": "BUY",
-   "code": "009540",
-   "name": "HD한국조선해양",
-   "mode": "일봉",
-   "consensus": "HD한국조선해양(009540) 일봉 1주 244,500원 지정가 · 손절 232,500 · 1차 266,000 · 2차 314,000 — 3/5 찬성(제미나이, 오픈120, 뮤즈)",
-   "weights": {
-    "scalp": 35,
-    "daily": 65
-   },
-   "cost": 0.00868,
-   "seats": [
-    {
-     "label": "제미나이",
-     "verdict": "BUY",
-     "pick": "009540",
-     "summary": "HD한국조선해양, 20일 시장 대비 우위와 탄탄한 스프링 테스트 구조",
-     "confidence": 75.0
-    },
-    {
-     "label": "오픈120",
-     "verdict": "BUY",
-     "pick": "009540",
-     "summary": "RR 2.33, 점수 69·45, 위험 제한 내",
-     "confidence": 72.0
-    },
-    {
-     "label": "오픈20",
-     "verdict": "BUY",
-     "pick": "003490",
-     "summary": "대한항공이 손절 범위 내에서 수량이 충분히 확보돼 리스크가 낮아 매수 적합.",
-     "confidence": 80.0
-    },
-    {
-     "label": "뮤즈",
-     "verdict": "BUY",
-     "pick": "009540",
-     "summary": "일봉69점 HD한국조선해양, MA20 지지 눌림목 지정가 진입",
-     "confidence": 65.0
-    },
-    {
-     "label": "클로드",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "Spring 이후 Test 단계 진입 시점이지만 추격 위험과 거래량 약세로 진입 보류.",
-     "confidence": 35.0
-    }
-   ]
-  },
   {
    "at": "2026-12-18 09:17",
    "decision": "BUY",
@@ -623,6 +573,56 @@
      "verdict": "HOLD",
      "pick": null,
      "summary": "기존 2건 지정가 미체결 상태에서 추가 진입은 자금 분산·추격 위험 높음.",
+     "confidence": 35.0
+    }
+   ]
+  },
+  {
+   "at": "2026-12-18 14:32",
+   "decision": "BUY",
+   "code": "329180",
+   "name": "HD현대중공업",
+   "mode": "일봉",
+   "consensus": "HD현대중공업(329180) 일봉 1주 268,500원 지정가 · 손절 255,500 · 1차 292,000 · 2차 349,500 — 3/5 찬성(오픈120, 오픈20, 뮤즈)",
+   "weights": {
+    "scalp": 30,
+    "daily": 70
+   },
+   "cost": 0.007845,
+   "seats": [
+    {
+     "label": "제미나이",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "HD현대중공업 모멘텀 양호하나 시장 수급 및 변동성 관망 필요",
+     "confidence": 55.0
+    },
+    {
+     "label": "오픈120",
+     "verdict": "BUY",
+     "pick": "329180",
+     "summary": "HD현대중공업 일봉 매수, 목표 RR 1.75, 위험 제한 내",
+     "confidence": 78.0
+    },
+    {
+     "label": "오픈20",
+     "verdict": "BUY",
+     "pick": "329180",
+     "summary": "HD현대중공업 1주 매수, 손절 5% 이내, 리스크 13k",
+     "confidence": 69.0
+    },
+    {
+     "label": "뮤즈",
+     "verdict": "BUY",
+     "pick": "329180",
+     "summary": "HD현대중공업 일봉 268,500원 지정가 매수 제안",
+     "confidence": 68.0
+    },
+    {
+     "label": "클로드",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "전 종목 Test 단계 초기·거래량 약세·추격 위험 높음. 1월 재스캔 권장.",
      "confidence": 35.0
     }
    ]
