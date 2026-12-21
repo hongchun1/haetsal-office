@@ -449,11 +449,11 @@
        · 5인(AI) 회의 + 피클 종합이 지정가·수량·손절·익절·전략비중을 정한다. 실제 주문 없음.
        · 회의·점검·정산 루틴이 이 블록만 고치면 요약 타일·회의록·사이클 카드가 같이 바뀐다. */
     const AI6_TRADE = {
- "asof": "2026-12-21 11:37",
+ "asof": "2026-12-21 14:37",
  "capital": 1000000,
  "cash": 747500,
- "total_equity": 1007500,
- "return_pct": 0.75,
+ "total_equity": 1005000,
+ "return_pct": 0.5,
  "weights": {
   "scalp": 50,
   "daily": 50
@@ -466,7 +466,7 @@
    "mode": "일봉",
    "qty": 1,
    "entry": 252500,
-   "last": 260000.0,
+   "last": 257500.0,
    "stop": 232500,
    "tp1": 266000,
    "tp2": 314000,
@@ -477,56 +477,6 @@
  "pending": [],
  "closed": [],
  "meetings": [
-  {
-   "at": "2026-12-18 14:32",
-   "decision": "BUY",
-   "code": "329180",
-   "name": "HD현대중공업",
-   "mode": "일봉",
-   "consensus": "HD현대중공업(329180) 일봉 1주 268,500원 지정가 · 손절 255,500 · 1차 292,000 · 2차 349,500 — 3/5 찬성(오픈120, 오픈20, 뮤즈)",
-   "weights": {
-    "scalp": 30,
-    "daily": 70
-   },
-   "cost": 0.007845,
-   "seats": [
-    {
-     "label": "제미나이",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "HD현대중공업 모멘텀 양호하나 시장 수급 및 변동성 관망 필요",
-     "confidence": 55.0
-    },
-    {
-     "label": "오픈120",
-     "verdict": "BUY",
-     "pick": "329180",
-     "summary": "HD현대중공업 일봉 매수, 목표 RR 1.75, 위험 제한 내",
-     "confidence": 78.0
-    },
-    {
-     "label": "오픈20",
-     "verdict": "BUY",
-     "pick": "329180",
-     "summary": "HD현대중공업 1주 매수, 손절 5% 이내, 리스크 13k",
-     "confidence": 69.0
-    },
-    {
-     "label": "뮤즈",
-     "verdict": "BUY",
-     "pick": "329180",
-     "summary": "HD현대중공업 일봉 268,500원 지정가 매수 제안",
-     "confidence": 68.0
-    },
-    {
-     "label": "클로드",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "전 종목 Test 단계 초기·거래량 약세·추격 위험 높음. 1월 재스캔 권장.",
-     "confidence": 35.0
-    }
-   ]
-  },
   {
    "at": "2026-12-21 09:24",
    "decision": "HOLD",
@@ -623,6 +573,56 @@
      "verdict": "HOLD",
      "pick": null,
      "summary": "1.13 스프링 후보들 거래량 약세·추격 위험 높음. 와이코프 돌파도 구조 신뢰도 낮음.",
+     "confidence": 35.0
+    }
+   ]
+  },
+  {
+   "at": "2026-12-21 14:37",
+   "decision": "HOLD",
+   "code": "329180",
+   "name": "HD현대중공업",
+   "mode": null,
+   "consensus": "HD현대중공업(329180) 매수 보류 — 찬성 1/5 — 3표 미달",
+   "weights": {
+    "scalp": 50,
+    "daily": 50
+   },
+   "cost": 0.009204,
+   "seats": [
+    {
+     "label": "제미나이",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "현재 후보군 중 즉각적인 모멘텀이나 수급 우위 종목이 부족해 관망이 유리합니다.",
+     "confidence": 55.0
+    },
+    {
+     "label": "오픈120",
+     "verdict": "BUY",
+     "pick": "329180",
+     "summary": "크릭 돌파 구조와 RR2.18로 단타 매수 적합",
+     "confidence": 78.0
+    },
+    {
+     "label": "오픈20",
+     "verdict": "BUY",
+     "pick": "015760",
+     "summary": "한국전력의 RR3.86, 1회 손실 1.3k·주로 7주 매수 가능",
+     "confidence": 70.0
+    },
+    {
+     "label": "뮤즈",
+     "verdict": "BUY",
+     "pick": "035720",
+     "summary": "카카오 1.13 스프링 단타, 29,000 눌림 진입이 최적",
+     "confidence": 64.0
+    },
+    {
+     "label": "클로드",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "6개 모두 구조적 신뢰도 낮음. 추격·거래량 약세·분배 전환 신호 복합.",
      "confidence": 35.0
     }
    ]
