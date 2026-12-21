@@ -391,11 +391,11 @@
       market: "2026-12-21 09:14 장중 — 코스피 5,194.71(+0.86%) · 현대제철 16주 29,800 원서형 체결(09:12, 저점 29,650 대비 +0.51% 반등 확인) · 현대엘리베이터 69,400(+0.73%) · 롯데지주 24,700(−0.60%) · 현대제철 29,850(+0.51%) · 총자본 3,009,800원(+0.33%)",
       positions: [
         { name: "현대엘리베이터", code: "017800", market: "KOSPI", pattern: "Wyckoff Phase D (SOS·크릭 재테스트)",
-          qty: 9, entry: 68100, last: 69400, stop: 65000, t1: 74800, t2: 83700, opened: "12-17" },
+          qty: 9, entry: 68100, last: 69400, stop: 65000, t1: 74800, t2: 83700, opened: "2026-12-17" },
         { name: "롯데지주", code: "004990", market: "KOSPI", pattern: "Wyckoff Phase D/E (SOS·크릭 재테스트)",
-          qty: 18, entry: 24850, last: 24700, stop: 23200, t1: 28000, t2: 29500, opened: "12-18" },
+          qty: 18, entry: 24850, last: 24700, stop: 23200, t1: 28000, t2: 29500, opened: "2026-12-18" },
         { name: "현대제철", code: "004020", market: "KOSPI", pattern: "Wyckoff Phase D/E (SOS 후 크릭 재테스트)",
-          qty: 16, entry: 29800, last: 29850, stop: 27930, t1: 32340, t2: 36100, opened: "12-21" }
+          qty: 16, entry: 29800, last: 29850, stop: 27930, t1: 32340, t2: 36100, opened: "2026-12-21" }
       ],
       pending: [],
       closed: [],
@@ -980,7 +980,7 @@
           mk: "kr", grp: "kr", strat: "블로그 일봉", name: p.name, code: p.code, sub: p.market || "KOSPI",
           status: "보유중", statusCls: "bd-hold", statusIco: "●", cycleTxt: "1차 사이클",
           found: p.found || (p.opened ? p.opened : ""), foundSub: "블로그 1순위",
-          buyD: p.opened || "", buySub: fmtWon(p.entry) + " × " + p.qty + "주",
+          buyD: p.opened || "", buySub: "진입가 " + fmtWon(p.entry) + " × " + p.qty + "주",
           sellSub: "목표 " + commaWon(p.t1) + " · 손절 " + commaWon(p.stop),
           sumL: "투자", sumLv: fmtWon(p.entry * p.qty), sumR: "평가", sumRv: fmtWon(p.last * p.qty),
           priceKind: "won", curCode: p.code, entry: p.entry, qty: p.qty, last: p.last,
@@ -990,7 +990,7 @@
         });
         c.flow = [
           { tone: "blue", cls: "bd-hold", badge: "발견", title: (p.pattern || "블로그 후보") + " 편입", sub: shortDate(p.opened || "") + " · 지정가 주문", price: fmtWon(p.entry), qty: p.qty + "주" },
-          { tone: "red", cls: "bd-wait", badge: "매수", title: "체결 · 보유 중", sub: (p.opened ? shortDate(p.opened) + " 체결" : "체결일 미기록"), price: fmtWon(p.entry), qty: p.qty + "주" },
+          { tone: "red", cls: "bd-wait", badge: "매수", title: "체결 · 보유 중", sub: (p.opened ? shortDate(p.opened) + " 체결 · 진입가 " + fmtWon(p.entry) : "체결일 미기록"), price: fmtWon(p.entry), qty: p.qty + "주" },
           { tone: "green", cls: "bd-sell", badge: "매도", title: "목표 · 손절 대기", sub: "1차 " + fmtWon(p.t1) + " (" + pctOr((p.t1 - p.entry) / p.entry * 100) + ") · 2차 " + fmtWon(p.t2) + " · 손절 " + fmtWon(p.stop), price: fmtWon(p.t1), qty: "1차 전량" }
         ];
         c.key = "kr|" + c.code + "|hold";
