@@ -419,20 +419,21 @@
     /* PTRADE_US-START · 미장 나스닥100 일봉 와이코프 가상매매 (원본: work/wyckoff_us/state/portfolio.json)
        · 06:20 마감 정산 루틴이 이 블록만 고치면 카드와 상세 모달이 같이 바뀐다. */
     const US_TRADE = {
-      asof: "2026-12-18(금) 마감 · 12/19 06:26 KST 갱신",
+      asof: "2026-12-21(월) 마감 · 12/22 06:20 KST 갱신",
       capital: 2000,
       riskPct: 1,
       riskAmount: 20,
-      cash: 82.94,
+      cash: 38.82,
       positions: [
-        { code: "CTAS", name: "Cintas",       qty: 1, entry: 219.71, last: 224.49, stop: 209.00, t1: 235.55 },
-        { code: "CPRT", name: "Copart",       qty: 3, entry: 31.84,  last: 32.31,  stop: 30.19,  t1: 36.72 },
-        { code: "PCAR", name: "PACCAR",       qty: 3, entry: 107.06, last: 103.61, stop: 100.50, t1: 117.34 },
-        { code: "PLTR", name: "Palantir",     qty: 1, entry: 175.89, last: 204.26, stop: 164.10, t1: 216.38 },
-        { code: "CCEP", name: "Coca-Cola EP", qty: 2, entry: 116.47, last: 116.08, stop: 109.65, t1: 125.97 },
-        { code: "AMGN", name: "Amgen",        qty: 1, entry: 461.05, last: 475.54, stop: 455.10, t1: 522.26 },
-        { code: "FAST", name: "Fastenal",     qty: 4, entry: 51.21,  last: 52.16,  stop: 49.79,  t1: 56.39 },
-        { code: "PDD",  name: "PDD Holdings", qty: 2, entry: 85.85,  last: 87.51,  stop: 82.64,  t1: 93.69 }
+        { code: "CTAS", name: "Cintas",       qty: 1, entry: 219.71, last: 223.06, stop: 209.00, t1: 235.55, opened: "2026-12-11" },
+        { code: "CPRT", name: "Copart",       qty: 3, entry: 31.84,  last: 33.43,  stop: 30.19,  t1: 36.72,  opened: "2026-12-11" },
+        { code: "PCAR", name: "PACCAR",       qty: 3, entry: 107.06, last: 103.51, stop: 100.50, t1: 117.34, opened: "2026-12-14" },
+        { code: "PLTR", name: "Palantir",     qty: 1, entry: 175.89, last: 207.04, stop: 164.10, t1: 216.38, opened: "2026-12-15" },
+        { code: "CCEP", name: "Coca-Cola EP", qty: 2, entry: 116.47, last: 113.86, stop: 109.65, t1: 125.97, opened: "2026-12-15" },
+        { code: "AMGN", name: "Amgen",        qty: 1, entry: 461.05, last: 470.13, stop: 455.10, t1: 522.26, opened: "2026-12-16" },
+        { code: "FAST", name: "Fastenal",     qty: 4, entry: 51.21,  last: 51.45,  stop: 49.79,  t1: 56.39,  opened: "2026-12-16" },
+        { code: "PDD",  name: "PDD Holdings", qty: 2, entry: 85.85,  last: 87.74,  stop: 82.64,  t1: 93.69,  opened: "2026-12-18" },
+        { code: "MNST", name: "Monster Beverage", qty: 1, entry: 44.12, last: 43.57, stop: 41.41, t1: 50.47, opened: "2026-12-21" }
       ],
       closed: [
         { code: "FER",   name: "Ferrovial", qty: 9,  entry: 61.50,  exit: 59.90,  pnl: -14.40, pnlPct: -2.60, at: "12/10 13:34 ET", reason: "손절(당일)" },
@@ -442,14 +443,11 @@
         { code: "CMCSA", name: "Comcast",   qty: 17, entry: 26.38,  exit: 25.44,  pnl: -15.98, pnlPct: -3.56, at: "12/16 09:30 ET", reason: "손절(시가 갭)" },
         { code: "CSCO",  name: "Cisco",     qty: 2,  entry: 114.92, exit: 126.62, pnl: 23.40,  pnlPct: 10.18, at: "12/18 09:32 ET", reason: "1차 익절" }
       ],
-      orders: [
-        { code: "MNST", name: "Monster Beverage", qty: 1, entry: 44.30, stop: 41.41, t1: 50.47, cost: 44.30,
-          note: "리스크 기준 6주 → 집행 가능 현금 $82.94로 1주 축소 · RR 2.13 · 스프링/테스트 자리 현재가 지정가 · 잔여 현금 $38.64" }
-      ],
-      skipped: "SHOP($164.05)·VRTX($524.96)·PYPL($55.37)·BKNG($153.22) — 현금 부족($82.94)으로 스킵 (주문표 이론 투자금 $1,341.24 > 집행 가능 현금 $82.94)",
-      watch: "KDP(Gartley RR1 1.16)·ROST(Butterfly RR1 2.57) — 관찰",
-      session: "12/21(월) 09:30 ET 개장 = 23:30 KST",
-      nextShort: "MNST 1주 $44.30 · 잔여 현금 $38.64"
+      orders: [],
+      skipped: "ORLY($86.64·5주)·VRTX($524.14·0주)·CSX($48.10·8주)·TRI($99.10·5주)·COST($1,030.56·0주) — 현금 $38.82로 5종목 전원 스킵 (최저가 CSX 1주 $48.10도 현금 초과 · 주문표 이론 투자금 $1,313.50 > 집행 가능 현금 $38.82)",
+      watch: "KDP(Gartley RR1 1.16 · PRZ $30.84~$32.75 · 종가 $32.62) — 관찰",
+      session: "12/22(화) 09:30 ET 개장 = 23:30 KST",
+      nextShort: "예정 체결 0종목 · 현금 $38.82 (5종목 전원 현금 부족 스킵)"
     };
     /* PTRADE_US-END */
 
