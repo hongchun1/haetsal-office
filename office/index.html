@@ -953,8 +953,11 @@ const ROOM = "rooms/hanriver-hq";
          스캔 공유·실시간 시세는 핵심 수치 줄만(scanContextBlockGroq·stockBlockGroq), 다종목 max_tokens 1000(초압축 750),
          + 413/429(TPM·too large) 자동 복구: ① 최근 3개·180자 초압축 즉시 재시도(429는 2.5초 대기) ② 그래도 막히면 OpenRouter 같은 모델(openai/gpt-oss-120b·20b) 폴백으로 토론이 중간에 멈추지 않게
    v=26: 뮤즈·클로드 연결 실패(status 0) 원인 진단 개선 — verifyMuseKey·callMuse·callClaude의 fetch catch에서 e.name/e.message를 "network" 대신 반환·표시하고, museErrorText(0)에 실제 오류 문구를 괄호로 함께 표시
-         + 키 붙여넣기 시 공백·줄바꿈 제거(replace(/[\s\r\n]+/g, "") — Authorization 헤더 오류 방지(키 형식 검증 정규식 유지) */
-const OFFICE_VER = "26";
+         + 키 붙여넣기 시 공백·줄바꿈 제거(replace(/[\s\r\n]+/g, "") — Authorization 헤더 오류 방지(키 형식 검증 정규식 유지)
+   v=27: 뮤즈 OpenRouter 키 확인(verifyMuseKey)이 항상 연결 실패(status 0)로 뜨던 버그 수정 — OpenRouter GET /api/v1/key 응답은 d.data가 배열이 아니라 객체({ label, limit, limit_remaining, ... })인데
+         ((d && d.data) || []).map(...)이 TypeError를 내고 catch에 잡혀 status 0으로 반환되던 문제. rawData = d && d.data로 받아 Array.isArray(rawData)일 때만 ids를 뽑고(객체면 []) limit_remaining은 그대로 읽는다
+         + 같은 유형 점검: verifyGroqKey의 d.data, callGemini·callPickleGemini의 content.parts도 Array.isArray 가드로 통일 */
+const OFFICE_VER = "27";
 const DB_URL = "https://showmethemoney-88cbb-default-rtdb.firebaseio.com";
 
 /* 콘솔 오류 수집(검증용) — 화면 동작에는 영향이 없고, window.__officeErrors로만 읽는다 */
@@ -2517,7 +2520,8 @@ async function callGemini() {
     throw err;
   }
   const cand = data && data.candidates && data.candidates[0];
-  const parts = (cand && cand.content && cand.content.parts) || [];
+  const rawParts = cand && cand.content && cand.content.parts;
+  const parts = Array.isArray(rawParts) ? rawParts : [];
   const text = parts.map((p) => (p && p.text) || "").join("").replace(/\n{3,}/g, "\n\n").trim();
   if (!text) {
     const reason = (data && data.promptFeedback && data.promptFeedback.blockReason) || (cand && cand.finishReason) || "";
@@ -3200,7 +3204,8 @@ async function verifyGroqKey(key) {
     let d = null;
     try { d = await r.json(); } catch (e) {}
     if (!r.ok) return { ok: false, status: r.status, msg: (d && d.error && d.error.message) || ("HTTP " + r.status) };
-    const ids = ((d && d.data) || []).map((x) => x && x.id).filter(Boolean);
+    const rawData = d && d.data;
+    const ids = Array.isArray(rawData) ? rawData.map((x) => x && x.id).filter(Boolean) : [];
     return { ok: true, status: 200, ids };
   } catch (e) {
     return { ok: false, status: 0, msg: "network" };
@@ -3669,9 +3674,12 @@ async function verifyMuseKey(key) {
     let d = null;
     try { d = await r.json(); } catch (e) {}
     if (r.ok) {
-      const ids = ((d && d.data) || []).map((x) => x && x.id).filter(Boolean);
+      /* v=27: OpenRouter GET /api/v1/key는 data가 객체({ label, limit, limit_remaining, ... }), Meta GET /v1/models는 data가 배열(모델 목록)이다.
+         객체에 .map()을 부르면 TypeError → catch의 status 0("연결하지 못했어요")으로 잘못 반환되므로 배열일 때만 ids를 뽑는다 */
+      const rawData = d && d.data;
+      const ids = Array.isArray(rawData) ? rawData.map((x) => x && x.id).filter(Boolean) : [];
       let rem = null;
-      try { const dd = (d && d.data) || {}; if (typeof dd.limit_remaining === "number") rem = dd.limit_remaining; } catch (e) {}
+      try { const dd = rawData || {}; if (typeof dd.limit_remaining === "number") rem = dd.limit_remaining; } catch (e) {}
       return { ok: true, status: 200, ids, provider, limitRemaining: rem, msg: "" };
     }
     return { ok: false, status: r.status, provider, msg: (d && d.error && d.error.message) || ("HTTP " + r.status) };
@@ -4122,7 +4130,8 @@ async function callPickleGemini() {
     throw err;
   }
   const cand = data && data.candidates && data.candidates[0];
-  const text = ((cand && cand.content && cand.content.parts) || [])
+  const rawParts = cand && cand.content && cand.content.parts;
+  const text = (Array.isArray(rawParts) ? rawParts : [])
     .map((p) => (p && p.text) || "").join("").replace(/\n{3,}/g, "\n\n").trim();
   if (!text) {
     const reason = (data && data.promptFeedback && data.promptFeedback.blockReason) || (cand && cand.finishReason) || "";
@@ -4509,6 +4518,8 @@ const qcClose = $k("#quoteClose");
 if (qcClose) qcClose.addEventListener("click", () => { const c = $k("#quoteCard"); if (c) c.hidden = true; });
 
 /* 콘솔·검증용 핸들(방 데이터에는 쓰지 않는다) */
+window.verifyMuseKey = verifyMuseKey;   // v=27 리테스트용 — 네트워크 없이 mock 응답으로 키 확인 결과를 검증
+window.verifyGroqKey = verifyGroqKey;
 window.fetchStockSnapshot = fetchStockSnapshot;
 window.primeStockContext = primeStockContext;
 window.buildGeminiContents = buildGeminiContents;
