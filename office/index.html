@@ -951,8 +951,10 @@ const ROOM = "rooms/hanriver-hq";
    v=25: 5종목 다종목 2라운드에서 Groq 무료 티어 8,000 TPM 초과(Request too large · Requested 9705)로 토론이 끊기던 문제 —
          Groq 좌석(오픈120·오픈20·피클 Groq 경로) 전용 입력 토큰 경량화: 전용 압축 지식·규칙(WYCKOFF_KB_GROQ·RULES_GROQ), 최근 6개·메시지당 260자(midCut),
          스캔 공유·실시간 시세는 핵심 수치 줄만(scanContextBlockGroq·stockBlockGroq), 다종목 max_tokens 1000(초압축 750),
-         + 413/429(TPM·too large) 자동 복구: ① 최근 3개·180자 초압축 즉시 재시도(429는 2.5초 대기) ② 그래도 막히면 OpenRouter 같은 모델(openai/gpt-oss-120b·20b) 폴백으로 토론이 중간에 멈추지 않게 */
-const OFFICE_VER = "25";
+         + 413/429(TPM·too large) 자동 복구: ① 최근 3개·180자 초압축 즉시 재시도(429는 2.5초 대기) ② 그래도 막히면 OpenRouter 같은 모델(openai/gpt-oss-120b·20b) 폴백으로 토론이 중간에 멈추지 않게
+   v=26: 뮤즈·클로드 연결 실패(status 0) 원인 진단 개선 — verifyMuseKey·callMuse·callClaude의 fetch catch에서 e.name/e.message를 "network" 대신 반환·표시하고, museErrorText(0)에 실제 오류 문구를 괄호로 함께 표시
+         + 키 붙여넣기 시 공백·줄바꿈 제거(replace(/[\s\r\n]+/g, "") — Authorization 헤더 오류 방지(키 형식 검증 정규식 유지) */
+const OFFICE_VER = "26";
 const DB_URL = "https://showmethemoney-88cbb-default-rtdb.firebaseio.com";
 
 /* 콘솔 오류 수집(검증용) — 화면 동작에는 영향이 없고, window.__officeErrors로만 읽는다 */
@@ -3590,7 +3592,7 @@ const MUSE_SYSTEM = [
 ].join("\n");
 
 const mu = {
-  key: localStorage.getItem(MU_KEY_STORE) || "",
+  key: String(localStorage.getItem(MU_KEY_STORE) || "").replace(/[\s\r\n]+/g, ""),
   model: localStorage.getItem(MU_MODEL_STORE) || MUSE_MODELS[0],
   verifiedAt: 0,
   busy: false,
@@ -3653,12 +3655,13 @@ function museErrorText(status, msg) {
   if (status === 413 || /context|too large|tokens/i.test(m)) return "대화가 너무 길어요. 메시지를 줄이고 다시 불러 주세요. (" + m + ")";
   if (status >= 500) return "뮤즈 서버가 잠시 응답하지 않아요. 다시 시도해 주세요. (" + status + ")";
   if (status === 400) return "요청이 거절됐어요: " + m;
-  if (status === 0) return "뮤즈에 연결하지 못했어요. 네트워크·광고 차단 설정을 확인해 주세요.";
+  if (status === 0) return "뮤즈에 연결하지 못했어요. 네트워크·광고 차단 설정을 확인해 주세요." + (m && m !== "network" ? " (" + m + ")" : "");
   return "뮤즈 호출 실패 (" + (status || "?") + "): " + m;
 }
 
 /* 키 확인 — OpenRouter는 /api/v1/key(키 정보), Meta는 /v1/models(모델 목록)로 권한을 확인한다 */
 async function verifyMuseKey(key) {
+  key = String(key || "").replace(/[\s\r\n]+/g, "");   // 붙여넣은 키의 공백·줄바꿈 제거 — Authorization 헤더 오류 방지
   const provider = museProvider(key);
   const url = provider === "openrouter" ? MUSE_OR_KEY_URL : MUSE_META_MODELS_URL;
   try {
@@ -3673,7 +3676,8 @@ async function verifyMuseKey(key) {
     }
     return { ok: false, status: r.status, provider, msg: (d && d.error && d.error.message) || ("HTTP " + r.status) };
   } catch (e) {
-    return { ok: false, status: 0, provider, msg: "network" };
+    const em = (e && (e.name || e.message)) ? ((e.name ? e.name + ": " : "") + (e.message || "")) : "network";
+    return { ok: false, status: 0, provider, msg: em };
   }
 }
 
@@ -3722,7 +3726,8 @@ async function callMuse() {
   } catch (e) {
     const err = new Error("network");
     err.status = 0;
-    err.userMsg = "뮤즈에 연결하지 못했어요. 네트워크·광고 차단 설정을 확인해 주세요.";
+    err.userMsg = "뮤즈에 연결하지 못했어요. 네트워크·광고 차단 설정을 확인해 주세요." +
+      ((e && (e.name || e.message)) ? " (" + (e.name ? e.name + ": " : "") + (e.message || "") + ")" : "");
     throw err;
   }
   let data = null;
@@ -3872,7 +3877,8 @@ async function callClaude() {
   } catch (e) {
     const err = new Error("network");
     err.status = 0;
-    err.userMsg = "클로드에 연결하지 못했어요. 네트워크·광고 차단 설정을 확인해 주세요.";
+    err.userMsg = "클로드에 연결하지 못했어요. 네트워크·광고 차단 설정을 확인해 주세요." +
+      ((e && (e.name || e.message)) ? " (" + (e.name ? e.name + ": " : "") + (e.message || "") + ")" : "");
     throw err;
   }
   let data = null;
@@ -4407,7 +4413,7 @@ $k("#museClear").addEventListener("click", () => {
 });
 $k("#museCheck").addEventListener("click", async () => {
   const inp = $k("#museInput");
-  const raw = ((inp && inp.value) || "").trim() || mu.key;
+  const raw = ((((inp && inp.value) || "").replace(/[\s\r\n]+/g, "")) || String(mu.key || "").replace(/[\s\r\n]+/g, ""));
   if (!raw) { setMuseState("bad", "먼저 키를 넣어 주세요."); return; }
   setMuseState("", "확인 중…");
   const v = await verifyMuseKey(raw);
@@ -4424,7 +4430,7 @@ $k("#museCheck").addEventListener("click", async () => {
 $k("#museSave").addEventListener("click", async () => {
   const btn = $k("#museSave");
   if (btn.disabled) return;
-  const raw = (($k("#museInput").value) || "").trim();
+  const raw = (($k("#museInput").value) || "").replace(/[\s\r\n]+/g, "");
   if (!/^(LLM_|sk-or-)[A-Za-z0-9_\-.]{10,}$/i.test(raw)) {
     setMuseState("bad", "키 형식이 아니에요. Meta 공식 키(LLM_…) 또는 OpenRouter 키(sk-or-…)를 넣어 주세요. (키 종류는 자동으로 판별해요)");
     return;
