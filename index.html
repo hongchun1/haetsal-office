@@ -449,14 +449,14 @@
        · 5인(AI) 회의 + 피클 종합이 지정가·수량·손절·익절·전략비중을 정한다. 실제 주문 없음.
        · 회의·점검·정산 루틴이 이 블록만 고치면 요약 타일·회의록·사이클 카드가 같이 바뀐다. */
     const AI6_TRADE = {
- "asof": "2026-12-21 09:24",
+ "asof": "2026-12-21 11:37",
  "capital": 1000000,
  "cash": 747500,
- "total_equity": 999500,
- "return_pct": -0.05,
+ "total_equity": 1007500,
+ "return_pct": 0.75,
  "weights": {
-  "scalp": 30,
-  "daily": 70
+  "scalp": 50,
+  "daily": 50
  },
  "positions": [
   {
@@ -466,7 +466,7 @@
    "mode": "일봉",
    "qty": 1,
    "entry": 252500,
-   "last": 252000.0,
+   "last": 260000.0,
    "stop": 232500,
    "tp1": 266000,
    "tp2": 314000,
@@ -477,56 +477,6 @@
  "pending": [],
  "closed": [],
  "meetings": [
-  {
-   "at": "2026-12-18 11:32",
-   "decision": "HOLD",
-   "code": "015760",
-   "name": "한국전력",
-   "mode": null,
-   "consensus": "한국전력(015760) 매수 보류 — 찬성 1/5 — 3표 미달",
-   "weights": {
-    "scalp": 30,
-    "daily": 70
-   },
-   "cost": 0.007742,
-   "seats": [
-    {
-     "label": "제미나이",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "기존 조선주 지정가 대기 중이며 신규 진입은 관망",
-     "confidence": 55.0
-    },
-    {
-     "label": "오픈120",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "현재 후보들은 구조가 유지되지만 추가 매수는 신중히 검토 필요",
-     "confidence": 68.0
-    },
-    {
-     "label": "오픈20",
-     "verdict": "BUY",
-     "pick": "015760",
-     "summary": "한국전력은 RR 5.06, 리스크 1,300원으로 7주 매수 가능",
-     "confidence": 80.0
-    },
-    {
-     "label": "뮤즈",
-     "verdict": "BUY",
-     "pick": "329180",
-     "summary": "HD현대중공업 일봉 눌림 지정가로만 진입",
-     "confidence": 68.0
-    },
-    {
-     "label": "클로드",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "기존 2건 지정가 미체결 상태에서 추가 진입은 자금 분산·추격 위험 높음.",
-     "confidence": 35.0
-    }
-   ]
-  },
   {
    "at": "2026-12-18 14:32",
    "decision": "BUY",
@@ -623,6 +573,56 @@
      "verdict": "HOLD",
      "pick": null,
      "summary": "현금 여유 충분하나 모든 후보에서 추격·거래량·구조 위험 복합 감지",
+     "confidence": 35.0
+    }
+   ]
+  },
+  {
+   "at": "2026-12-21 11:37",
+   "decision": "HOLD",
+   "code": "043260",
+   "name": "성호전자",
+   "mode": null,
+   "consensus": "성호전자(043260) 매수 보류 — 찬성 2/5 — 3표 미달",
+   "weights": {
+    "scalp": 50,
+    "daily": 50
+   },
+   "cost": 0.010901,
+   "seats": [
+    {
+     "label": "제미나이",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "후보 대부분 거래량배수가 낮고 단기 하락세로 추가 관망 필요.",
+     "confidence": 60.0
+    },
+    {
+     "label": "오픈120",
+     "verdict": "BUY",
+     "pick": "329180",
+     "summary": "HD현대중공업은 RR 1.83, 손절폭 -4.8%로 적정",
+     "confidence": 78.0
+    },
+    {
+     "label": "오픈20",
+     "verdict": "BUY",
+     "pick": "043260",
+     "summary": "성호전자 1.13 Failed Wave 스프링으로 RR 5.30, 위험 낮아 매수",
+     "confidence": 78.0
+    },
+    {
+     "label": "뮤즈",
+     "verdict": "BUY",
+     "pick": "043260",
+     "summary": "성호전자 1.13 지지 19,380 단타 진입, RR 5.30으로 우위",
+     "confidence": 70.0
+    },
+    {
+     "label": "클로드",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "1.13 스프링 후보들 거래량 약세·추격 위험 높음. 와이코프 돌파도 구조 신뢰도 낮음.",
      "confidence": 35.0
     }
    ]
