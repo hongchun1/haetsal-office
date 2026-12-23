@@ -458,17 +458,38 @@
        · 5인(AI) 회의 + 피클 종합이 지정가·수량·손절·익절·전략비중을 정한다. 실제 주문 없음.
        · 회의·점검·정산 루틴이 이 블록만 고치면 요약 타일·회의록·사이클 카드가 같이 바뀐다. */
     const AI6_TRADE = {
- "asof": "2026-12-22 15:36",
+ "asof": "2026-12-23 09:20",
  "capital": 1000000,
  "cash": 1013500,
  "total_equity": 1013500,
  "return_pct": 1.35,
  "weights": {
-  "scalp": 55,
-  "daily": 45
+  "scalp": 60,
+  "daily": 40
  },
  "positions": [],
- "pending": [],
+ "pending": [
+  {
+   "code": "491000",
+   "name": "리브스메드",
+   "market": "KOSDAQ",
+   "mode": "단타",
+   "entry": 29850,
+   "qty": 6,
+   "amount": 179100,
+   "stop": 27500,
+   "tp1": 40600,
+   "tp2": 49100,
+   "rr": 4.57,
+   "atr": 4327,
+   "risk": 14100,
+   "pattern": "Phase C→D (1.13 Failed Wave 스프링) · 유동성 사냥(1.13 확장)",
+   "found": "2026-12-23",
+   "created": "2026-12-23 09:20",
+   "expires": "2026-12-30",
+   "note": "6인 회의 BUY · 찬성 제미나이, 오픈120, 오픈20, 뮤즈 · 1.13 Failed Wave · 크릭 49,100 · 지지 29,834"
+  }
+ ],
  "closed": [
   {
    "code": "009540",
@@ -485,56 +506,6 @@
   }
  ],
  "meetings": [
-  {
-   "at": "2026-12-22 09:18",
-   "decision": "HOLD",
-   "code": "010170",
-   "name": "대한광통신",
-   "mode": null,
-   "consensus": "대한광통신(010170) 매수 보류 — 찬성 2/5 — 3표 미달",
-   "weights": {
-    "scalp": 50,
-    "daily": 50
-   },
-   "cost": 0.008593,
-   "seats": [
-    {
-     "label": "제미나이",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "시장 강세 속 조선주와 대한광통신 등 후보의 거래량배수가 낮아 관망 필요",
-     "confidence": 40.0
-    },
-    {
-     "label": "오픈120",
-     "verdict": "BUY",
-     "pick": "005930",
-     "summary": "RR 5.01, 손절 -5% 내규 충족, 일봉 전략 적합",
-     "confidence": 72.0
-    },
-    {
-     "label": "오픈20",
-     "verdict": "BUY",
-     "pick": "010170",
-     "summary": "1.13 Failed Wave 후보가 가장 높은 RR과 수량을 보유한다.",
-     "confidence": 80.0
-    },
-    {
-     "label": "뮤즈",
-     "verdict": "BUY",
-     "pick": "010170",
-     "summary": "1.13 확장 터치한 대한광통신 스프링 단타 진입",
-     "confidence": 62.0
-    },
-    {
-     "label": "클로드",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "6개 모두 거래량 0.11~0.19배 약세·Spring 테스트 신뢰도 낮음·추격 위험 높음",
-     "confidence": 35.0
-    }
-   ]
-  },
   {
    "at": "2026-12-22 11:33",
    "decision": "HOLD",
@@ -631,6 +602,56 @@
      "verdict": "HOLD",
      "pick": null,
      "summary": "6개 후보 모두 진입 타이밍·거래량·구조 신뢰도 측면에서 위험 요소 다중 적재.",
+     "confidence": 35.0
+    }
+   ]
+  },
+  {
+   "at": "2026-12-23 09:20",
+   "decision": "BUY",
+   "code": "491000",
+   "name": "리브스메드",
+   "mode": "단타",
+   "consensus": "리브스메드(491000) 단타 6주 29,850원 지정가 · 손절 27,500 · 1차 40,600 · 2차 49,100 — 4/5 찬성(제미나이, 오픈120, 오픈20, 뮤즈)",
+   "weights": {
+    "scalp": 60,
+    "daily": 40
+   },
+   "cost": 0.00941,
+   "seats": [
+    {
+     "label": "제미나이",
+     "verdict": "BUY",
+     "pick": "491000",
+     "summary": "리브스메드 1.13 Failed Wave 스프링 자리로 단타 매수 적합",
+     "confidence": 88.0
+    },
+    {
+     "label": "오픈120",
+     "verdict": "BUY",
+     "pick": "491000",
+     "summary": "리브스메드 1.13 Failed Wave 구조가 유효해 높은 RR와 점수로 매수",
+     "confidence": 90.0
+    },
+    {
+     "label": "오픈20",
+     "verdict": "BUY",
+     "pick": "491000",
+     "summary": "리브스메드 1.13 Failed Wave가 RR 4.57, 리스크 2,350원으로 가장 효율적",
+     "confidence": 85.0
+    },
+    {
+     "label": "뮤즈",
+     "verdict": "BUY",
+     "pick": "491000",
+     "summary": "1.13 스프링 터치 확인, RR 4.57 단타 진입 설계",
+     "confidence": 65.0
+    },
+    {
+     "label": "클로드",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "6개 후보 모두 거래량 약세·추격 위험·구조 확실성 부족으로 현금 보유 권장",
      "confidence": 35.0
     }
    ]
