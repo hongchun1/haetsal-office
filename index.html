@@ -455,14 +455,14 @@
        · 5인(AI) 회의 + 피클 종합이 지정가·수량·손절·익절·전략비중을 정한다. 실제 주문 없음.
        · 회의·점검·정산 루틴이 이 블록만 고치면 요약 타일·회의록·사이클 카드가 같이 바뀐다. */
     const AI6_TRADE = {
- "asof": "2026-12-24 09:18",
+ "asof": "2026-12-24 11:38",
  "capital": 1000000,
  "cash": 830200,
- "total_equity": 1005100,
- "return_pct": 0.51,
+ "total_equity": 1005700,
+ "return_pct": 0.57,
  "weights": {
-  "scalp": 65,
-  "daily": 35
+  "scalp": 70,
+  "daily": 30
  },
  "positions": [
   {
@@ -472,7 +472,7 @@
    "mode": "단타",
    "qty": 6,
    "entry": 30550,
-   "last": 29150.0,
+   "last": 29250.0,
    "stop": 27500,
    "tp1": 40600,
    "tp2": 49100,
@@ -480,7 +480,28 @@
    "pattern": "Phase C→D (1.13 Failed Wave 스프링) · 유동성 사냥(1.13 확장)"
   }
  ],
- "pending": [],
+ "pending": [
+  {
+   "code": "328130",
+   "name": "루닛",
+   "market": "KOSDAQ",
+   "mode": "단타",
+   "entry": 13980,
+   "qty": 18,
+   "amount": 251640,
+   "stop": 13160,
+   "tp1": 17450,
+   "tp2": 20200,
+   "rr": 4.23,
+   "atr": 1610,
+   "risk": 14760,
+   "pattern": "Phase C→D (1.13 Failed Wave 스프링) · 유동성 사냥(1.13 확장)",
+   "found": "2026-12-24",
+   "created": "2026-12-24 11:38",
+   "expires": "2026-12-31",
+   "note": "6인 회의 BUY · 찬성 제미나이, 오픈120, 오픈20, 뮤즈 · 1.13 Failed Wave · 크릭 20,200 · 지지 13,985"
+  }
+ ],
  "closed": [
   {
    "code": "009540",
@@ -497,56 +518,6 @@
   }
  ],
  "meetings": [
-  {
-   "at": "2026-12-23 11:35",
-   "decision": "HOLD",
-   "code": "491000",
-   "name": "리브스메드",
-   "mode": null,
-   "consensus": "리브스메드(491000) 매수 보류 — 이미 보유/대기 중인 종목이라 중복 진입하지 않음",
-   "weights": {
-    "scalp": 60,
-    "daily": 40
-   },
-   "cost": 0.010531,
-   "seats": [
-    {
-     "label": "제미나이",
-     "verdict": "BUY",
-     "pick": "491000",
-     "summary": "리브스메드 1.13 Failed Wave 타점 대기 중, 거래량배수 3.88배로 유동성 확인",
-     "confidence": 85.0
-    },
-    {
-     "label": "오픈120",
-     "verdict": "BUY",
-     "pick": "140410",
-     "summary": "메지온이 구조와 손절 기준을 충족해 매수 적합",
-     "confidence": 85.0
-    },
-    {
-     "label": "오픈20",
-     "verdict": "BUY",
-     "pick": "491000",
-     "summary": "리브스메드 1.13 Failed Wave 스프링으로 RR 4.57, 손절 2.35k·4주·9.4k 손실이 규칙 내",
-     "confidence": 80.0
-    },
-    {
-     "label": "뮤즈",
-     "verdict": "BUY",
-     "pick": "491000",
-     "summary": "1.13 터치 반등과 거래량 폭발로 단타 진입 유지",
-     "confidence": 72.0
-    },
-    {
-     "label": "클로드",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "리브스메드 기존 주문 유지, 신규 후보는 추격·거래량 약세·1.13 이탈 위험으로 진입 보류",
-     "confidence": 35.0
-    }
-   ]
-  },
   {
    "at": "2026-12-23 14:35",
    "decision": "HOLD",
@@ -644,6 +615,56 @@
      "pick": null,
      "summary": "Spring 저점 이후 5거래일 경과, 거래량 0.07배 부족, 추격 위험 높음.",
      "confidence": 25.0
+    }
+   ]
+  },
+  {
+   "at": "2026-12-24 11:38",
+   "decision": "BUY",
+   "code": "328130",
+   "name": "루닛",
+   "mode": "단타",
+   "consensus": "루닛(328130) 단타 18주 13,980원 지정가 · 손절 13,160 · 1차 17,450 · 2차 20,200 — 4/5 찬성(제미나이, 오픈120, 오픈20, 뮤즈)",
+   "weights": {
+    "scalp": 70,
+    "daily": 30
+   },
+   "cost": 0.01166,
+   "seats": [
+    {
+     "label": "제미나이",
+     "verdict": "BUY",
+     "pick": "328130",
+     "summary": "루닛 1.13 Failed Wave 스프링 반등 자리, 거래량 유입 및 우수한 RR",
+     "confidence": 85.0
+    },
+    {
+     "label": "오픈120",
+     "verdict": "BUY",
+     "pick": "328130",
+     "summary": "루닛 1.13 Failed Wave 구조가 유효해 매수 권장",
+     "confidence": 88.0
+    },
+    {
+     "label": "오픈20",
+     "verdict": "BUY",
+     "pick": "328130",
+     "summary": "루닛 1.13 Failed Wave 스프링 단타가 가장 높은 RR과 위험 대비 수익을 제공.",
+     "confidence": 90.0
+    },
+    {
+     "label": "뮤즈",
+     "verdict": "BUY",
+     "pick": "328130",
+     "summary": "루닛 1.13 스프링 터치와 거래량 확인, 눌림 지정가 단타 진입",
+     "confidence": 70.0
+    },
+    {
+     "label": "클로드",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "8개 후보 모두 추격·거래량 약세·구조 불확실성으로 현금 보유 권고.",
+     "confidence": 35.0
     }
    ]
   }
