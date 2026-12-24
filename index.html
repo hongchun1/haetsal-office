@@ -460,11 +460,11 @@
        · 5인(AI) 회의 + 피클 종합이 지정가·수량·손절·익절·전략비중을 정한다. 실제 주문 없음.
        · 회의·점검·정산 루틴이 이 블록만 고치면 요약 타일·회의록·사이클 카드가 같이 바뀐다. */
     const AI6_TRADE = {
- "asof": "2026-12-23 15:39",
+ "asof": "2026-12-24 09:18",
  "capital": 1000000,
  "cash": 830200,
- "total_equity": 1013500,
- "return_pct": 1.35,
+ "total_equity": 1005100,
+ "return_pct": 0.51,
  "weights": {
   "scalp": 65,
   "daily": 35
@@ -477,7 +477,7 @@
    "mode": "단타",
    "qty": 6,
    "entry": 30550,
-   "last": 30550.0,
+   "last": 29150.0,
    "stop": 27500,
    "tp1": 40600,
    "tp2": 49100,
@@ -502,56 +502,6 @@
   }
  ],
  "meetings": [
-  {
-   "at": "2026-12-23 09:20",
-   "decision": "BUY",
-   "code": "491000",
-   "name": "리브스메드",
-   "mode": "단타",
-   "consensus": "리브스메드(491000) 단타 6주 29,850원 지정가 · 손절 27,500 · 1차 40,600 · 2차 49,100 — 4/5 찬성(제미나이, 오픈120, 오픈20, 뮤즈)",
-   "weights": {
-    "scalp": 60,
-    "daily": 40
-   },
-   "cost": 0.00941,
-   "seats": [
-    {
-     "label": "제미나이",
-     "verdict": "BUY",
-     "pick": "491000",
-     "summary": "리브스메드 1.13 Failed Wave 스프링 자리로 단타 매수 적합",
-     "confidence": 88.0
-    },
-    {
-     "label": "오픈120",
-     "verdict": "BUY",
-     "pick": "491000",
-     "summary": "리브스메드 1.13 Failed Wave 구조가 유효해 높은 RR와 점수로 매수",
-     "confidence": 90.0
-    },
-    {
-     "label": "오픈20",
-     "verdict": "BUY",
-     "pick": "491000",
-     "summary": "리브스메드 1.13 Failed Wave가 RR 4.57, 리스크 2,350원으로 가장 효율적",
-     "confidence": 85.0
-    },
-    {
-     "label": "뮤즈",
-     "verdict": "BUY",
-     "pick": "491000",
-     "summary": "1.13 스프링 터치 확인, RR 4.57 단타 진입 설계",
-     "confidence": 65.0
-    },
-    {
-     "label": "클로드",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "6개 후보 모두 거래량 약세·추격 위험·구조 확실성 부족으로 현금 보유 권장",
-     "confidence": 35.0
-    }
-   ]
-  },
   {
    "at": "2026-12-23 11:35",
    "decision": "HOLD",
@@ -649,6 +599,56 @@
      "pick": null,
      "summary": "리브스메드 기존 대기 중·와이코프 후보들 추격 위험·1.13 종목들 거래량 약세 → 현금 보유 우선",
      "confidence": 35.0
+    }
+   ]
+  },
+  {
+   "at": "2026-12-24 09:18",
+   "decision": "HOLD",
+   "code": "005930",
+   "name": "삼성전자",
+   "mode": null,
+   "consensus": "삼성전자(005930) 매수 보류 — 찬성 2/5 — 3표 미달",
+   "weights": {
+    "scalp": 65,
+    "daily": 35
+   },
+   "cost": 0.006562,
+   "seats": [
+    {
+     "label": "제미나이",
+     "verdict": "PASS",
+     "pick": null,
+     "summary": "삼성전자는 거래량 배수가 0.07배로 모멘텀과 수급이 부족해 패스합니다.",
+     "confidence": 30.0
+    },
+    {
+     "label": "오픈120",
+     "verdict": "BUY",
+     "pick": "005930",
+     "summary": "RR 4.81, 손절 -5% 내외로 구조 충족",
+     "confidence": 85.0
+    },
+    {
+     "label": "오픈20",
+     "verdict": "BUY",
+     "pick": "005930",
+     "summary": "삼성전자 1주 매수, 손절 5% 이내, 수익률 4.8배 예상",
+     "confidence": 78.0
+    },
+    {
+     "label": "뮤즈",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "거래량 0.07배·MA20 아래로 크릭 돌파 전 진입 보류",
+     "confidence": 58.0
+    },
+    {
+     "label": "클로드",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "Spring 저점 이후 5거래일 경과, 거래량 0.07배 부족, 추격 위험 높음.",
+     "confidence": 25.0
     }
    ]
   }
