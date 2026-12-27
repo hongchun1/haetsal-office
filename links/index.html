@@ -309,7 +309,7 @@
   <div class="searchbar">
     <div class="field">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="지역 · 번호 · 특징 검색 (예: 남해, 19탄, 온수풀)" aria-label="지역, 번호, 특징으로 숙소 검색">
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="지역·번호·특징 검색 (예: 남해, 19탄)" aria-label="지역, 번호, 특징으로 숙소 검색">
       <button id="clear" type="button" aria-label="검색어 지우기">✕</button>
     </div>
     <div class="chips" id="chips" role="group" aria-label="특징 필터"></div>
@@ -525,7 +525,7 @@
   }
 
   function norm(s) {
-    return String(s || "").toLowerCase().replace(/\s+/g, "");
+    return String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
   }
 
   // 검색 색인 만들기
@@ -580,12 +580,18 @@
   }
 
   function render() {
-    var query = norm(qEl.value);
-    var terms = query.split(/[ ,]+/).filter(Boolean);
+    var terms = norm(qEl.value).split(/[,\s]+/).filter(Boolean);
     var shown = LIST.filter(function (it) {
       if (currentFilter !== "전체" && it.tags.indexOf(currentFilter) === -1) return false;
       for (var k = 0; k < terms.length; k++) {
-        if (it._hay.indexOf(terms[k]) === -1) return false;
+        var t = terms[k];
+        if (/^\d+탄$/.test(t)) {
+          if (it.tan !== t) return false;
+        } else if (/^\d+$/.test(t)) {
+          if (it.tan !== t + "탄") return false;
+        } else if (it._hay.indexOf(t) === -1) {
+          return false;
+        }
       }
       return true;
     });
