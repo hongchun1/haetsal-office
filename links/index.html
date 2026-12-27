@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6EC">
+<title>살림차트 · 여행 숙소 모음</title>
+<meta name="description" content="살림차트 인스타그램 릴스에 소개한 국내 여행 숙소를 번호·지역·특징으로 찾아 쿠팡트래블 예약 링크로 바로 이동하세요.">
+<meta property="og:title" content="살림차트 · 여행 숙소 모음">
+<meta property="og:description" content="번호나 지역으로 검색해 바로 확인하세요 — 온수풀·스파·오션뷰·워터파크·독채 풀빌라">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hongchun1.github.io/haetsal-office/links/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FF7A3D'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white'%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #FFF7EE;
+    --card: #FFFFFF;
+    --ink: #2B2118;
+    --body: #5E4E42;
+    --muted: #8A7566;
+    --accent: #FF7A3D;
+    --accent-deep: #EF5A1A;
+    --accent-soft: #FFF0E2;
+    --line: #F4E3D2;
+    --shadow: 0 6px 18px rgba(180, 110, 60, .10);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(120% 400px at 50% -60px, #FFE3C9 0%, rgba(255, 227, 201, 0) 70%),
+      var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+
+  /* ── 헤더 ── */
+  .hero { padding: 28px 4px 14px; text-align: center; }
+  .hero h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.3;
+  }
+  .hero h1 .dot { color: var(--accent); }
+  .hero .sub { margin: 8px 0 0; color: var(--body); font-size: 15px; }
+  .disclosure {
+    margin: 14px auto 0;
+    padding: 9px 12px;
+    max-width: 440px;
+    border: 1px solid #F6DCC5;
+    border-radius: 12px;
+    background: #FFFBF6;
+    color: #7B6352;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  /* ── 검색 (스티키) ── */
+  .searchbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 0 -16px;
+    padding: 10px 16px 10px;
+    background: rgba(255, 247, 238, .93);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(244, 227, 210, .7);
+  }
+  .field { position: relative; }
+  .field svg {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    color: #C08E6B;
+    pointer-events: none;
+  }
+  #q {
+    width: 100%;
+    height: 50px;
+    padding: 0 44px 0 44px;
+    border: 1.5px solid #F0D6BE;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 16px;
+    font-family: inherit;
+    outline: none;
+    box-shadow: 0 2px 8px rgba(180, 110, 60, .06);
+  }
+  #q::placeholder { color: #B79D89; }
+  #q:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 122, 61, .16); }
+  #clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: #F7EBDF;
+    color: #8A6A54;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    display: none;
+  }
+  #clear.show { display: block; }
+  .chips {
+    display: flex;
+    gap: 8px;
+    margin: 10px -16px 0;
+    padding: 0 16px 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    border: 1px solid #F0D6BE;
+    border-radius: 999px;
+    background: #fff;
+    color: #8A5A36;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 700;
+  }
+  .count {
+    margin: 10px 4px 4px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* ── 카드 ── */
+  main { padding: 4px 0 28px; }
+  .list { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    padding: 18px 18px 16px;
+    border: 1px solid #FBEBDB;
+    border-radius: 20px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #FF914D, #FF641F);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+  }
+  .region {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #B4541F;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .region svg { width: 14px; height: 14px; }
+  .soon {
+    margin-left: auto;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #FFF3D6;
+    color: #9A6A00;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -.015em;
+  }
+  .feature {
+    margin: 6px 0 0;
+    color: var(--body);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .tag {
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: #A0582A;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 54px;
+    margin-top: 14px;
+    padding: 0 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #FF8A3D, #FF5A17);
+    box-shadow: 0 6px 14px rgba(255, 100, 30, .28);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    text-decoration: none;
+    touch-action: manipulation;
+  }
+  .cta:active { transform: scale(.985); filter: brightness(.96); }
+  .sub-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 16px;
+    margin-top: 11px;
+    font-size: 13.5px;
+  }
+  .sub-links a, .sub-links span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 2px;
+    color: #8A6A54;
+    text-decoration: none;
+    border-bottom: 1px dotted #D9BBA2;
+  }
+  .sub-links span { border-bottom: 0; color: #B29A87; }
+  .sub-links svg { width: 13px; height: 13px; }
+
+  /* ── 빈 결과 / 푸터 ── */
+  .empty {
+    display: none;
+    padding: 36px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .empty.show { display: block; }
+  .empty b { display: block; margin-bottom: 6px; color: var(--ink); font-size: 16px; }
+  .empty button {
+    margin-top: 12px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: #A0582A;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  footer {
+    padding: 22px 16px calc(30px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    text-align: center;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+  footer p { margin: 2px 0; }
+  footer a { color: #A0663C; font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>살림차트 <span class="dot">·</span> 여행 숙소 모음</h1>
+    <p class="sub">번호나 지역으로 검색해 바로 확인하세요</p>
+    <p class="disclosure">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  </header>
+
+  <div class="searchbar">
+    <div class="field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="지역 · 번호 · 특징 검색 (예: 남해, 19탄, 온수풀)" aria-label="지역, 번호, 특징으로 숙소 검색">
+      <button id="clear" type="button" aria-label="검색어 지우기">✕</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="특징 필터"></div>
+  </div>
+
+  <p class="count" id="count" aria-live="polite"></p>
+  <main>
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty">
+      <b>검색 결과가 없어요</b>
+      다른 지역·번호·특징으로 검색해 보세요.
+      <br><button type="button" id="reset">전체 보기</button>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <p>가격·운영 정보는 예약 시점에 따라 달라질 수 있어요.</p>
+  <p>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  <p><a href="https://www.instagram.com/sallim_chart/" target="_blank" rel="noopener noreferrer">인스타그램 @sallim_chart</a></p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // 최신순(20탄 → 1탄). 링크는 쿠팡트래블 직접 링크(없으면 검색 링크) + 보조 검색 링크.
+  var LIST = [
+    {
+      tan: "20탄", region: "강원 홍천",
+      name: "11914 프라이빗 스파 & 빌라",
+      feature: "홍천강 조망 · 24시간 야외 제트 스파 독채 7채",
+      tags: ["온수풀·스파", "독채·풀빌라"],
+      extra: "야외 제트 스파 이용료 별도(유료 옵션)",
+      book: "https://link.coupang.com/a/jOYA7HztAa",
+      search: "https://link.coupang.com/a/jOYCVNVV6G",
+      reel: "",
+      soon: true
+    },
+    {
+      tan: "19탄", region: "경남 남해",
+      name: "남해 비마이아일랜드 풀빌라",
+      feature: "하루 두 팀 독채 · 2층 온수풀·월풀 스파·150인치 홈시어터",
+      tags: ["온수풀·스파", "독채·풀빌라"],
+      extra: "미온수 이용료 별도",
+      book: "https://link.coupang.com/a/jOddthQRAi",
+      search: "https://link.coupang.com/a/jOdfcZ3wOa",
+      reel: "https://www.instagram.com/reel/Dhbo1YLt6i8/"
+    },
+    {
+      tan: "18탄", region: "충남 보령",
+      name: "보령 라바풀빌라",
+      feature: "무창포 해변 앞 · 통창 실내 개별 온수풀·제트스파·히노끼",
+      tags: ["오션뷰·바다", "온수풀·스파", "독채·풀빌라"],
+      extra: "개별 수영장·히노끼 유료 옵션",
+      book: "https://link.coupang.com/a/jNiToMkyu4",
+      search: "https://link.coupang.com/a/jNiVor5c0y",
+      reel: "https://www.instagram.com/reel/DhaG3zmtdYC/"
+    },
+    {
+      tan: "17탄", region: "전남 구례",
+      name: "도화온천풀빌라",
+      feature: "지리산 온천수 독채 5채 · 개별 온천수영장+노천탕",
+      tags: ["온수풀·스파", "독채·풀빌라"],
+      extra: "노천탕·수영장 물값 별도",
+      book: "https://link.coupang.com/a/jMxLa2RHWu",
+      search: "https://link.coupang.com/a/jMxMLwIrLw",
+      reel: "https://www.instagram.com/reel/DhY7ZxAtnpF/"
+    },
+    {
+      tan: "16탄", region: "전남 여수 돌산",
+      name: "블루망고 풀빌라&리조트",
+      feature: "겨울 바다 앞 온수풀 풀빌라 · 객실별 개별 수영장·자쿠지",
+      tags: ["오션뷰·바다", "온수풀·스파", "독채·풀빌라"],
+      extra: "개별 풀 온수는 조건·추가요금",
+      book: "https://link.coupang.com/a/jLNCv6aP1g",
+      search: "https://link.coupang.com/a/jLND7Cy7xI",
+      reel: "https://www.instagram.com/reel/DhX2_SatPNl/"
+    },
+    {
+      tan: "15탄", region: "전남 신안 자은도",
+      name: "라마다프라자&씨원리조트 자은도",
+      feature: "겨울에도 여는 실내 워터파크&사우나 · 오션 스위트 패밀리",
+      tags: ["수영장·워터파크", "오션뷰·바다"],
+      extra: "인피니티풀 동계 미운영",
+      book: "https://link.coupang.com/a/jLEBWrOvaC",
+      search: "https://link.coupang.com/a/jLECXrKMJE",
+      reel: "https://www.instagram.com/reel/DhXkUGHtTZM/"
+    },
+    {
+      tan: "14탄", region: "부산 해운대",
+      name: "해운대 썬클라우드 호텔",
+      feature: "해운대해수욕장 도보 3분 · 통창 오션뷰 레지던스형",
+      tags: ["오션뷰·바다"],
+      extra: "야외 수영장 하계 운영",
+      book: "https://link.coupang.com/a/jKT9TuA9sG",
+      search: "https://link.coupang.com/a/jKUa40FNm0",
+      reel: "https://www.instagram.com/reel/DhWqDR5tm26/"
+    },
+    {
+      tan: "13탄", region: "전남 해남",
+      name: "해남126 오시아노 호텔",
+      feature: "땅끝 서해 낙조 · 120실 전 객실 오션뷰·온수 인피니티풀",
+      tags: ["오션뷰·바다", "수영장·워터파크"],
+      extra: "인피니티풀 동계 일정은 예약 전 확인",
+      book: "https://link.coupang.com/a/jJZTK9vTqe",
+      search: "https://link.coupang.com/a/jJZUyBKHXo",
+      reel: "https://www.instagram.com/reel/DhVGPnjthgt/"
+    },
+    {
+      tan: "11탄", region: "강원 강릉 주문진",
+      name: "SL호텔 강릉",
+      feature: "주문진 동해 일출 · 창가 욕조·테라스 자쿠지·16층 하늘공원",
+      tags: ["오션뷰·바다"],
+      extra: "수영장 동계 미운영",
+      book: "https://link.coupang.com/a/jIkNMYYmYK",
+      search: "",
+      reel: "https://www.instagram.com/reel/DhTa1dhtCAT/",
+      bookNote: "쿠팡트래블 검색으로 연결"
+    },
+    {
+      tan: "10탄", region: "경기 김포",
+      name: "호텔 마리나베이 코리아",
+      feature: "아라뱃길 통유리 3층 실내 수영장 · 동물 테마 키즈룸",
+      tags: ["수영장·워터파크"],
+      extra: "수영장 겨울 11~3월 운영",
+      book: "https://link.coupang.com/a/jFUDqJvc6K",
+      search: "https://link.coupang.com/a/jFUFjeOjfg",
+      reel: "https://www.instagram.com/reel/DhRIb0_tmui/"
+    },
+    {
+      tan: "9탄", region: "경남 사천",
+      name: "사천 아르떼리조트 스파&풀빌라",
+      feature: "30m 사계절 온수 인피니티풀 · 풀빌라 개인 미온수 풀",
+      tags: ["오션뷰·바다", "온수풀·스파"],
+      extra: "",
+      book: "https://link.coupang.com/a/jE0Ql1Hwfk",
+      search: "https://link.coupang.com/a/jE0Sj3BHuS",
+      reel: "https://www.instagram.com/reel/DhNZI58trZt/"
+    },
+    {
+      tan: "5탄", region: "경기 가평",
+      name: "가평 디에펠 풀빌라",
+      feature: "2층 단독 독채 7동 · 실내 개별 온수풀(최장 9m)·자쿠지",
+      tags: ["온수풀·스파", "독채·풀빌라"],
+      extra: "야외 풀은 5~10월 운영",
+      book: "https://link.coupang.com/a/jBJkA9TdlI",
+      search: "https://link.coupang.com/a/jBJnZyt1O0",
+      reel: "https://www.instagram.com/reel/DhJtUkiNEip/"
+    },
+    {
+      tan: "4탄", region: "전남 여수 돌산",
+      name: "여수 깔라까따 호텔앤리조트 by 라테라스",
+      feature: "바다 앞 크리스마스 마을(윈터빌리지) · 전 객실 오션뷰",
+      tags: ["오션뷰·바다", "수영장·워터파크"],
+      extra: "윈터빌리지 시즌 운영(~2027.2.28)",
+      book: "https://link.coupang.com/a/jAU1nO819M",
+      search: "https://link.coupang.com/a/jAU2YfE8M8",
+      reel: "https://www.instagram.com/reel/DhHMR6gNlXP/"
+    },
+    {
+      tan: "2탄", region: "강원 정선",
+      name: "하이원리조트 그랜드호텔",
+      feature: "고원 온수풀 · 7층 인피니티풀 '블루스카이'",
+      tags: ["온수풀·스파", "수영장·워터파크"],
+      extra: "컨벤션타워 7층",
+      book: "https://link.coupang.com/a/jzfovNLDS8",
+      search: "https://link.coupang.com/a/jzfNKSAO4G",
+      reel: "https://www.instagram.com/reel/DhEhCsmtBV8/"
+    },
+    {
+      tan: "1탄", region: "강원 양양",
+      name: "더 앤 리조트 호텔&스파",
+      feature: "겨울 온천수 야외 스파 '가든온' · 오색탕·불꽃분수",
+      tags: ["온수풀·스파"],
+      extra: "가든온 겨울 운영 12~3월",
+      book: "https://link.coupang.com/a/jyC8fKYSQu",
+      search: "",
+      reel: "https://www.instagram.com/reel/DhDaNO6NaJ6/",
+      bookNote: "쿠팡트래블 검색으로 연결"
+    }
+  ];
+
+  // 검색용 추가 키워드 (지역·특징 동의어)
+  var KEYWORDS = {
+    "20탄": "강원도 홍천군 독채 프라이빗 스파 빌라 제트스파 불멍 바비큐 홍천강 펜션 풀빌라",
+    "19탄": "경상남도 남해군 창선 독채 풀빌라 온수풀 월풀 스파 홈시어터 하루두팀 비마이아일랜드",
+    "18탄": "충청남도 보령 무창포 해수욕장 오션뷰 풀빌라 실내 온수풀 제트스파 히노끼 라바 서해",
+    "17탄": "전라남도 구례 지리산 온천 독채 풀빌라 온천수영장 노천탕 게르마늄 도화",
+    "16탄": "전라남도 여수 돌산 바다 풀빌라 리조트 온수풀 자쿠지 개별수영장 스파 블루망고",
+    "15탄": "전라남도 신안 자은도 리조트 실내 워터파크 사우나 오션뷰 패밀리 씨원 라마다 섬",
+    "14탄": "부산 해운대 해수욕장 오션뷰 호텔 레지던스 통창 스위트 해변 썬클라우드",
+    "13탄": "전라남도 해남 땅끝 오션뷰 호텔 인피니티풀 온수풀 해남126 오시아노 낙조",
+    "11탄": "강원도 강릉 주문진 바다 오션뷰 호텔 일출 창가욕조 자쿠지 하늘공원 SL",
+    "10탄": "경기도 김포 아라뱃길 실내 수영장 호텔 키즈룸 마리나베이 수도권",
+    "9탄": "경상남도 사천 남해 바다 온수풀 인피니티풀 풀빌라 리조트 아르떼 스파",
+    "5탄": "경기도 가평 독채 풀빌라 온수풀 실내풀 자쿠지 디에펠 연인산",
+    "4탄": "전라남도 여수 돌산 크리스마스 마을 윈터빌리지 오션뷰 호텔 리조트 실내수영장 깔라까따 라테라스",
+    "2탄": "강원도 정선 하이원 리조트 고원 인피니티풀 온수풀 블루스카이 스위스",
+    "1탄": "강원도 양양 더앤 리조트 호텔 스파 온천 온천수 야외스파 가든온 오색탕 불꽃분수"
+  };
+
+  var FILTERS = ["전체", "온수풀·스파", "오션뷰·바다", "수영장·워터파크", "독채·풀빌라"];
+
+  var PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+  var SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+  var PLAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none"/></svg>';
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function norm(s) {
+    return String(s || "").toLowerCase().replace(/\s+/g, "");
+  }
+
+  // 검색 색인 만들기
+  LIST.forEach(function (it, i) {
+    it._i = i;
+    it._hay = norm([
+      it.tan, it.region, it.name, it.feature, it.tags.join(" "), it.extra,
+      KEYWORDS[it.tan] || ""
+    ].join(" "));
+  });
+
+  var listEl = document.getElementById("list");
+  var emptyEl = document.getElementById("empty");
+  var countEl = document.getElementById("count");
+  var qEl = document.getElementById("q");
+  var clearEl = document.getElementById("clear");
+  var chipsEl = document.getElementById("chips");
+  var currentFilter = "전체";
+
+  function cardHtml(it) {
+    var tags = it.tags.map(function (t) { return '<span class="tag">#' + esc(t) + "</span>"; }).join("");
+    var soon = it.soon ? '<span class="soon">릴스 준비 중</span>' : "";
+
+    var sub = "";
+    if (it.search && it.search !== it.book) {
+      sub += '<a href="' + esc(it.search) + '" target="_blank" rel="noopener noreferrer sponsored">' + SEARCH_ICON + "쿠팡트래블에서 검색</a>";
+    }
+    if (it.reel) {
+      sub += '<a href="' + esc(it.reel) + '" target="_blank" rel="noopener noreferrer">' + PLAY_ICON + "인스타 릴스 보기</a>";
+    } else if (it.soon) {
+      sub += "<span>" + PLAY_ICON + "릴스 영상 준비 중</span>";
+    }
+    if (it.bookNote) {
+      sub += "<span>" + esc(it.bookNote) + "</span>";
+    }
+
+    return (
+      '<article class="card">' +
+        '<div class="card-top">' +
+          '<span class="badge">' + esc(it.tan) + "</span>" +
+          '<span class="region">' + PIN + esc(it.region) + "</span>" +
+          soon +
+        "</div>" +
+        '<h2 class="name">' + esc(it.name) + "</h2>" +
+        '<p class="feature">' + esc(it.feature) + "</p>" +
+        (it.extra ? '<p class="feature" style="color:#8A7566;font-size:13px;margin-top:2px">※ ' + esc(it.extra) + "</p>" : "") +
+        '<div class="tags">' + tags + "</div>" +
+        '<a class="cta" href="' + esc(it.book) + '" target="_blank" rel="noopener noreferrer sponsored">예약·가격 보기 <span aria-hidden="true">→</span></a>' +
+        (sub ? '<div class="sub-links">' + sub + "</div>" : "") +
+      "</article>"
+    );
+  }
+
+  function render() {
+    var query = norm(qEl.value);
+    var terms = query.split(/[ ,]+/).filter(Boolean);
+    var shown = LIST.filter(function (it) {
+      if (currentFilter !== "전체" && it.tags.indexOf(currentFilter) === -1) return false;
+      for (var k = 0; k < terms.length; k++) {
+        if (it._hay.indexOf(terms[k]) === -1) return false;
+      }
+      return true;
+    });
+
+    listEl.innerHTML = shown.map(cardHtml).join("");
+    emptyEl.classList.toggle("show", shown.length === 0);
+    countEl.textContent = (currentFilter === "전체" && !terms.length)
+      ? "전체 " + LIST.length + "곳 · 최신순"
+      : "검색 결과 " + shown.length + "곳";
+    clearEl.classList.toggle("show", qEl.value.length > 0);
+  }
+
+  function setFilter(f) {
+    currentFilter = f;
+    Array.prototype.forEach.call(chipsEl.children, function (c) {
+      c.setAttribute("aria-pressed", c.dataset.filter === f ? "true" : "false");
+    });
+    render();
+  }
+
+  // 필터 칩
+  FILTERS.forEach(function (f) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.dataset.filter = f;
+    b.textContent = f;
+    b.setAttribute("aria-pressed", f === "전체" ? "true" : "false");
+    b.addEventListener("click", function () { setFilter(f); });
+    chipsEl.appendChild(b);
+  });
+
+  qEl.addEventListener("input", render);
+  qEl.addEventListener("search", render);
+  clearEl.addEventListener("click", function () { qEl.value = ""; render(); qEl.focus(); });
+  document.getElementById("reset").addEventListener("click", function () {
+    qEl.value = "";
+    setFilter("전체");
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
