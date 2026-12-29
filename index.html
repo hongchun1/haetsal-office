@@ -457,21 +457,21 @@
     /* PTRADE_US-START · 미장 나스닥100 일봉 와이코프 가상매매 (원본: work/wyckoff_us/state/portfolio.json)
        · 06:20 마감 정산 루틴이 이 블록만 고치면 카드와 상세 모달이 같이 바뀐다. */
     const US_TRADE = {
-      asof: "2026-12-28(월) 마감 · 12/29 06:23 KST 갱신 (체결 0·청산 0)",
+      asof: "2026-12-29(화) 마감 · 12/30 06:25 KST 갱신 (체결 0·청산 0)",
       capital: 2000,
       riskPct: 1,
       riskAmount: 20,
       cash: 38.82,
       positions: [
-        { code: "CTAS", name: "Cintas",       qty: 1, entry: 219.71, last: 229.50, stop: 209.00, t1: 235.55, opened: "2026-12-11" },
-        { code: "CPRT", name: "Copart",       qty: 3, entry: 31.84,  last: 33.96,  stop: 30.19,  t1: 36.72,  opened: "2026-12-11" },
-        { code: "PCAR", name: "PACCAR",       qty: 3, entry: 107.06, last: 107.46, stop: 100.50, t1: 117.34, opened: "2026-12-14" },
-        { code: "PLTR", name: "Palantir",     qty: 1, entry: 175.89, last: 206.82, stop: 164.10, t1: 216.38, opened: "2026-12-15" },
-        { code: "CCEP", name: "Coca-Cola EP", qty: 2, entry: 116.47, last: 116.60, stop: 109.65, t1: 125.97, opened: "2026-12-15" },
-        { code: "AMGN", name: "Amgen",        qty: 1, entry: 461.05, last: 474.83, stop: 455.10, t1: 522.26, opened: "2026-12-16" },
-        { code: "FAST", name: "Fastenal",     qty: 4, entry: 51.21,  last: 52.52,  stop: 49.79,  t1: 56.39,  opened: "2026-12-16" },
-        { code: "PDD",  name: "PDD Holdings", qty: 2, entry: 85.85,  last: 89.34,  stop: 82.64,  t1: 93.69,  opened: "2026-12-18" },
-        { code: "MNST", name: "Monster Beverage", qty: 1, entry: 44.12, last: 44.35, stop: 41.41, t1: 50.47, opened: "2026-12-21" }
+        { code: "CTAS", name: "Cintas",       qty: 1, entry: 219.71, last: 231.82, stop: 209.00, t1: 235.55, opened: "2026-12-11" },
+        { code: "CPRT", name: "Copart",       qty: 3, entry: 31.84,  last: 34.09,  stop: 30.19,  t1: 36.72,  opened: "2026-12-11" },
+        { code: "PCAR", name: "PACCAR",       qty: 3, entry: 107.06, last: 107.91, stop: 100.50, t1: 117.34, opened: "2026-12-14" },
+        { code: "PLTR", name: "Palantir",     qty: 1, entry: 175.89, last: 208.53, stop: 164.10, t1: 216.38, opened: "2026-12-15" },
+        { code: "CCEP", name: "Coca-Cola EP", qty: 2, entry: 116.47, last: 116.91, stop: 109.65, t1: 125.97, opened: "2026-12-15" },
+        { code: "AMGN", name: "Amgen",        qty: 1, entry: 461.05, last: 476.59, stop: 455.10, t1: 522.26, opened: "2026-12-16" },
+        { code: "FAST", name: "Fastenal",     qty: 4, entry: 51.21,  last: 52.40,  stop: 49.79,  t1: 56.39,  opened: "2026-12-16" },
+        { code: "PDD",  name: "PDD Holdings", qty: 2, entry: 85.85,  last: 88.15,  stop: 82.64,  t1: 93.69,  opened: "2026-12-18" },
+        { code: "MNST", name: "Monster Beverage", qty: 1, entry: 44.12, last: 44.31, stop: 41.41, t1: 50.47, opened: "2026-12-21" }
       ],
       closed: [
         { code: "FER",   name: "Ferrovial", qty: 9,  entry: 61.50,  exit: 59.90,  pnl: -14.40, pnlPct: -2.60, at: "12/10 13:34 ET", reason: "손절(당일)" },
@@ -482,10 +482,10 @@
         { code: "CSCO",  name: "Cisco",     qty: 2,  entry: 114.92, exit: 126.62, pnl: 23.40,  pnlPct: 10.18, at: "12/18 09:32 ET", reason: "1차 익절" }
       ],
       orders: [],
-      skipped: "MPWR($1,444.68·0주)·VRTX($522.51·1주)·NFLX($64.60·7주)·BKNG($151.58·2주)·ODFL($172.61·2주) — 현금 $38.82로 5종목 전원 스킵 (최저가 NFLX 1주 $64.60도 현금 초과 · 주문표 이론 투자금 $1,623.09 > 집행 가능 현금 $38.82)",
-      watch: "하모닉 12-28 재스캔 정규 후보 0건 · 근접: ROST(Butterfly 82.1 · PRZ $178.04~$194.93 · 종가 $196.77 · D 11봉 전) · KDP(Gartley 60.1 · PRZ $30.84~$32.75 · 종가 $33.35 · D 7봉 전) — 관찰",
-      session: "다음 세션 12/29(화) 09:30 ET 개장 = 23:30 KST · 마감 12/30(수) 06:00 KST",
-      nextShort: "12/29(화) 예정 체결 0종목 · 현금 $38.82 (5종목 전원 현금 부족 스킵)"
+      skipped: "MPWR($1,426.06·0주)·BKNG($149.19·3주)·GEHC($79.96·4주)·VRTX($522.24·1주)·ROP($458.84·0주) — 현금 $38.82로 5종목 전원 스킵 (최저가 GEHC 1주 $79.96도 현금 초과 · 주문표 이론 투자금 $1,289.65 > 집행 가능 현금 $38.82)",
+      watch: "하모닉 12-29 재스캔 정규 후보 1건: SNPS(Cypher 41.7 · PRZ $399.47~$424.17 · 종가 $419.66 · D 0봉 전 · RR1 1.26) · 근접: ROST(Butterfly 82.1 · PRZ $178.04~$194.93 · 종가 $197.85) · KDP(Gartley 60.1 · PRZ $30.84~$32.75 · 종가 $33.50) — 관찰",
+      session: "다음 세션 12/30(수) 09:30 ET 개장 = 23:30 KST · 마감 12/31(목) 06:00 KST",
+      nextShort: "12/30(수) 예정 체결 0종목 · 현금 $38.82 (5종목 전원 현금 부족 스킵)"
     };
     /* PTRADE_US-END */
 
