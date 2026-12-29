@@ -483,14 +483,14 @@
        · 5인(AI) 회의 + 피클 종합이 지정가·수량·손절·익절·전략비중을 정한다. 실제 주문 없음.
        · 회의·점검·정산 루틴이 이 블록만 고치면 요약 타일·회의록·사이클 카드가 같이 바뀐다. */
     const AI6_TRADE = {
- "asof": "2026-12-29 09:20",
+ "asof": "2026-12-29 11:35",
  "capital": 1000000,
  "cash": 775300.0,
- "total_equity": 1019700,
- "return_pct": 1.97,
+ "total_equity": 1006900,
+ "return_pct": 0.69,
  "weights": {
-  "scalp": 70,
-  "daily": 30
+  "scalp": 65,
+  "daily": 35
  },
  "positions": [
   {
@@ -500,7 +500,7 @@
    "mode": "단타",
    "qty": 8,
    "entry": 29100,
-   "last": 30550.0,
+   "last": 28950.0,
    "stop": 26300,
    "tp1": 37500,
    "tp2": 44650,
@@ -538,56 +538,6 @@
   }
  ],
  "meetings": [
-  {
-   "at": "2026-12-28 11:40",
-   "decision": "HOLD",
-   "code": "034730",
-   "name": "SK",
-   "mode": null,
-   "consensus": "SK(034730) 매수 보류 — 찬성 1/5 — 3표 미달",
-   "weights": {
-    "scalp": 70,
-    "daily": 30
-   },
-   "cost": 0.012445,
-   "seats": [
-    {
-     "label": "제미나이",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "엑스게이트 지정가 대기 중이며 신규 진입은 관망",
-     "confidence": 50.0
-    },
-    {
-     "label": "오픈120",
-     "verdict": "BUY",
-     "pick": "034730",
-     "summary": "SK 1.13 Failed Wave 구조가 유효, RR 4.76",
-     "confidence": 78.0
-    },
-    {
-     "label": "오픈20",
-     "verdict": "BUY",
-     "pick": "356680",
-     "summary": "엑스게이트 1.13 Failed Wave 스프링 단타, 위험이 1회 손실 한도 내에 있음",
-     "confidence": 72.0
-    },
-    {
-     "label": "뮤즈",
-     "verdict": "BUY",
-     "pick": null,
-     "summary": "",
-     "confidence": null
-    },
-    {
-     "label": "클로드",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "1.13 Failed Wave 후보들 거래량 약세·추격 위험, 와이코프 후보들 구조 모호·손절폭 불안정.",
-     "confidence": 35.0
-    }
-   ]
-  },
   {
    "at": "2026-12-28 14:40",
    "decision": "BUY",
@@ -684,6 +634,56 @@
      "verdict": "HOLD",
      "pick": null,
      "summary": "5개 후보 모두 거래량·구조 신뢰도 약함. 현물 1종목 보유 중 추가 진입 유보.",
+     "confidence": 35.0
+    }
+   ]
+  },
+  {
+   "at": "2026-12-29 11:35",
+   "decision": "HOLD",
+   "code": "456010",
+   "name": "아이씨티케이",
+   "mode": null,
+   "consensus": "아이씨티케이(456010) 매수 보류 — 이미 보유/대기 중인 종목이라 중복 진입하지 않음",
+   "weights": {
+    "scalp": 65,
+    "daily": 35
+   },
+   "cost": 0.009667,
+   "seats": [
+    {
+     "label": "제미나이",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "시장 약세 속 거래대금 부진하여 관망 필요",
+     "confidence": 55.0
+    },
+    {
+     "label": "오픈120",
+     "verdict": "BUY",
+     "pick": "456010",
+     "summary": "ICTK 1.13 Failed Wave 구조가 유효해 매수 추천",
+     "confidence": 85.0
+    },
+    {
+     "label": "오픈20",
+     "verdict": "PASS",
+     "pick": null,
+     "summary": "모든 후보는 1회 손실 한도 내 수량이 0이므로 매수 불가",
+     "confidence": 0.0
+    },
+    {
+     "label": "뮤즈",
+     "verdict": "BUY",
+     "pick": "068270",
+     "summary": "셀트리온 LPS 눌림 219,500원 지정가 일봉 진입이 유리",
+     "confidence": 64.0
+    },
+    {
+     "label": "클로드",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "6개 모두 진입 타이밍 약하거나 위험 요소 과다—추격 회피, 다음 신호 대기.",
      "confidence": 35.0
     }
    ]
