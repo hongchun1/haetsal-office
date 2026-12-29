@@ -112,6 +112,11 @@
   .asset.ai6 .a-lab{color:#c9c3ff}
   .asset.ai6 .a-tag{background:rgba(169,140,255,.16);color:#c0b6ff}
   .asset.ai6 .a-val{font-size:17px}
+  .asset.real{grid-column:1/-1;background:linear-gradient(115deg,#14251f 0%,#151d26 55%,#171a2a 100%);border-color:#2c4a3f}
+  .asset.real .a-lab{color:#9be3c0}
+  .asset.real .a-tag{background:rgba(62,201,138,.14);color:#6fdc9f}
+  .asset.real .a-val{font-size:16px}
+  .asset.real.on{border-color:#3d7a63}
   .wbar{display:flex;height:6px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.07);margin-top:7px}
   .wbar i{display:block;height:100%}
   .wbar .w1{background:linear-gradient(90deg,#f0a45c,#e0763c)}
@@ -282,6 +287,7 @@
   <nav class="tabs" id="tabs">
     <button class="tab on" data-f="all">전체 <b id="cnt-all"></b></button>
     <button class="tab" data-f="kr">☀️ 국장 <b id="cnt-kr"></b></button>
+    <button class="tab" data-f="real">💼 실계좌 <b id="cnt-real"></b></button>
     <button class="tab" data-f="us">🌙 미장 <b id="cnt-us"></b></button>
     <button class="tab" data-f="ai6">🤖 AI 6인 <b id="cnt-ai6"></b></button>
   </nav>
@@ -318,6 +324,7 @@
   <section class="arch" id="arch"></section>
 
   <p class="foot">
+    <b>실계좌(토스증권 자동매매)</b>는 실제 계좌 체결분으로 가상매매 원장과 따로 표시하며 합산하지 않습니다.<br/>
     <b>가상매매</b>는 모의 계좌라 실제 주문이 없고 수수료·세금도 계산하지 않습니다(원장: <b>work/harmonic-trading</b>·<b>work/wyckoff_us</b>·<b>work/ai6-trading</b>.<br/>
     시세는 네이버금융에서 15초마다 자동 갱신하며, 최종 판단은 직접 확인하세요.
   </p>
@@ -419,6 +426,23 @@
       nextShort: "보유 LG화학 1주 266,000(2026-12-24·복기 12/30) · 대기 없음 · 메지온 1차 익절 완료(+39,000원)"
     };
     /* PTRADE_KR-END */
+
+    /* REAL_ACCOUNTS-START · 💼 실계좌 · 토스증권 (자동매매 봇) — 가상매매(PTRADE_KR)와 완전히 별도 원장
+       · 실제 토스증권 계좌에서 자동매매 봇이 체결한 보유 종목만 적는다. 가상매매 현금·총자본과 절대 합산하지 않는다.
+       · last = 최근 확인 현재가(화면은 15초 시세로 갱신) · opened = 진입일 · due = 복기 만기일 · stop = 구조 손절 · tp1/tp2 = 익절 목표 */
+    const REAL_ACCOUNTS = {
+      broker: "토스증권",
+      asof: "2026-12-29(화) 11:06 기준",
+      positions: [
+        { name: "포스코DX", code: "022100", market: "KOSPI", qty: 13, entry: 23450, last: 23675,
+          stop: 21800, tp1: 25850, tp2: 29950, opened: "2026-12-23", due: "2026-12-29",
+          pattern: "토스 자동매매 봇" },
+        { name: "셀트리온제약", code: "068760", market: "KOSDAQ", qty: 7, entry: 42700, last: 42500,
+          stop: 40650, tp1: 45750, tp2: 48950, opened: "2026-12-29", due: "2027-01-04",
+          pattern: "토스 자동매매 봇" }
+      ]
+    };
+    /* REAL_ACCOUNTS-END */
 
     /* PTRADE_US-START · 미장 나스닥100 일봉 와이코프 가상매매 (원본: work/wyckoff_us/state/portfolio.json)
        · 06:20 마감 정산 루틴이 이 블록만 고치면 카드와 상세 모달이 같이 바뀐다. */
@@ -670,7 +694,7 @@
 
     /* ══════════════════════════════════════════════════════════════════════
        햇살 오피스 · 사이클 대시보드 — 2026-12-17 전면 개편
-       · 화면은 가상매매(국장·미장)만. 쿠팡체험단·상설문·월세·실보유·코인 카드 제거.
+       · 화면은 가상매매(국장·미장·AI 6인) + 실계좌(토스증권 자동매매, 별도 원장)만. 쿠팡체험단·상설문·월세·코인 카드 제거.
        · 아래 DATA 블록(PTRADE_KR · PTRADE_US 등)은
          기존 06:15 · 15:00 · 15:30 · 16:00 루틴이 그대로 갱신하는 자리다.
          블록만 바뀌면 사이클 카드가 자동으로 다시 그려진다.
@@ -689,6 +713,7 @@
         .concat((KR_TRADE.positions || []).map(function (p) { return p.code; }))
         .concat((AI6_TRADE.pending || []).map(function (o) { return o.code; }))
         .concat((AI6_TRADE.positions || []).map(function (p) { return p.code; }))
+        .concat((REAL_ACCOUNTS.positions || []).map(function (p) { return p.code; }))
         .concat(RECAP_STOCKS.filter(function (s) { return !s.closed; }).map(function (s) { return s.code; }))
     );
     const STOCK_API = "https://polling.finance.naver.com/api/realtime/domestic/stock/" + STOCK_CODES.join(",");
@@ -1054,6 +1079,39 @@
         CYCLES.push(c);
       });
 
+      /* ── ③b 실계좌 · 토스증권 자동매매 보유 (가상매매와 별도 원장 · 합산 금지) ── */
+      (REAL_ACCOUNTS.positions || []).forEach(function (p) {
+        const dueToday = p.due && shortDate(p.due) === kstMD().replace("-", "/");
+        const c = cycBase({
+          mk: "real", grp: "real", strat: "토스 자동매매", name: p.name, code: p.code, sub: p.market || "KOSPI",
+          status: "실계좌 보유", statusCls: "bd-sell", statusIco: "●", cycleTxt: "실계좌 · 자동매매",
+          found: p.opened || "", foundSub: "토스 자동매매 봇",
+          buyD: p.opened || "", buySub: "평단 " + fmtWon(p.entry) + " × " + p.qty + "주",
+          sellD: p.due || "", sellSub: "복기 만기 " + (p.due || "—") + " · 1차 " + commaWon(p.tp1) + " · 2차 " + commaWon(p.tp2),
+          sumL: "투입", sumLv: fmtWon(p.entry * p.qty), sumR: "평가", sumRv: fmtWon((p.last || p.entry) * p.qty),
+          priceKind: "won", curCode: p.code, curLabel: "현재가",
+          entry: p.entry, qty: p.qty, last: p.last, stop: p.stop, t1: p.tp1, t2: p.tp2,
+          mode: "real", pattern: p.pattern || "토스 자동매매 봇",
+          xBadges: ["실계좌", p.due ? "복기 " + shortDate(p.due) : ""].filter(Boolean)
+        });
+        c.flow = [
+          { tone: "green", cls: "bd-sell", badge: "매수", title: "토스 자동매매 봇 체결",
+            sub: (p.opened || "—") + " · 평단 " + fmtWon(p.entry) + " × " + p.qty + "주 (투입 " + fmtWon(p.entry * p.qty) + ")",
+            price: fmtWon(p.entry), qty: p.qty + "주" },
+          { tone: "red", cls: "bd-wait", badge: "손절", title: "구조 손절선",
+            sub: "손절 " + fmtWon(p.stop) + " (" + pctOr((p.stop - p.entry) / p.entry * 100) + ")",
+            price: fmtWon(p.stop), qty: "전량" },
+          { tone: "purple", cls: "bd-hold", badge: "목표", title: "1차 · 2차 익절 목표",
+            sub: "1차 " + fmtWon(p.tp1) + " (" + pctOr((p.tp1 - p.entry) / p.entry * 100) + ") · 2차 " + fmtWon(p.tp2) + " (" + pctOr((p.tp2 - p.entry) / p.entry * 100) + ")",
+            price: fmtWon(p.tp1), qty: "1차" },
+          { tone: "gold", cls: "bd-wait", badge: "복기", title: "복기 만기일",
+            sub: (p.due || "—") + (dueToday ? " (오늘)" : "") + " · 실계좌 체결분이라 가상매매 원장과 따로 표시",
+            price: "", qty: "" }
+        ];
+        c.key = "real|" + c.code + "|hold";
+        CYCLES.push(c);
+      });
+
       /* ── ④ 미장 · 보유 ── */
       (US_TRADE.positions || []).forEach(function (p) {
         const c = cycBase({
@@ -1238,6 +1296,7 @@
     const GRPS = [
       { k: "ai6", title: "🤖 AI 6인 자율매매 · 100만", sub: function () { return ""; } },
       { k: "kr", title: "☀️ 국장 · 블로그 일봉", sub: function () { return ""; } },
+      { k: "real", title: "💼 실계좌 · 토스증권 (자동매매)", sub: function () { return ""; } },
       { k: "us", title: "🌙 미장 · 나스닥100", sub: function () { return ""; } }
     ];
 
@@ -1252,6 +1311,17 @@
       if (k === "kr") {
         const s = tradeStats(KR_TRADE);
         return '총자본 <b>' + fmtWon(s.total) + '</b> <span class="' + toneCls(s.totalPct) + '">' + pctOr(s.totalPct) + '</span><br/>현금 ' + fmtWon(KR_TRADE.cash) + ' · 대기 ' + (KR_TRADE.pending || []).length + ' · 보유 ' + (KR_TRADE.positions || []).length;
+      }
+      if (k === "real") {
+        let inv = 0, val = 0;
+        const rps = REAL_ACCOUNTS.positions || [];
+        rps.forEach(function (p) {
+          const q = PX[p.code];
+          inv += p.entry * p.qty;
+          val += (q ? q.price : (p.last || p.entry)) * p.qty;
+        });
+        const pnl = val - inv, rp = inv ? pnl / inv * 100 : null;
+        return '실계좌 평가 <b>' + fmtWon(val) + '</b> <span class="' + toneCls(pnl) + '">' + pctOr(rp) + '</span><br/>투입 ' + fmtWon(inv) + ' · 보유 ' + rps.length + '종목 · <span style="color:var(--mut2)">가상매매와 별도</span>';
       }
       if (k === "us") {
         const s = tradeStats(US_TRADE);
@@ -1302,7 +1372,7 @@
     }
 
     function countTabs() {
-      const n = { all: CYCLES.length, kr: 0, us: 0, ai6: 0 };
+      const n = { all: CYCLES.length, kr: 0, us: 0, ai6: 0, real: 0 };
       CYCLES.forEach(function (c) { n[c.grp] = (n[c.grp] || 0) + 1; });
       Object.keys(n).forEach(function (k) { setTxt("cnt-" + k, String(n[k])); });
     }
@@ -1341,7 +1411,10 @@
         '<div class="a-val" id="av-kr">—</div><div class="a-sub" id="as-kr">—</div></button>' +
         '<button class="asset' + (FILTER === "us" ? " on" : "") + '" data-f="us">' +
         '<div class="a-top"><span class="a-lab">🌙 미장</span><span class="a-tag">나스닥100</span></div>' +
-        '<div class="a-val" id="av-us">—</div><div class="a-sub" id="as-us">—</div></button>';
+        '<div class="a-val" id="av-us">—</div><div class="a-sub" id="as-us">—</div></button>' +
+        '<button class="asset real' + (FILTER === "real" ? " on" : "") + '" data-f="real">' +
+        '<div class="a-top"><span class="a-lab">💼 실계좌 · 토스증권 (자동매매)</span><span class="a-tag">실제 계좌</span></div>' +
+        '<div class="a-val" id="av-real">—</div><div class="a-sub" id="as-real">—</div></button>';
       paintAssets();
     }
 
@@ -1360,6 +1433,12 @@
       setTxt("as-kr", "현금 " + fmtWon(KR_TRADE.cash) + " · 대기 " + (KR_TRADE.pending || []).length + " · 보유 " + (KR_TRADE.positions || []).length);
       setTxt("av-us", fmtUsd(u.total) + " " + pctOr(u.totalPct));
       setTxt("as-us", "현금 " + fmtUsd(US_TRADE.cash) + " · 보유 " + (US_TRADE.positions || []).length + " · 실현 " + signedUsd(u.realized));
+      const rps = REAL_ACCOUNTS.positions || [];
+      let rInv = 0, rVal = 0;
+      rps.forEach(function (p) { const q = PX[p.code]; rInv += p.entry * p.qty; rVal += (q ? q.price : (p.last || p.entry)) * p.qty; });
+      const rPnl = rVal - rInv, rPct = rInv ? rPnl / rInv * 100 : null;
+      setTxt("av-real", fmtWon(rVal) + " " + pctOr(rPct));
+      setTxt("as-real", "투입 " + fmtWon(rInv) + " · " + rps.map(function (p) { return p.name + " " + p.qty + "주"; }).join(" · "));
     }
 
     function renderArchive() {
@@ -1411,7 +1490,7 @@
         if (cp) { cp.textContent = curPctText(c, cur); cp.className = toneCls(pctOfEntry(c, cur)); }
       });
       setTimeLabel("tTime");
-      ["ai6", "kr", "us"].forEach(function (k) { setHtml("gsub-" + k, grpSub(k)); });
+      ["ai6", "kr", "real", "us"].forEach(function (k) { setHtml("gsub-" + k, grpSub(k)); });
       const lp = document.getElementById("livePill");
       const lt = document.getElementById("liveTxt");
       if (lt) lt.textContent = LIVE.stamp ? (LIVE.live ? "LIVE " + kstTime(LIVE.stamp) : "지연 " + kstTime(LIVE.stamp)) : "LIVE";
