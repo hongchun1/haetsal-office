@@ -493,14 +493,14 @@
        · 5인(AI) 회의 + 피클 종합이 지정가·수량·손절·익절·전략비중을 정한다. 실제 주문 없음.
        · 회의·점검·정산 루틴이 이 블록만 고치면 요약 타일·회의록·사이클 카드가 같이 바뀐다. */
     const AI6_TRADE = {
- "asof": "2026-12-29 15:38",
+ "asof": "2026-12-30 09:23",
  "capital": 1000000,
  "cash": 999300.0,
  "total_equity": 999300,
  "return_pct": -0.07,
  "weights": {
-  "scalp": 65,
-  "daily": 35
+  "scalp": 55,
+  "daily": 45
  },
  "positions": [],
  "pending": [],
@@ -546,56 +546,6 @@
   }
  ],
  "meetings": [
-  {
-   "at": "2026-12-29 09:20",
-   "decision": "HOLD",
-   "code": "068270",
-   "name": "셀트리온",
-   "mode": null,
-   "consensus": "셀트리온(068270) 매수 보류 — 찬성 2/5 — 3표 미달",
-   "weights": {
-    "scalp": 70,
-    "daily": 30
-   },
-   "cost": 0.008071,
-   "seats": [
-    {
-     "label": "제미나이",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "시장 전반의 하락세 속에서 단타 모멘텀이 다소 부족해 관망 필요",
-     "confidence": 50.0
-    },
-    {
-     "label": "오픈120",
-     "verdict": "BUY",
-     "pick": "068270",
-     "summary": "셀트리온이 RR 4.07로 손절폭 3.6% 내 안전",
-     "confidence": 85.0
-    },
-    {
-     "label": "오픈20",
-     "verdict": "BUY",
-     "pick": "068270",
-     "summary": "셀트리온이 가장 높은 점수와 적절한 손절비율을 보인다.",
-     "confidence": 65.0
-    },
-    {
-     "label": "뮤즈",
-     "verdict": "BUY",
-     "pick": "066570",
-     "summary": "LG전자 크릭 눌림 진입, 손절 -2.9%로 리스크 관리",
-     "confidence": 68.0
-    },
-    {
-     "label": "클로드",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "5개 후보 모두 거래량·구조 신뢰도 약함. 현물 1종목 보유 중 추가 진입 유보.",
-     "confidence": 35.0
-    }
-   ]
-  },
   {
    "at": "2026-12-29 11:35",
    "decision": "HOLD",
@@ -692,6 +642,56 @@
      "verdict": "HOLD",
      "pick": null,
      "summary": "6개 모두 진입 타이밍 약화·거래량 뒷받침 부족으로 현재 매수 보류.",
+     "confidence": 35.0
+    }
+   ]
+  },
+  {
+   "at": "2026-12-30 09:23",
+   "decision": "HOLD",
+   "code": "003670",
+   "name": "포스코퓨처엠",
+   "mode": null,
+   "consensus": "포스코퓨처엠(003670) 매수 보류 — 찬성 1/5 — 3표 미달",
+   "weights": {
+    "scalp": 55,
+    "daily": 45
+   },
+   "cost": 0.009538,
+   "seats": [
+    {
+     "label": "제미나이",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "시장 약세 속 아이씨티케이 1.13 스프링 반등 유효하나 추가 관망 필요",
+     "confidence": 60.0
+    },
+    {
+     "label": "오픈120",
+     "verdict": "BUY",
+     "pick": "003670",
+     "summary": "포스코퓨처엠이 RR2.25·단타점수75로 가장 유망합니다.",
+     "confidence": 85.0
+    },
+    {
+     "label": "오픈20",
+     "verdict": "PASS",
+     "pick": null,
+     "summary": "모든 후보가 손절 캡을 초과하거나 수량이 0이므로 매수 불가",
+     "confidence": 0.0
+    },
+    {
+     "label": "뮤즈",
+     "verdict": "BUY",
+     "pick": "456010",
+     "summary": "1.13 스프링 ICTK 단타, 28300 눌림 지정가 매수",
+     "confidence": 68.0
+    },
+    {
+     "label": "클로드",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "6개 모두 거래량 약세·추격 위험·구조 미확인으로 현금 보유 권장.",
      "confidence": 35.0
     }
    ]
