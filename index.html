@@ -490,17 +490,38 @@
        · 5인(AI) 회의 + 피클 종합이 지정가·수량·손절·익절·전략비중을 정한다. 실제 주문 없음.
        · 회의·점검·정산 루틴이 이 블록만 고치면 요약 타일·회의록·사이클 카드가 같이 바뀐다. */
     const AI6_TRADE = {
- "asof": "2026-12-30 11:38",
+ "asof": "2026-12-30 14:38",
  "capital": 1000000,
  "cash": 999300.0,
  "total_equity": 999300,
  "return_pct": -0.07,
  "weights": {
-  "scalp": 55,
-  "daily": 45
+  "scalp": 60,
+  "daily": 40
  },
  "positions": [],
- "pending": [],
+ "pending": [
+  {
+   "code": "356680",
+   "name": "엑스게이트",
+   "market": "KOSDAQ",
+   "mode": "단타",
+   "entry": 25650,
+   "qty": 11,
+   "amount": 282150,
+   "stop": 24300,
+   "tp1": 31200,
+   "tp2": 35550,
+   "rr": 4.11,
+   "atr": 3779,
+   "risk": 14850,
+   "pattern": "Phase C→D (1.13 Failed Wave 스프링) · 유동성 사냥(1.13 확장)",
+   "found": "2026-12-30",
+   "created": "2026-12-30 14:38",
+   "expires": "2027-01-06",
+   "note": "6인 회의 BUY · 찬성 제미나이, 오픈20, 뮤즈 · 1.13 Failed Wave · 크릭 35,550 · 지지 25,662"
+  }
+ ],
  "closed": [
   {
    "code": "009540",
@@ -543,56 +564,6 @@
   }
  ],
  "meetings": [
-  {
-   "at": "2026-12-29 14:35",
-   "decision": "HOLD",
-   "code": "066570",
-   "name": "LG전자",
-   "mode": null,
-   "consensus": "LG전자(066570) 매수 보류 — 찬성 1/5 — 3표 미달",
-   "weights": {
-    "scalp": 65,
-    "daily": 35
-   },
-   "cost": 0.008848,
-   "seats": [
-    {
-     "label": "제미나이",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "시장 하락세와 종목별 거래량 배수 저조로 관망 유지",
-     "confidence": 45.0
-    },
-    {
-     "label": "오픈120",
-     "verdict": "BUY",
-     "pick": "003670",
-     "summary": "포스코퓨처엠은 RR2.65, 손절폭 5% 이내로 적합",
-     "confidence": 78.0
-    },
-    {
-     "label": "오픈20",
-     "verdict": "BUY",
-     "pick": "066570",
-     "summary": "LG전자의 RR 4.56과 낮은 리스크로 가장 유리합니다.",
-     "confidence": 85.0
-    },
-    {
-     "label": "뮤즈",
-     "verdict": "BUY",
-     "pick": "068270",
-     "summary": "셀트리온 LPS 눌림 진입, 일봉으로 지지 확인 후 대응",
-     "confidence": 66.0
-    },
-    {
-     "label": "클로드",
-     "verdict": "HOLD",
-     "pick": null,
-     "summary": "6개 모두 진입 타이밍 약화·거래량 뒷받침 부족으로 현재 매수 보류.",
-     "confidence": 35.0
-    }
-   ]
-  },
   {
    "at": "2026-12-30 09:23",
    "decision": "HOLD",
@@ -689,6 +660,56 @@
      "verdict": "HOLD",
      "pick": null,
      "summary": "6개 모두 추격·거래량 약화·분배 신호로 현 타점 부적절.",
+     "confidence": 35.0
+    }
+   ]
+  },
+  {
+   "at": "2026-12-30 14:38",
+   "decision": "BUY",
+   "code": "356680",
+   "name": "엑스게이트",
+   "mode": "단타",
+   "consensus": "엑스게이트(356680) 단타 11주 25,650원 지정가 · 손절 24,300 · 1차 31,200 · 2차 35,550 — 3/5 찬성(제미나이, 오픈20, 뮤즈)",
+   "weights": {
+    "scalp": 60,
+    "daily": 40
+   },
+   "cost": 0.009684,
+   "seats": [
+    {
+     "label": "제미나이",
+     "verdict": "BUY",
+     "pick": "356680",
+     "summary": "엑스게이트 1.13 Failed Wave 스프링 자리 유동성 사냥 매수",
+     "confidence": 85.0
+    },
+    {
+     "label": "오픈120",
+     "verdict": "BUY",
+     "pick": "086520",
+     "summary": "에코프로는 RR 3.76, 손절 -4.9% 내규 충족",
+     "confidence": 78.0
+    },
+    {
+     "label": "오픈20",
+     "verdict": "BUY",
+     "pick": "356680",
+     "summary": "엑스게이트 1.13 실패파동 스프링이 가장 높은 RR과 손절 캡을 만족해 매수 권고",
+     "confidence": 85.0
+    },
+    {
+     "label": "뮤즈",
+     "verdict": "BUY",
+     "pick": "356680",
+     "summary": "엑스게이트 1.13 스프링 터치 후 반등, 단타 진입 적기",
+     "confidence": 68.0
+    },
+    {
+     "label": "클로드",
+     "verdict": "HOLD",
+     "pick": null,
+     "summary": "6개 후보 모두 추격·휩소·거래량 약화 위험 높아 진입 보류.",
      "confidence": 35.0
     }
    ]
